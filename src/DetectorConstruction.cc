@@ -196,6 +196,7 @@ G4VPhysicalVolume* DetectorConstruction::ConstructWorld() {
     if (!fConfig.legacy_mm_geometry) {
         mmSpec.patternedReadout = fConfig.mx17_patterned_readout;
         mmSpec.patternedResist  = fConfig.mx17_patterned_readout;
+        if (fConfig.mx17_cad_board) MX17::UseCadBoard170(mmSpec);
     }
     const bool placeMM = (fConfig.mode == SimMode::kVacuum ||
                           fConfig.mode == SimMode::kFullExperiment ||

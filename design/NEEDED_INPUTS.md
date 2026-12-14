@@ -80,7 +80,64 @@ for MX17.
 **Why it matters:** sub-µm layers; irrelevant to energy deposit, marginally
 relevant to very-low-energy electron emission off the surfaces.
 
-## 6. 🟡 Readout PCB internal stackup
+## 6. ✅ Readout PCB internal stackup: production stack-up received 2026-12-14
+
+**Closed 2026-12-14.** Bertrand Mehl (CERN MPT workshop) sent the production stack-up of board 3498-A. The reply, the
+production drawing and the comparison with what we assumed are filed in nTof_x17
+`docs/detector_spec/stackup_3498A/` (`README.md` there is the reference). `AsBuiltSpec()` now builds this stack.
+
+| layer, from the resistive strips down | thickness | in the model |
+|---|---|---|
+| polyimide, UBE Upisel | 25 µm | `PCB_Kapton` |
+| prepreg EM-528 (1 × 28 µm) | 28 µm | `PCB_Cu_1`, FR4 inside the active window |
+| L3 top copper, outside the active area only | 9 → 30 µm, Ni/Au finish | `PCB_Cu_1` outside the window |
+| L4 pads | 9 → 30 µm (± a few µm) | `PCB_Cu_2` |
+| prepreg EM-370 (2 × 50 µm) | 100 µm | `PCB_FR4_2` |
+| L5 Y strips | 17 µm (can be less) | `PCB_Cu_3` |
+| core EM-370 | 100 µm | `PCB_FR4_3` |
+| L6 X strips | 17 µm | `PCB_Cu_4` |
+| prepreg EM-370 (2 × 50 µm) | 100 µm | `PCB_FR4_4` |
+| L7 via lands | 9 → 30 µm | `PCB_Cu_5` |
+| prepreg EM-528 | 28 µm | `PCB_FR4_5` |
+| polyimide, UBE Upisel | 25 µm | `PCB_Kapton` (second slab) |
+| L8 | no copper (removed in production) | not placed |
+
+The board is 0.53 mm, and 0.50 mm inside the active area. The model until 2026-12-14 was the 1.70 mm body of the
+mechanical CAD with 50 µm of kapton, five 26 µm copper layers and 5 × 269.8 µm of FR4. It had 1349 µm of glass-epoxy
+where the board has 356 µm. `mm_sim --cad-board` (`MX17::UseCadBoard170`) still builds the old board, and its
+geometry dump is byte-identical to the dump of the code before the change.
+
+What the change does, for 8 MeV electrons at normal incidence in `-m full` (100 000 events each):
+
+| quantity | old board | production board |
+|---|---|---|
+| mean energy deposit in the drift gas | 8.14 ± 0.03 keV | 8.14 ± 0.03 keV |
+| mean energy deposit in the board | 626 keV | 268 keV |
+| mean energy deposit in the SiPM wall + liquid scintillator | 4917 keV | 5187 keV |
+
+The drift gas does not see the difference. The calorimeter behind the chamber does: about 270 keV more of the
+electron's energy reaches it.
+
+**What is still open, and what is not modelled.**
+
+- *The 1.70 mm of the CAD.* Bertrand does not know what the 1.70 mm is ("May the 1,7 is the MUX board ?"). The
+  model puts the 0.53 mm board directly on the Rohacell, so the module is 1.03 mm shorter than the CAD. Whether a
+  spacer, glue or air fills the rest of the CAD slot is a question for Stephan.
+- *The L3 top copper.* It lies on the polyimide, outside the active window. The model keeps it under the polyimide,
+  in the slab that is the prepreg inside the window (see the comment in `AsBuiltSpec()`).
+- *The Ni/Au finish* (about 5 µm Ni and 0.1 µm Au on the top copper) is not placed.
+- *The pad vias.* Each pad has a plated hole to L7 that is "not filled but blind". The barrels are not placed. With
+  20 µm of plating they are about 9 µm of full-sheet copper, 0.06 % of a radiation length.
+- *The response model* still uses 50 µm of kapton and 18.8 µm of glue (70.5 µm effective). The production
+  insulator is 25 µm of polyimide and 28 µm of prepreg, 44 to 58 µm effective. `response/common/constants.py`
+  records the production values (`PROD_*`). The kernels are not regenerated. That is Dylan's decision.
+- *The board bow study* (`mechanics/pcb_bow`) took a 1.6 mm board. Its addendum of 2026-12-14 reruns the model on
+  the 0.50 mm board.
+
+Everything below this line is the history of the question, kept for the record. It describes the model before
+2026-12-14.
+
+---
 
 > **Partially closed for the RESPONSE side 2026-08-08 (V6,
 > `design/report/V6_PAD_GAPS_2026-08-08.md`):** the internal dielectric split

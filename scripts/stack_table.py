@@ -18,16 +18,15 @@ pad copper are only ever the declaration defaults. Reading one and not the other
 is exactly the mistake scripts/model/mx17_model.py makes (it hardcodes the
 LEGACY 100 µm paste, so its FR4 filler is 18 µm per layer too thin).
 
-The FR4 filler is a RESIDUAL, not a measurement: the CAD gives one 1.70 mm
-number for the whole board body, and everything we think we know is subtracted
-from it. Changing any other layer silently changes the FR4 — see
-design/NEEDED_INPUTS.md §6.
+The readout board is the PRODUCTION STACK-UP since 2026-12-14 (B. Mehl, CERN MPT
+workshop; nTof_x17 docs/detector_spec/stackup_3498A): AsBuiltSpec() carries the
+thickness of every copper layer (pcbCuThick_um) and of the dielectric under it
+(pcbDielThick_um). Before, the FR4 was the residual of the CAD's 1.70 mm board
+body; `mm_sim --cad-board` still builds that board for comparisons.
 
-The lamination adhesive under the ESL kapton is NOT in the header and is
-therefore NOT in this table's G4 column. It is a response-model estimate
-(response/common/constants.py::GLUE_THICK_UM); the material budget it adds is
-~19 µm of acrylic against a 1.70 mm board, but electrically it is 29 % of the
-insulator the pads see. See the README note under the table.
+The response model's insulator (response/common/constants.py) is NOT read from
+this table: the shipped kernels still use 50 µm kapton + 18.8 µm glue. See the
+README note under the table.
 """
 
 from __future__ import annotations
@@ -63,15 +62,14 @@ def parse_spec(path):
             spec[m.group(1)] = eval(m.group(2), {"__builtins__": {}})
         except Exception:
             pass
+    # vector members: s.name = {a, b, ...};
+    for m in re.finditer(r"s\.(\w+)\s*=\s*\{([^}]*)\};", body.group(0)):
+        try:
+            spec[m.group(1)] = [eval(v, {"__builtins__": {}})
+                                for v in m.group(2).split(",")]
+        except Exception:
+            pass
     return spec
-
-
-def _glue_um():
-    """The response model's over-pad adhesive estimate, or None if unavailable."""
-    sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)),
-                                    ".."))
-    from response.common import constants as C
-    return C.GLUE_THICK_UM
 
 
 def fmt_t(um):
@@ -85,9 +83,11 @@ def fmt_t(um):
 def build_rows(s):
     """The stack in beam order, window front face -> support plate back."""
     mesh = s.get("meshThick_um", 0.0) or 2 * s["meshWire_um"]
-    n_cu = 5                                   # pcbCuCoverage has 5 entries
-    fr4 = (s["pcbTotal_mm"] * 1000 - mesh - s["amp_um"] - s["paste_um"]
-           - s["pcbKapton_um"] - n_cu * s["pcbCu_um"]) / n_cu
+    cu = s["pcbCuThick_um"]                    # production stack-up
+    diel = s["pcbDielThick_um"]
+    if len(cu) != 5 or len(diel) != 5:
+        raise SystemExit("AsBuiltSpec() no longer carries the five-layer "
+                         "production stack-up — update build_rows()")
     fill = 3.14159265358979 * s["meshWire_um"] / (
         4 * (s["meshWire_um"] + s["meshOpen_um"]))
     R = []
@@ -111,70 +111,71 @@ def build_rows(s):
     a(("Resistive layer (ESL)", "C/acrylic paste", s["paste_um"],
        "`ResistLayer` + `ESLStrip`",
        "515 strips, 550 µm on 0.8 mm; grooves are `AmpGas`"))
-    a(("Coverlay kapton", "Kapton", s["pcbKapton_um"], "`PCB_Kapton`",
-       "**the ESL⇄pad insulator** — see the note below"))
-    a(("Lamination adhesive", "Acrylic", _glue_um(), "— *not placed*",
-       "response-model estimate, not in the header"))
-    for i, tag in enumerate(("L3 guard ring", "L4 pads", "L5 Y strips",
-                             "L6 X strips", "L7 fan-out")):
-        a((f"Cu {tag}", "Copper", s["pcbCu_um"], f"`PCB_Cu_{i+3}`",
+    a(("Polyimide (UBE Upisel)", "Kapton", s["pcbKapton_um"], "`PCB_Kapton`",
+       "under the resistive strips"))
+    a(("Prepreg EM-528 / Cu L3 top copper", "Epoxy-glass / copper", cu[0],
+       "`PCB_Cu_1`", "prepreg inside the active window; outside it the L3 "
+       "copper (30 µm, coverage scaled by 30/28)"))
+    names = ("L4 pads", "L5 Y strips", "L6 X strips", "L7 via lands")
+    under = ("Prepreg EM-370", "Core EM-370", "Prepreg EM-370",
+             "Prepreg EM-528")
+    for i, tag in enumerate(names, start=1):
+        a((f"Cu {tag}", "Copper", cu[i], f"`PCB_Cu_{i+1}`",
            "real 512×512 pattern" if i in (1, 2, 3) else "density-scaled"))
-        a((f"FR4 under {tag.split()[0]}", "Epoxy-glass", fr4,
-           f"`PCB_FR4_{i+3}`", "**residual** of the CAD 1.70 mm board"))
+        a((f"{under[i-1]} under {tag.split()[0]}", "Epoxy-glass", diel[i],
+           f"`PCB_FR4_{i+1}`", "production stack-up"))
+    a(("Polyimide (UBE Upisel), bottom", "Kapton", s["pcbBackKapton_um"],
+       "`PCB_Kapton`", "same volume name as the top polyimide"))
     a(("Rohacell 51", "PMI foam", 5000.0, "`PCB_Rohacell`", ""))
     a(("Backing mylar", "Mylar (PET)", s["backMylar_um"], "`PCB_BackMylar`",
        "aluminized"))
     a(("Backing Al", "Aluminium", s["backAl_um"], "`PCB_AlFoil`", ""))
     a(("Support plate", "Aluminium", s["plate_mm"] * 1000, "`SupportPlate_Al`",
        f"{s['plateAp_mm']:.0f} mm aperture"))
-    return R, fr4
+    return R, sum(cu[1:]) + sum(diel) + s["pcbKapton_um"] + cu[0] + s["pcbBackKapton_um"]
 
 
 def markdown(s):
-    rows, fr4 = build_rows(s)
+    rows, board_um = build_rows(s)
     out = [BEGIN, "",
            "| Layer | Material | Thickness | G4 volume | Note |",
            "|---|---|---|---|---|"]
     z = 0.0
     for name, mat, t_um, vol, note in rows:
         out.append(f"| {name} | {mat} | {fmt_t(t_um)} | {vol} | {note} |")
-        # The adhesive is real but is not a placed volume, so it must not enter
-        # a depth that claims to describe the Geant4 stack.
-        if "not placed" not in vol:
-            z += t_um
+        z += t_um
     out += ["",
             f"Depths are in beam order from the window front face; the stack "
             f"totals **{z/1000:.3f} mm** to the back of the support plate "
-            f"(the readout board body is exactly the CAD **1.700 mm** from "
-            f"mesh front to laminate back). Board **{s['pcbFace_mm']:.0f}²**, "
+            f"(the readout board is **{board_um:.0f} µm** inside the active "
+            f"area). Board **{s['pcbFace_mm']:.0f}²**, "
             f"**399.36 mm** readout window. ★ = scored volume.",
             "",
-            "**Two cautions about the bottom half of this table.**",
+            "**Three notes on the readout board.**",
             "",
-            "*The FR4 is a residual, not a measurement.* The CAD gives one "
-            "1.70 mm number for the whole board body; everything we think we "
-            "know is subtracted and the remainder is divided equally over the "
-            "five laminate layers. So changing any other layer silently "
-            "changes the FR4 — when the ESL went 100 → 10 µm the filler went "
-            "246.4 → 264.4 µm, and the calendered mesh (38 → 11 µm) took it to "
-            "269.8 µm. A fab stackup drawing would turn this into a "
-            "real number (`design/NEEDED_INPUTS.md` §6).",
+            "*The board is the production stack-up.* Since 2026-12-14 every "
+            "copper and dielectric thickness is the value of the production "
+            "sheet of the CERN MPT workshop (B. Mehl; nTof_x17 "
+            "`docs/detector_spec/stackup_3498A`). Before, the board was the "
+            "1.70 mm body of the mechanical CAD, with the FR4 as the residual "
+            "(5 × 269.8 µm). `mm_sim --cad-board` builds that board for "
+            "comparisons. Whether anything else fills the CAD's 1.70 mm slot "
+            "is not known (`design/NEEDED_INPUTS.md` §6); the model puts the "
+            "0.53 mm board directly on the Rohacell.",
             "",
-            "*Do not read the ESL⇄pad capacitance off this ordering.* Taken "
-            "literally the table puts a 270 µm FR4 layer between the coverlay "
-            "and the pad copper, because the guard-ring layer above the pads "
-            "is placed first — and that layer has **zero** copper inside the "
-            "active window, so the separation there is an artifact of the "
-            "equal-division residual above, not geometry anyone measured. The "
-            "response model instead takes the physically motivated adjacency "
-            "for a resistive Micromegas: the ESL sits on the coverlay kapton, "
-            "which is laminated straight onto the pads. That is the stack "
-            "`response/solver/wpot.py` solves, and the ~19 µm of adhesive is "
-            "29 % of the insulator it sees. The two models disagree here and "
-            "the disagreement is unresolved; it does not matter for material "
-            "budget (order barely matters for energy deposit) and it matters "
-            "completely for the induced signal. The same missing fab drawing "
-            "settles both.",
+            "*The L3 top copper.* L3 lies on the polyimide, outside the active "
+            "window only. The model keeps it as the first slab under the "
+            "polyimide and makes that slab 28 µm thick, so that inside the "
+            "active window it is exactly the EM-528 prepreg. The stack between "
+            "the resistive strips and the pads is therefore right: 25 µm of "
+            "polyimide and 28 µm of prepreg.",
+            "",
+            "*The response model is not on this stack yet.* "
+            "`response/common/constants.py` still describes the insulator as "
+            "50 µm of kapton and 18.8 µm of glue (70.5 µm effective), which is "
+            "what the shipped kernels were solved with. The production stack "
+            "gives 44 to 58 µm effective. The production values are recorded "
+            "there next to the shipped ones; the kernels are not regenerated.",
             "", END]
     return "\n".join(out)
 

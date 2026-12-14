@@ -3,6 +3,32 @@
 2026-10-28. Slide note: https://dylan-neff.web.cern.ch/notes/mx17-board-mechanics.html
 (generator `make_mech_deck.py`). Every table is in `results/compare.md` (generated); figures are in `figures/`.
 
+> **Addendum 2026-12-14: the board is 0.50 mm, not 1.6 mm.** The production stack-up of the CERN MPT workshop
+> (nTof_x17 `docs/detector_spec/stackup_3498A`) gives a board of 0.50 mm inside the active area. This report took a
+> structural laminate of 1.6 mm and scanned 1.2 to 2.4 mm, from the 1.70 mm body of the mechanical CAD. The bending
+> stiffness of the production board is 0.30 N m against 7.4 N m, 24 times smaller. `production_board.py` runs the
+> same plate model on the production layers (table: `results/production_board.md`). The bench-equivalent depth is:
+>
+> | board | Rohacell | 3 mbar | 5 mbar | 10 mbar |
+> |---|---|---|---|---|
+> | 1.6 mm (scenario A of this report) | bonded | 0.25 mm | 0.38 mm | 0.63 mm |
+> | 1.6 mm (scenario A of this report) | loose | 0.41 mm | 0.57 mm | 0.83 mm |
+> | 0.50 mm production | bonded | 0.47 mm | 0.69 mm | 1.05 mm |
+> | 0.50 mm production | loose | 0.84 mm | 1.03 mm | 1.34 mm |
+> | 0.50 mm production, edges free to slide in the plane | loose | 1.27 mm | 1.67 mm | 2.39 mm |
+>
+> The 1.6 mm rows reproduce the stored scenarios `A_t1.6_*` exactly. The Answer table below quotes 0.44 and
+> 0.59 mm for loose Rohacell, from the comparison with the board alone. The thin board bows about twice as much as the 1.6 mm board. The increase is not a factor of 24, because a thin
+> plate at these deflections carries the load by stretching, not by bending. For this reason the result now depends
+> mostly on how well the edges hold the board in its plane. With edges that cannot move in the plane, pressure gives
+> 0.8 to 1.0 mm at 3 to 5 mbar with loose Rohacell. This is about half of the measured 1.2 to 2.3 mm, where the
+> report says a third at most. With edges that are free to slide, 3 mbar already gives 1.3 mm, which is inside the
+> measured range. Therefore the statement "pressure gives a third of the dish at most" does not hold for the
+> production board. Pressure can give half of the dish or all of it, depending on the in-plane restraint of the
+> edges. The rest of this report (the shape test, the Rohacell bonding patterns, the edge models) was computed for
+> the 1.6 mm board and is not redone here. It also assumes that nothing else stiffens the board. What fills the
+> rest of the CAD's 1.70 mm slot is not known.
+
 ## Question
 
 The bench data (nTof_x17 `rerun/model_audit/followups/fb_bow_maps/`) show the mesh centre of every chamber 1.2–2.3 mm

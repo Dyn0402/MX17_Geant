@@ -34,6 +34,9 @@ struct SimConfig {
     // ~3 % CPU and no memory. --homogenized-readout falls back to the cheaper
     // density-scaled build. See shared/MX17ModuleGeometry.hh.
     bool   mx17_patterned_readout = true;
+    // Readout board as modelled until 2026-12-14 (the CAD's 1.70 mm body)
+    // instead of the 0.53 mm production stack-up. For comparisons only.
+    bool   mx17_cad_board = false;
                                         // overpressure (Hencky ~3 mbar); 0 = flat
 
     // ── Spectrum sampling (kLSCalib / kBackScintCalib) ────────────────────

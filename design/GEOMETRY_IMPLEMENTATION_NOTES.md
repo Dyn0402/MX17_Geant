@@ -269,7 +269,7 @@ discrepancy 1.
 | 5 | Amplification gap: 150 µm or 128 µm | §5 | open — 150 µm kept |
 | 6 | Which side the window Al and cathode Cu face | §2 | open — drift-facing assumed |
 | 7 | Is the 8 mm Al support plate in the beam path? | §6 | **resolved** — plate has a 402 mm aperture in the STEP; modelled as a ring |
-| 8 | PCB internal stackup (Cu/dielectric thicknesses) | §6 | open — historical Cu kept, FR4 filler solved to the 1.70 mm body |
+| 8 | PCB internal stackup (Cu/dielectric thicknesses) | §6 | **closed 2026-12-14** — production stack-up from the CERN MPT workshop, board 0.53 mm (was: FR4 filler solved to the CAD 1.70 mm body) |
 
 Live register: [`NEEDED_INPUTS.md`](NEEDED_INPUTS.md) (modeled on
 `p2_geant/docs/NEEDED_INPUTS.md`).

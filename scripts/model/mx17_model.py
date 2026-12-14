@@ -61,19 +61,27 @@ PILLAR_D    = 0.6      # bulk pillars in the amp gap: 85x85 grid, 4.68 mm
 PILLAR_PITCH= 4.68     # pitch, spanning +-196.56 (3498A_bulk.gbr, exact)
 PILLAR_N    = 85
 
-PCB_TOTAL   = 1.70     # CAD single-body readout board (mesh → laminate back)
-PCB_KAPTON  = 0.050
-PCB_CU      = 0.026
+# Readout board: the production stack-up of the CERN MPT workshop (B. Mehl,
+# 2026-12-14; nTof_x17 docs/detector_spec/stackup_3498A), as in AsBuiltSpec().
+# Until then: the CAD's 1.70 mm body, 50 µm kapton, 5 × 26 µm copper and the
+# FR4 as the residual.
+PCB_KAPTON  = 0.025    # UBE Upisel under the resistive strips
+# Copper layer thicknesses L3..L7. The L3 slab is 28 µm: inside the active
+# window it is the EM-528 prepreg (L3 has no copper there); see the header.
+PCB_CU_T    = [0.028, 0.030, 0.017, 0.017, 0.030]
+# Dielectric under each copper layer (FR4); 0 = none.
+PCB_DIEL_T  = [0.0, 0.100, 0.100, 0.100, 0.028]
+PCB_BACK_KAPTON = 0.025
 # Physical copper layers L3..L7 (L8 is outline-only) with the gerber-measured
 # area coverage over the 470 mm board face (scripts/gerber/analyze_cu_coverage.py).
 # The Geant4 model splits each layer into an active-window zone and an outside
 # zone rather than using these board averages — see shared/MX17ModuleGeometry.hh.
-PCB_CU_LAYERS = [("L3", 0.0941), ("L4", 0.5645), ("L5", 0.3635),
+# The L3 coverages carry the factor 30/28 (30 µm of copper in a 28 µm slab).
+PCB_CU_LAYERS = [("L3", 0.0941 * 30.0/28.0), ("L4", 0.5645), ("L5", 0.3635),
                  ("L6", 0.3630), ("L7", 0.3978)]
 PCB_CU_ACTIVE = [0.0000, 0.7600, 0.4577, 0.4568, 0.5285]
-PCB_CU_OUTER  = [0.3385, 0.0568, 0.1189, 0.1194, 0.0584]
+PCB_CU_OUTER  = [0.3385 * 30.0/28.0, 0.0568, 0.1189, 0.1194, 0.0584]
 PCB_N       = len(PCB_CU_LAYERS)
-PCB_FR4     = (PCB_TOTAL - MESH_T - AMP - PASTE - PCB_KAPTON - PCB_N * PCB_CU) / PCB_N
 PCB_FACE    = 470.0
 PCB_OFF     = 15.0     # 470 mm plates offset (+15,+15) from the active axis
 
@@ -186,11 +194,14 @@ def build_stack(bulge: float = BULGE_SAG):
 
     add("PCB_Kapton", PCB_KAPTON, "kapton", PCB_FACE/2, PCB_FACE/2,
         color="#e6b300", ox=PCB_OFF, oy=PCB_OFF)
-    for lay, cov in PCB_CU_LAYERS:
-        add(f"PCB_Cu_{lay}", PCB_CU, f"Cu(x{cov:.2f})", PCB_FACE/2, PCB_FACE/2,
+    for (lay, cov), t_cu, t_di in zip(PCB_CU_LAYERS, PCB_CU_T, PCB_DIEL_T):
+        add(f"PCB_Cu_{lay}", t_cu, f"Cu(x{cov:.2f})", PCB_FACE/2, PCB_FACE/2,
             color="#cc6619", ox=PCB_OFF, oy=PCB_OFF)
-        add(f"PCB_FR4_{lay}", PCB_FR4, "FR4", PCB_FACE/2, PCB_FACE/2,
-            color="#339933", ox=PCB_OFF, oy=PCB_OFF)
+        if t_di > 0:
+            add(f"PCB_FR4_{lay}", t_di, "FR4", PCB_FACE/2, PCB_FACE/2,
+                color="#339933", ox=PCB_OFF, oy=PCB_OFF)
+    add("PCB_Kapton", PCB_BACK_KAPTON, "kapton", PCB_FACE/2, PCB_FACE/2,
+        color="#e6b300", ox=PCB_OFF, oy=PCB_OFF)
     z_pcb_end = z
 
     add("PCB_Rohacell", ROHACELL, "rohacell", PCB_FACE/2, PCB_FACE/2,
@@ -240,4 +251,5 @@ if __name__ == "__main__":
     print(f"\nwindows: {len(windows)} bulge terrace volumes, sag {BULGE_SAG} mm")
     for k, v in key_z.items():
         print(f"  {k:14s} z = {v:9.4f} mm")
-    print(f"\nmesh fill {MESH_FILL:.3f}; PCB FR4 filler {PCB_FR4*1000:.1f} um x {PCB_N}")
+    print(f"\nmesh fill {MESH_FILL:.3f}; readout board (active area) "
+          f"{(PCB_KAPTON + sum(PCB_CU_T) + sum(PCB_DIEL_T) + PCB_BACK_KAPTON)*1000:.0f} um")

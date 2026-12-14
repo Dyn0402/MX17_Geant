@@ -296,7 +296,7 @@ def fig_3d(outdir):
                            "field cage"),
                       (200, "mesh + amp gap (bulk pillars) + ESL resist\n"
                             "+ M1 front-end cards on the board edges"),
-                      (280, "readout laminate (1.70 mm body total)"),
+                      (280, "readout laminate (0.53 mm board)"),
                       (360, "rohacell + aluminized-mylar back foil"),
                       (440, "8 mm Al support plate (402 mm aperture)")]:
         ax.text(300, -240, ztxt, lab, fontsize=9.5, ha="left")
@@ -985,10 +985,10 @@ def fig_xsec(outdir):
     for L in items:
         zs.setdefault(L.name, (L.z0, L.t))
     z_mesh = zs["Micromesh"][0]
-    z_end = zs["PCB_FR4_5"][0] + zs["PCB_FR4_5"][1]
+    z_end = zs["PCB_Rohacell"][0]            # back face of the laminate
     ax2.set_xlim(-30, 30); ax2.set_ylim(z_end + 0.1, z_mesh - 0.1)
     ax2.set_xlabel("x [mm]")
-    ax2.set_title("Zoom: mesh → laminate (1.70 mm board body)")
+    ax2.set_title("Zoom: mesh → laminate (0.53 mm board, production stack-up)")
     ax2.grid(alpha=0.25, lw=0.4)
     # Thicknesses are read back out of the dump rather than hard-coded, so
     # these labels cannot go stale when the geometry changes.
@@ -1003,9 +1003,9 @@ def fig_xsec(outdir):
             ("Micromesh", f"mesh ({um('Micromesh'):.0f} µm eff.)"),
             ("AmpGas", f"amp gap ({um('AmpGas'):.0f} µm)"),
             (resist, resist_lab),
-            ("PCB_Kapton", f"kapton ({um('PCB_Kapton'):.0f} µm)"),
-            ("PCB_FR4_3", f"5× Cu {um('PCB_Cu_1'):.0f} µm (coverage-scaled)"
-                          f"\n/ FR4 {um('PCB_FR4_3'):.1f} µm")]:
+            ("PCB_Cu_1", f"polyimide {um('PCB_Kapton'):.0f} µm + prepreg {um('PCB_Cu_1'):.0f} µm"),
+            ("PCB_FR4_3", f"Cu {um('PCB_Cu_2'):.0f}/{um('PCB_Cu_3'):.0f} µm (coverage-scaled)"
+                          f"\n/ FR4 {um('PCB_FR4_3'):.0f} µm")]:
         z0, t = zs[name]
         ax2.annotate(lab, xy=(30, z0 + t/2), xytext=(32, z0 + t/2),
                      fontsize=8, va="center", annotation_clip=False)
@@ -1067,8 +1067,8 @@ def fig_status(outdir):
          "CAD, exact", 1.3, "#b3ccff", C_CAD),
         ("cage",    "field cage — 4× 1.62 mm FR4",
          "CAD", 0.5, "#9fd49f", C_CAD),
-        ("mesh",    "micromesh — woven SS 19/48 µm",
-         "weave spec is a P2-like placeholder", 0.55, "#9e9e9e", C_GUESS),
+        ("mesh",    "micromesh — calendered woven SS 18/50 µm",
+         "measured 2026-11-18 (11 µm effective slab)", 0.55, "#9e9e9e", C_HW),
         ("amp",     "amplification gap — 150 µm",
          "confirmed (Dylan 2026-08-06)", 0.7, "#ffc4c4", C_HW),
         ("paste",   "ESL resist strips — 550/250 µm, 10 µm tall",
@@ -1076,9 +1076,9 @@ def fig_status(outdir):
          "10 µm thickness STILL UNCONFIRMED", 0.45, "#555555", C_ASSUME),
         ("pillars", "bulk pillars — Ø0.6 mm, 85×85 @ 4.68 mm",
          "exact grid from 3498A_bulk.gbr; in the amp gas", 0.4, "#e8e2d2", C_CAD),
-        ("pcb",     "readout board — 1.70 mm body, 470²",
-         "CAD total; Cu = L4/L5/L6 real pattern, L3/L7 zone-scaled;\n"
-         "FR4 is the residual — it absorbs any other layer's change", 0.9, "#cc6619", C_CAD),
+        ("pcb",     "readout board — 0.53 mm, 470²",
+         "production stack-up (CERN MPT workshop, 2026-12-14);\n"
+         "Cu = L4/L5/L6 real pattern, L3/L7 zone-scaled", 0.9, "#cc6619", C_HW),
         ("m1",      "M1 cards — flat on the board edges",
          "gerber-anchored position; 1.6 mm laminate assumed,\nMec8/pogo connectors omitted", 0.5, "#9fd49f", C_ASSUME),
         ("roh",     "rohacell — 5 mm, 470²", "CAD", 0.7, "#e8e89a", C_CAD),

@@ -1,5 +1,53 @@
 # Handoff
 
+## Readout board: production stack-up in the geometry (updated 2026-12-14, dylan-MS-7C84)
+
+**Resume:** AsBuiltSpec builds the 0.53 mm production board; next: Dylan decides on regenerating the response kernels.
+
+**Goal:** replace the readout board guessed from the CAD (1.70 mm, FR4 as a residual) with the production stack-up that
+Bertrand Mehl (CERN MPT workshop) sent on 2026-12-14. His reply and the comparison are in nTof_x17
+`docs/detector_spec/stackup_3498A/README.md`.
+
+**Done:**
+- `shared/MX17ModuleGeometry.hh`: new `pcbCuThick_um`, `pcbDielThick_um`, `pcbBackKapton_um`. `AsBuiltSpec()` sets
+  25 µm polyimide, copper 28/30/17/17/30 µm, FR4 0/100/100/100/28 µm, 25 µm polyimide at the back. The board is
+  0.50 mm inside the active area (was 1.70 mm with 1349 µm of FR4; the board has 356 µm). The first copper slab (L3)
+  is 28 µm so that inside the active window it is the EM-528 prepreg. Its coverage carries a factor 30/28.
+- `mm_sim --cad-board` (`MX17::UseCadBoard170`) builds the board as it was before.
+- `scripts/stack_table.py` and the README table, `scripts/model/mx17_model.py`, `plot_mx17_model.py`,
+  `design/mx17_geometry.json` and the xsec / status / 3D / plan figures, `design/NEEDED_INPUTS.md` §6 (closed),
+  `design/GEOMETRY_IMPLEMENTATION_NOTES.md` row 8.
+- `response/common/constants.py`: the production insulator is recorded (`PROD_*`, `prod_insulator_d_eff_um`,
+  `prod_c_prime`): 25 µm polyimide + 28 µm prepreg, 44 to 58 µm effective, against the 70.5 µm of the shipped
+  kernels. The shipped `KAPTON_*` / `GLUE_*` values are unchanged. The header cross-check now compares the
+  polyimide of `AsBuiltSpec()` with `PROD_POLYIMIDE_UM`.
+- `mechanics/pcb_bow/production_board.py` and the addendum at the top of `mechanics/pcb_bow/REPORT.md`: the same
+  plate model on the 0.50 mm board gives 0.84 mm at 3 mbar with loose Rohacell (0.41 mm for 1.6 mm), and 1.27 mm
+  if the edges are free to slide in the plane. "Pressure gives a third of the dish at most" does not hold for the
+  production board.
+- Verified: geometry dumps (`-m full`) of `--cad-board`, `--legacy-geometry` and `--homogenized-readout --cad-board`
+  are byte-identical to the dumps of the previous commit; no overlaps; MX17_Full_Geant builds against the header.
+  8 MeV electrons, 100 000 events each: drift-gas deposit unchanged (8.14 keV), board deposit 626 → 268 keV, SiPM
+  wall + liquid scintillator 4917 → 5187 keV.
+
+**Next steps:**
+1. Dylan decides whether to regenerate the response kernels on the production insulator. Expected: prompt signal on
+   the pads 2 to 5 % larger, c' 1.2 to 1.5 times larger, inferred sheet resistance 1.2 to 1.5 times smaller.
+2. Ask Stephan what fills the rest of the CAD's 1.70 mm slot. The model puts the board directly on the Rohacell.
+3. Every simulation built after this commit has the thin board, MX17_Full_Geant included (it takes the header from
+   `../MX17_Geant/shared`). Productions made before are on the 1.70 mm board. The lxplus clones are not updated.
+   Electron energies in the scintillators behind the chamber are about 5 % higher with the thin board.
+4. The published bow note (dylan-neff.web.cern.ch/notes/mx17-board-mechanics.html) still describes the 1.6 mm board.
+
+**Gotchas:**
+- The two polyimide slabs are both named `PCB_Kapton`, so `edepPCBKapton` sums them. Scripts that key volumes by
+  name see one of them.
+- `PCB_FR4_1` no longer exists (no dielectric between the L3 slab and the pads).
+- `mm_sim -t N` with N > 1 still aborts (ROOT), run `-t 1`.
+
+**Key commands:** `python3 scripts/stack_table.py --check`; `mm_sim -m full [--cad-board] --dump-geometry f.json`;
+`python3 mechanics/pcb_bow/production_board.py`.
+
 ## Measured calendered micromesh — updated 2026-11-18 (dylan-Yoga)
 
 **Resume:** G4 mesh now measured 18/50 µm, 11 µm thick; next: pin pre-calendering wire Ø, decide on field-map re-solve.
@@ -36,7 +84,7 @@
 
 ## Readout-board bow mechanics (mechanics/pcb_bow) — updated 2026-10-28 (dylan-Yoga)
 
-**Resume:** DONE: gas pressure is at most ~1/3 of the bench dish; next is a hardware check (window sag, Δp scan).
+**Resume:** DONE for a 1.6 mm board (gas pressure at most ~1/3 of the bench dish). ⚠ 2026-12-14: the board is 0.50 mm, see the addendum in `mechanics/pcb_bow/REPORT.md`; pressure can then give half of the dish or all of it.
 
 **Goal:** test whether the gas overpressure explains the 1.2–2.3 mm mesh dish measured on the bench (nTof_x17
 fb_bow_maps), and how much the taped Rohacell, the edge mounting and the mesh tension (~10 N/cm) matter.

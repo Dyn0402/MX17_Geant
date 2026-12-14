@@ -68,6 +68,18 @@ ACTIVE_WIDTH_MM = PAD_N * PAD_PITCH_UM * 1e-3   # 399.36
 # C(k) is the admittance looking down from the ESL and is NOT symmetric under
 # swapping the layers (2.9 % at k = 2/pad-pitch), even though S(k) is.
 #
+# ⚠ 2026-12-14: THE VALUES BELOW ARE THE SHIPPED MODEL, NOT THE BOARD.
+# The production stack-up arrived from the CERN MPT workshop (B. Mehl; nTof_x17
+# docs/detector_spec/stackup_3498A). The insulator is 25 µm of polyimide (UBE
+# Upisel) and 28 µm of EM-528 glass-epoxy prepreg, and the pad copper is about
+# 30 µm. It is not 50 µm of kapton and 25 µm of acrylic glue. The "confirmed
+# 2026-08-08" below compared two of our own models, which shared the same
+# guess. The production values are in the PROD_* block further down. The
+# KAPTON_* / GLUE_* values are kept unchanged ON PURPOSE: every shipped kernel
+# and every number quoted from them was solved with these, the same way
+# ESL_PITCH_UM is kept. Regenerating the kernels on the production insulator is
+# a decision for Dylan, not a constant to flip here.
+#
 # Kapton thickness is now KNOWN: 50 µm, confirmed 2026-08-08 against
 # shared/MX17ModuleGeometry.hh (pcbKapton_um) and the MX17_Full_Geant PCB stack,
 # and cross-checked below. It is no longer a scan axis — the {50, 75, 125} scan
@@ -206,6 +218,59 @@ def sheet_diffusivity(rho_s_ohm_sq: float, **kw) -> float:
     return 1.0 / (rho_s_ohm_sq * c_prime(**kw))
 
 
+# ── Production insulator (2026-12-14), recorded but NOT used by the kernels ──
+# From the production sheet of the CERN MPT workshop (B. Mehl). From the
+# resistive strips down to the pad copper:
+#   25 µm polyimide, UBE Upisel (Upilex film)   eps_r 3.2 to 3.5 (datasheets)
+#   28 µm prepreg, EM-528 (1 x 28 µm)           eps_r 3.2 to 3.8 (3.5 to 3.8 on
+#                                               the datasheet; lower for a ply
+#                                               this rich in resin)
+#   pad copper (L4), a 9 µm foil plated to about 30 µm ("± few µm")
+# The permittivities are datasheet values that we looked up. They are not from
+# the workshop.
+# Two things are not known. (1) Whether the 28 µm is the prepreg before or
+# after pressing. (2) How much resin flows into the 100 µm channels between the
+# 30 µm-tall pads. If the resin fills the channels from the 28 µm, the layer
+# over the pad face is 28 - (1 - 0.76) * 30 = 20.8 µm.
+PROD_POLYIMIDE_UM = 25.0
+PROD_POLYIMIDE_EPS_R_RANGE = (3.2, 3.5)
+PROD_PREPREG_UM = 28.0
+PROD_PREPREG_EPS_R_RANGE = (3.2, 3.8)
+PROD_PAD_CU_UM = 30.0
+
+
+def prod_insulator_d_eff_um(fill_channels: bool = False,
+                            eps_polyimide: float = 3.5,
+                            eps_prepreg: float = 3.5) -> float:
+    """
+    Effective thickness of the PRODUCTION insulator, as one layer of the
+    reference permittivity KAPTON_EPS_R with the same series capacitance [µm].
+    Comparable to insulator_d_eff_m() of the shipped model (70.5 µm).
+
+    fill_channels=False: the 28 µm of prepreg stays over the pad face.
+    fill_channels=True : the resin that fills the channels between the pads is
+                         taken from the 28 µm (20.8 µm left over the pads).
+
+    The four corners give 44 to 58 µm:
+        28.0 µm over the pads: 50.8 (eps 3.5 / 3.8) to 58.0 (3.2 / 3.2)
+        20.8 µm over the pads: 44.2 (eps 3.5 / 3.8) to 50.1 (3.2 / 3.2)
+    """
+    t_pp = PROD_PREPREG_UM
+    if fill_channels:
+        t_pp -= (1.0 - (PAD_SIZE_UM / PAD_PITCH_UM) ** 2) * PROD_PAD_CU_UM
+    return KAPTON_EPS_R * (PROD_POLYIMIDE_UM / eps_polyimide
+                           + t_pp / eps_prepreg)
+
+
+def prod_c_prime(fill_channels: bool = False, eps_polyimide: float = 3.5,
+                 eps_prepreg: float = 3.5, gap_m: float = AMP_GAP_M) -> float:
+    """Areal capacitance c' of the production insulator [F/m^2]. The shipped
+    model has 0.4985e-6; the production stack gives 1.19 to 1.53 times that."""
+    d_eff = prod_insulator_d_eff_um(fill_channels, eps_polyimide,
+                                    eps_prepreg) * 1e-6
+    return EPS0 * (1.0 / gap_m + KAPTON_EPS_R / d_eff)
+
+
 # ── Cross-check against the C++ header ───────────────────────────────────────
 _HEADER = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                        "..", "..", "shared", "MX17ModuleGeometry.hh")
@@ -238,8 +303,13 @@ def assert_against_header(path: str = _HEADER) -> dict:
         return float(m.group(1)) if m else None
 
     fields = ("amp_um", "paste_um", "padPitch_mm", "padSize_mm",
-              "pasteStripW_mm", "pasteStripPitch_mm", "padN", "pcbKapton_um")
+              "pasteStripW_mm", "pasteStripPitch_mm", "padN")
     found = {f: grab(f) for f in fields}
+    # The polyimide under the resistive strips is ASSIGNED in AsBuiltSpec()
+    # since 2026-12-14 (the member default, 50, is the legacy stack), so match
+    # the assignment.
+    m = re.search(r"\bs\.pcbKapton_um\s*=\s*([0-9.eE+-]+)\s*;", src)
+    found["pcbKapton_um"] = float(m.group(1)) if m else None
 
     checks = [
         ("amp_um", found["amp_um"], AMP_GAP_UM),
@@ -249,12 +319,12 @@ def assert_against_header(path: str = _HEADER) -> dict:
         ("pasteStripW_mm", found["pasteStripW_mm"], ESL_WIDTH_UM * 1e-3),
         ("pasteStripPitch_mm", found["pasteStripPitch_mm"], ESL_PITCH_UM * 1e-3),
         ("padN", found["padN"], PAD_N),
-        # Added 2026-08-08, when the kapton stopped being a scan axis. This is
-        # the layer the ESL is printed on and the pads sit under, so the
-        # response model and the G4 geometry must not disagree about it. NOTE
-        # the lamination adhesive is NOT in the header and so is not checked
-        # here — it is a response-model estimate (see GLUE_THICK_UM).
-        ("pcbKapton_um", found["pcbKapton_um"], KAPTON_THICK_UM),
+        # The polyimide the ESL is printed on. Since 2026-12-14 the G4 geometry
+        # carries the PRODUCTION value (25 µm), so it is checked against
+        # PROD_POLYIMIDE_UM. The shipped kernels' KAPTON_THICK_UM (50) is known
+        # to differ from the board and is deliberately not checked any more
+        # (see the note above KAPTON_THICK_UM).
+        ("pcbKapton_um", found["pcbKapton_um"], PROD_POLYIMIDE_UM),
     ]
     bad = []
     for name, header_val, py_val in checks:

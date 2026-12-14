@@ -19,9 +19,10 @@
 //   AsBuiltSpec() — the CAD-derived module (design/GEOMETRY_FROM_CAD.md +
 //     design/GEOMETRY_IMPLEMENTATION_NOTES.md): 60 µm window, 5 mm flange gas
 //     gap, per-layer transverse faces (440/406/410/470), Al frame + flange
-//     rings, field cage, woven-mesh effective-density slab, 1.70 mm readout
-//     board, aluminized-mylar back foil, 8 mm support plate with the 402 mm
-//     aperture, optional terraced-dome window bulge.
+//     rings, field cage, woven-mesh effective-density slab, 0.53 mm readout
+//     board (production stack-up, 2026-12-14; the CAD's 1.70 mm body until
+//     then, see UseCadBoard170), aluminized-mylar back foil, 8 mm support
+//     plate with the 402 mm aperture, optional terraced-dome window bulge.
 //
 // Volume names are load-bearing: SteppingAction in both repos scores by name
 // ("DriftGas", "AmpGas", "GasWindow_Mylar", "PCB_*", ...). All window-mylar
@@ -38,6 +39,7 @@
 #include "G4ThreeVector.hh"
 #include "G4VisAttributes.hh"
 #include "G4Color.hh"
+#include "G4Exception.hh"
 #include "G4SystemOfUnits.hh"
 
 #include <algorithm>
@@ -125,6 +127,19 @@ struct ModuleSpec {
     // pcbNLayers full-density sheets with one density-scaled 26 µm sheet per
     // entry: L3 guard ring, L4 pads, L5 Y strips, L6 X strips, L7 fan-out.
     std::vector<double> pcbCuCoverage;
+
+    // ── Production stack-up of the readout board (optional) ──
+    // Per-layer thicknesses from the production sheet of the CERN MPT workshop
+    // (B. Mehl, 2026-12-14; nTof_x17 docs/detector_spec/stackup_3498A). When
+    // pcbCuThick_um is non-empty it must have one entry per copper layer, and:
+    //   * copper layer i is pcbCuThick_um[i] thick instead of pcbCu_um;
+    //   * pcbDielThick_um[i] of FR4 follows it instead of the solved residual
+    //     (0 → no slab). pcbTotal_mm and pcbFR4_um are then ignored;
+    //   * pcbBackKapton_um of polyimide closes the laminate (0 → none). It is
+    //     named "PCB_Kapton" like the top polyimide, so it is scored with it.
+    std::vector<double> pcbCuThick_um;
+    std::vector<double> pcbDielThick_um;
+    double pcbBackKapton_um = 0.0;
 
     // ── Real readout pattern (optional) ──
     // The three signal layers are a PERFECT 512 × 512 grid on a 0.78 mm pitch
@@ -236,28 +251,49 @@ inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
     s.paste_um       = 10.0;    // screen-printed ESL film (Dylan 2026-08-07);
                                 // was a 100 µm guess, and 10 µm is itself still
                                 // UNCONFIRMED (design/NEEDED_INPUTS.md §6c).
-                                // Note the pcbTotal_mm solve treats FR4 as the
-                                // residual, so changing this silently moves the
-                                // FR4 filler (246.4 → 264.4 µm here) to keep the
-                                // board at the CAD 1.70 mm. That is an
-                                // assumption about which number is trustworthy,
-                                // not a check — see NEEDED_INPUTS §6.
+                                // It no longer moves the board: since
+                                // 2026-12-14 the laminate is the production
+                                // stack-up, not a residual of the CAD 1.70 mm.
     s.pasteCoverage  = 550.0 / 800.0;   // ESL strips 550/250 µm (confirmed)
     s.patternedResist  = true;  // real ESL strips, not a density-scaled slab
     s.patternedReadout = true;  // real 512×512 pad/X/Y copper
     s.pillarD_mm     = 0.6;     // bulk pillars (3498A_bulk.gbr grid)
     s.feThick_mm     = 1.6;     // multi M1 cards: bare-laminate guess
     s.feCuCoverage   = {0.1405, 0.1034, 0.1078, 0.1109, 0.1051, 0.0362};
-    s.pcbTotal_mm    = 1.70;    // CAD single-body readout board
+    // Readout board: the production stack-up of the CERN MPT workshop, sent by
+    // B. Mehl on 2026-12-14 (nTof_x17 docs/detector_spec/stackup_3498A). From
+    // the resistive strips down:
+    //   25 µm polyimide (UBE Upisel) | 28 µm EM-528 prepreg | L4 pads 30 µm |
+    //   100 µm EM-370 | L5 Y strips 17 µm | 100 µm EM-370 | L6 X strips 17 µm |
+    //   100 µm EM-370 | L7 via lands 30 µm | 28 µm EM-528 | 25 µm polyimide.
+    // The board is 530 µm with the L3 top copper (30 µm) and 500 µm inside the
+    // active area, where L3 has no copper. Until 2026-12-14 the board was the
+    // CAD's 1.70 mm body: 50 µm kapton, five 26 µm copper layers and the rest
+    // split into five equal FR4 layers (UseCadBoard170 below restores it).
+    //
+    // L3 lies ON the polyimide, at the level of the resistive strips, and only
+    // outside the active window. It is kept as the first slab under the
+    // polyimide, and that slab is made 28 µm thick: inside the active window
+    // it is then exactly the EM-528 prepreg (a layer with no copper is filled
+    // with FR4), so the stack under the resistive strips is right. Outside,
+    // the slab carries the L3 copper, with its coverage scaled by 30/28 to
+    // keep the copper mass. The cost is that the L3 copper sits 25 µm too deep
+    // and the prepreg is missing outside the active window.
+    s.pcbKapton_um     = 25.0;
+    s.pcbCuThick_um    = {28.0, 30.0, 17.0, 17.0, 30.0};
+    s.pcbDielThick_um  = { 0.0, 100.0, 100.0, 100.0, 28.0};
+    s.pcbBackKapton_um = 25.0;
     // Re-measured 2026-08-06 at 0.02 mm/px after fixing an endpoint-inclusive
     // rasterizer bias that inflated every feature by one pixel per dimension
     // (the signal layers read ~13 % high before; the L3 guard ring, being one
     // large solid shape, was unaffected). Cross-check: the pad layer now
     // rasterizes to 0.7600 over the active area against the exact
     // 0.68²/0.78² = 0.76003 — see analyze_cu_coverage.py --selftest.
-    s.pcbCuCoverage       = {0.0941, 0.5645, 0.3635, 0.3630, 0.3978};
+    // The first entry (L3) carries the 30/28 factor explained above; the
+    // measured coverages are 0.0941 (board) and 0.3385 (outside).
+    s.pcbCuCoverage       = {0.0941 * 30.0/28.0, 0.5645, 0.3635, 0.3630, 0.3978};
     s.pcbCuCoverageActive = {0.0000, 0.7600, 0.4577, 0.4568, 0.5285};
-    s.pcbCuCoverageOuter  = {0.3385, 0.0568, 0.1189, 0.1194, 0.0584};
+    s.pcbCuCoverageOuter  = {0.3385 * 30.0/28.0, 0.0568, 0.1189, 0.1194, 0.0584};
     s.pcbFace_mm     = 470.0;
     s.pcbOffset_mm   = 15.0;    // plates offset (+15,+15) from the active-area axis (STEP + gerbers)
     s.backMylar_um   = 25.0;    // assumed (design/NEEDED_INPUTS.md)
@@ -265,6 +301,21 @@ inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
     s.plate_mm       = 8.0;
     s.plateAp_mm     = 402.0;   // through-aperture, concentric with the active area
     return s;
+}
+
+// The readout board as it was modelled until 2026-12-14: the single 1.70 mm
+// body of the mechanical CAD, with 50 µm of kapton, five 26 µm copper layers
+// and the remainder split into five equal FR4 layers. Kept so that a result
+// obtained with the old board can be reproduced and compared (mm_sim
+// --cad-board). Apply it to the spec returned by AsBuiltSpec().
+inline void UseCadBoard170(ModuleSpec& s) {
+    s.pcbCuThick_um.clear();
+    s.pcbDielThick_um.clear();
+    s.pcbBackKapton_um = 0.0;
+    s.pcbKapton_um     = 50.0;
+    s.pcbTotal_mm      = 1.70;
+    if (!s.pcbCuCoverage.empty())      s.pcbCuCoverage[0]      = 0.0941;
+    if (!s.pcbCuCoverageOuter.empty()) s.pcbCuCoverageOuter[0] = 0.3385;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -563,11 +614,26 @@ inline Module BuildModule(const ModuleSpec& s, const Materials& m) {
     const int nPCBCu = s.pcbCuCoverage.empty()
         ? s.pcbNLayers : static_cast<int>(s.pcbCuCoverage.size());
     double tPCBFR4 = s.pcbFR4_um * um;
-    if (s.pcbTotal_mm > 0.0) {
+    const bool stackup = !s.pcbCuThick_um.empty();
+    if (stackup) {
+        if (s.pcbCuThick_um.size() != size_t(nPCBCu) ||
+            s.pcbDielThick_um.size() != size_t(nPCBCu))
+            G4Exception("MX17::BuildModule", "MX17Stackup", FatalException,
+                        "pcbCuThick_um and pcbDielThick_um need one entry per "
+                        "copper layer");
+    } else if (s.pcbTotal_mm > 0.0) {
         const double lamTotal = s.pcbTotal_mm*mm - tMesh - tAmp - tPaste
                               - tPCBKap - nPCBCu*tPCBCu;
         tPCBFR4 = lamTotal / nPCBCu;
     }
+    // Thickness of copper layer i (1-based) and of the dielectric under it:
+    // the production stack-up when it is given, else the uniform legacy values.
+    auto cuT = [&](int i) {
+        return stackup ? s.pcbCuThick_um[i - 1] * um : tPCBCu;
+    };
+    auto dielT = [&](int i) {
+        return stackup ? s.pcbDielThick_um[i - 1] * um : tPCBFR4;
+    };
 
     // Density-scaled copper for partially covered layers (p2-style): a
     // full-thickness sheet whose density is the gerber-measured area fraction.
@@ -836,11 +902,13 @@ inline Module BuildModule(const ModuleSpec& s, const Materials& m) {
     out.mmDepth = zF;
 
     if (s.includeReadout) {
-        // 6) Readout laminate — with pcbTotal_mm the FR4 filler is solved so
+        // 6) Readout laminate — per-layer thicknesses from the production
+        //    stack-up when pcbCuThick_um is set (AsBuiltSpec since 2026-12-14);
+        //    else, with pcbTotal_mm, the FR4 filler is solved so that
         //    mesh + amp + paste + laminate = the CAD 1.70 mm board body. With
         //    pcbCuCoverage set, the copper is one density-scaled sheet per
-        //    physical gerber layer (L3 guard ring, L4 pads, L5 Y strips,
-        //    L6 X strips, L7 fan-out; L8 carries no copper).
+        //    physical gerber layer (L3 top copper, L4 pads, L5 Y strips,
+        //    L6 X strips, L7 via lands; L8 carries no copper).
         addBox("PCB_Kapton", pcbH, pcbH, tPCBKap, m.kapton, visKapton, off, off);
         // Layer index i (1..5) ↔ physical gerber layer L(i+2). When the
         // separate active-area / outside-active coverages are available each
@@ -862,7 +930,7 @@ inline Module BuildModule(const ModuleSpec& s, const Materials& m) {
                               s.pcbCuCoverageOuter[i - 1])
               : EffCu("MX17PCBCuEff_L" + ltag, s.pcbCuCoverage[i - 1]);
             G4LogicalVolume* layLV =
-                addBox(nm, pcbH, pcbH, tPCBCu, outerMat, visCu, off, off);
+                addBox(nm, pcbH, pcbH, cuT(i), outerMat, visCu, off, off);
             if (zoned) {
                 const int kind = pattern ? PatternKind(i) : -1;
                 const double ca = s.pcbCuCoverageActive.empty()
@@ -872,12 +940,16 @@ inline Module BuildModule(const ModuleSpec& s, const Materials& m) {
                 // "copper" that Geant4 would reject.
                 G4Material* activeMat = (ca < 1e-4) ? m.fr4
                     : EffCu("MX17PCBCuAct_L" + ltag, ca);
-                BuildReadoutZone(s, m, layLV, nm, kind, activeMat, tPCBCu,
+                BuildReadoutZone(s, m, layLV, nm, kind, activeMat, cuT(i),
                                  -off, -off, visCu, visFR4);
             }
-            addBox("PCB_FR4_" + std::to_string(i), pcbH, pcbH, tPCBFR4,
-                   m.fr4, visFR4, off, off);
+            if (dielT(i) > 0.0)
+                addBox("PCB_FR4_" + std::to_string(i), pcbH, pcbH, dielT(i),
+                       m.fr4, visFR4, off, off);
         }
+        if (stackup && s.pcbBackKapton_um > 0.0)
+            addBox("PCB_Kapton", pcbH, pcbH, s.pcbBackKapton_um*um,
+                   m.kapton, visKapton, off, off);
 
         // 7) Rohacell + aluminized-mylar back foil + support plate ring
         //    (402 mm aperture concentric with the active area).

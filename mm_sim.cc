@@ -55,6 +55,8 @@ void PrintUsage() {
     std::cerr << "  --homogenized-readout  Density-scaled copper sheets + resist slab\n";
     std::cerr << "                      instead of the default real 512x512 pad/X/Y\n";
     std::cerr << "                      copper and discrete ESL strips (~3%% faster)\n";
+    std::cerr << "  --cad-board         Readout board as modelled until 2026-12-14 (the CAD's\n";
+    std::cerr << "                      1.70 mm body) instead of the 0.53 mm production stack-up\n";
     std::cerr << "  --dump-geometry <f> Write the constructed geometry to JSON and exit\n";
     std::cerr << "  -a <mm>          Al shielding [mm], vacuum mode only  (default: 0)\n";
     std::cerr << "  -c <mm>          CFRP wall thickness [mm] for LS cells, full mode only  (default: 1.5)\n";
@@ -112,6 +114,7 @@ int main(int argc, char** argv) {
         else if (arg == "--legacy-geometry") config.legacy_mm_geometry = true;
         else if (arg == "--patterned-readout")   config.mx17_patterned_readout = true;
         else if (arg == "--homogenized-readout") config.mx17_patterned_readout = false;
+        else if (arg == "--cad-board")           config.mx17_cad_board = true;
         else if (arg == "--dump-geometry" && i+1<argc) geomDumpFile = argv[++i];
         else if (arg[0] != '-') macroFile = arg;
         else { std::cerr << "Unknown option: " << arg << "\n"; PrintUsage(); return 1; }
