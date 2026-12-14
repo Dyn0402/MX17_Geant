@@ -28,6 +28,15 @@ Tests:
   7  real: family (0,0) prompt capture == full-grid CG capture, and the CG
            ny-ladder vs V6's static Richardson limit 0.852998 (the recorded
            y-resolution mitigation check)
+  8  fake: production real-arithmetic path == prototype
+  9  fake: --range-pinv (projector range basis) == eigh pseudo-inverse
+ 10  fake: a family's slab == its y-mirror family's slab at iy -> -iy, for
+           y-even drives (what `combine --mirror` relies on)
+
+Every test runs on the ACTIVE insulator stack (constants.RESPONSE_STACK);
+set MX17_RESPONSE_STACK=prod3498A_central (etc.) to run it on another one.
+Test 7's V6 anchor is taken per stack from V6_RICHARDSON (the static 5 µm
+box of v6_pad_gaps run on that stack; 0.852998 is the shipped stack's).
 
     ../../.venv/bin/python -m response.solver.w2_validate           # ~minutes
     ../../.venv/bin/python -m response.solver.w2_validate --heavy   # + ny=512 family
@@ -142,7 +151,7 @@ def test_fake_ode_consistency():
 def test_real_w1_identity(times, ny):
     """Both W1 reductions of W2 against the certified wpot solver."""
     ly = 64 * C.PAD_PITCH_M
-    ref = W.WeightingSolver(1e6, C.KAPTON_THICK_UM * 1e-6, nx=3120, ny=ny,
+    ref = W.WeightingSolver(1e6, C.INS_TOP_M, nx=3120, ny=ny,
                             ly_m=ly, phase_m=-C.ESL_WIDTH_M / 2,
                             tau_drain_s=None)
     v = _rand_drive(ny, 3120)
@@ -165,9 +174,19 @@ def test_real_sum_rule(times, ny):
     s2 = W2Solver(1e6, nx=3120, ny=ny, ly_m=64 * C.PAD_PITCH_M,
                   esl_phase_m=-C.ESL_WIDTH_M / 2, pad_size_m=C.PAD_PITCH_M)
     a = s2.solve(np.ones((ny, 3120)), times)
-    expect = prompt_sum_rule(C.KAPTON_THICK_UM * 1e-6)
+    expect = prompt_sum_rule()
     return _report(f"6  real: tiling pads -> S(0)/C(0) = {expect:.6f} at all t",
                    float(np.abs(a - expect).max()) / expect, 1e-9)
+
+
+# V6 static Richardson prompt capture (10/5 µm cells) per insulator stack.
+# Shipped value recorded 2026-08-08; the production ones from
+# `python -m response.solver.prod_insulator v6` (2026-12-14), which gives
+# 0.852981 for the shipped stack (-2e-5 of the record).
+V6_RICHARDSON = {"kapton_glue_2026-08-08": 0.852998,
+                 "prod3498A_central": 0.860040,
+                 "prod3498A_thin": 0.874978,
+                 "prod3498A_thick": 0.850083}
 
 
 def test_real_capture(ny_family, ny_ladder, heavy=False):
@@ -182,13 +201,15 @@ def test_real_capture(ny_family, ny_ladder, heavy=False):
     against the static solver.
     """
     ok = True
-    print(f"  7  real geometry, nominal substrate, hard masks")
+    v6 = V6_RICHARDSON.get(C.ACTIVE_STACK.name, float("nan"))
+    print(f"  7  real geometry, nominal substrate, hard masks "
+          f"(stack {C.ACTIVE_STACK.name})")
     # The family-vs-CG bookkeeping identity is tests 2 and 8's job (the code
     # is dimension-independent); what is REAL-geometry-specific is what the
     # coarse y grid does to the physics, which the CG ladder measures.
     # -- resolution: CG ladder in ny ----------------------------------------
     print(f"     CG capture ny-ladder (nx=3120, hard masks, "
-          f"V6 Richardson 0.852998):")
+          f"V6 Richardson {v6:.6f}):")
     caps = {}
     for ny in ny_ladder:
         s = W2Solver(1e6, nx=3120, ny=ny, ly_m=64 * C.PAD_PITCH_M,
@@ -196,12 +217,12 @@ def test_real_capture(ny_family, ny_ladder, heavy=False):
         v0, it = s.solve_prompt_cg(s.metal_hard)
         caps[ny] = float(v0.mean())
         print(f"       ny {ny:5d}  (dy {49920/ny:7.2f} µm)  capture "
-              f"{caps[ny]:.6f}   vs V6 {caps[ny]/0.852998-1:+.2%}   ({it} CG it)")
+              f"{caps[ny]:.6f}   vs V6 {caps[ny]/v6-1:+.2%}   ({it} CG it)")
     ks = sorted(caps)
     if len(ks) >= 2:
         rich = caps[ks[-1]] + (caps[ks[-1]] - caps[ks[-2]])
         print(f"       first-order Richardson from ny={ks[-2]}/{ks[-1]}: "
-              f"{rich:.6f}  (V6 static: 0.852998)")
+              f"{rich:.6f}  (V6 static: {v6:.6f}, {rich/v6-1:+.2%})")
     return ok
 
 
@@ -242,6 +263,51 @@ def test_production_identity(times):
                    worst, 3e-6)
 
 
+def test_range_pinv(times):
+    """9: the range-basis pseudo-inverse is the eigh one, to round-off."""
+    from .w2_production import solve_family
+    s = W2Solver(1e6, **FAKE)
+    d1 = s.metal_hard.copy()
+    worst = 0.0
+    for ifam in range(len(s.families())):
+        a, _, _, _ = solve_family(s, [("all", d1)], ifam, times,
+                                  rhos=(1e6,), verbose=False)
+        b, _, _, mb = solve_family(s, [("all", d1)], ifam, times,
+                                   rhos=(1e6,), verbose=False, range_pinv=True)
+        scale = float(np.abs(a).max()) + 1e-300
+        worst = max(worst, float(np.abs(a - b).max()) / scale)
+    return _report("9  fake: range-basis pinv == eigh pinv (all families)",
+                   worst, 3e-6)
+
+
+def test_mirror(times):
+    """10: y-mirror families carry the same coefficients at iy -> -iy."""
+    from .w2_production import solve_family
+    s = W2Solver(1e6, **FAKE)
+    d1 = s.metal_hard.copy()                 # all pads: even in y
+    fams = s.families()
+    # check the drive really is even, or the test proves nothing
+    ev = float(np.abs(d1 - d1[(-np.arange(s.ny)) % s.ny, :]).max())
+    assert ev < 1e-12, f"drive not y-even ({ev})"
+    sol = {}
+    for ifam in range(len(fams)):
+        slab, IX, IY, _ = solve_family(s, [("all", d1)], ifam, times,
+                                       rhos=(1e6,), verbose=False)
+        sol[ifam] = {(int(ix), int(iy)): slab[0, 0, :, j]
+                     for j, (ix, iy) in enumerate(zip(IX, IY))}
+    worst, n = 0.0, 0
+    scale = max(float(np.abs(np.stack(list(v.values()))).max())
+                for v in sol.values())
+    for ifam, d in sol.items():
+        for (ix, iy), v in d.items():
+            m = (ix, int((-iy) % s.ny))
+            other = next(dd[m] for dd in sol.values() if m in dd)
+            worst = max(worst, float(np.abs(v - other).max()) / scale)
+            n += 1
+    return _report(f"10 fake: V-hat(kx,-ky) == V-hat(kx,ky) ({n} modes)",
+                   worst, 3e-6)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--heavy", action="store_true",
@@ -260,6 +326,8 @@ def main():
     ok &= test_real_w1_identity(times, ny=64)
     ok &= test_real_sum_rule(times, ny=64)
     ok &= test_production_identity(times)
+    ok &= test_range_pinv(times)
+    ok &= test_mirror(times)
     ok &= test_real_capture(ny_family=256,
                             ny_ladder=(512, 1024, 2496))
     print(f"\n-> battery {'PASS' if ok else 'FAIL'}")

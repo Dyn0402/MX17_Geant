@@ -64,11 +64,14 @@ def fig_transfer(outdir):
               for t in C.GLUE_THICK_SUPPLIED_UM_BRACKET]
     fig, ax = plt.subplots(1, 2, figsize=(11, 4.0))
     for i, (d_g, lab) in enumerate(cases):
-        Cv, Sv = stack_coeffs(k, C.AMP_GAP_M, d_k, d_glue_m=d_g)
+        # the shipped kapton + glue model, explicitly (not the active stack)
+        Cv, Sv = stack_coeffs(k, C.AMP_GAP_M, d_k, eps_r=C.KAPTON_EPS_R,
+                              d_glue_m=d_g, glue_eps_r=C.GLUE_EPS_R)
         ls = "-" if d_g else "--"
         ax[0].loglog(k, Cv * 1e6, color=SERIES[i], ls=ls, label=lab)
         ax[1].semilogx(k, Sv / Cv, color=SERIES[i], ls=ls, label=lab)
-        ax[0].axhline(C.c_prime(kapton_m=d_k, glue_m=d_g) * 1e6,
+        ax[0].axhline(C.c_prime(kapton_m=d_k, eps_r=C.KAPTON_EPS_R,
+                                glue_m=d_g, glue_eps_r=C.GLUE_EPS_R) * 1e6,
                       color=SERIES[i], ls=":", lw=1.2)
     for a in ax:
         for feat, lab in ((C.ESL_PITCH_UM, "800 µm ESL pitch"),

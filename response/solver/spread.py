@@ -111,7 +111,16 @@ def analyse(path):
     rho, dk = meta["rho_s_ohm_sq"], meta["d_kapton_m"]
     sig = sigma_of_t(y, G)
     sp, D_fit = fit_spread(t, sig)
-    D_ana = 1.0 / (rho * C.c_prime(C.AMP_GAP_M, dk))
+    # c' of the stack the product was SOLVED on, not of the active stack:
+    # the meta carries the stack (since 2026-12-14) or at least the glue;
+    # a product with no d_glue_m is a pre-2026-08-08 bare-kapton solve.
+    if "stack_c_prime_F_m2" in meta:
+        cp = meta["stack_c_prime_F_m2"]
+    else:
+        cp = C.c_prime(C.AMP_GAP_M, dk, meta.get("eps_r", C.KAPTON_EPS_R),
+                       meta.get("d_glue_m", 0.0),
+                       meta.get("glue_eps_r", C.GLUE_EPS_R))
+    D_ana = 1.0 / (rho * cp)
     return {
         "file": os.path.basename(path),
         "rho_s_MOhm": rho / 1e6, "d_k_um": dk * 1e6,

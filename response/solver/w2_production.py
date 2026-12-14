@@ -45,6 +45,26 @@ follow-up, not part of this submission.
     python3 -m response.solver.w2_production family --box y --fam 17 --outdir X
     # after all 66 slabs exist
     python3 -m response.solver.w2_production combine --slabdir X --outdir Y
+
+INSULATOR STACK (2026-12-14). `--stack NAME` (constants.RESPONSE_STACKS)
+selects the dielectric stack and the substrate under the inter-pad channels;
+the default is the active stack (constants.RESPONSE_STACK). The stack tag is
+in every product filename and the full stack is in every product's meta, so a
+production-board solve can never overwrite or be mistaken for a shipped one:
+
+    greens_comb_w2_rho2M_dk50um_g19um.npz          shipped (kapton + glue)
+    greens_comb_w2_rho2M_prod3498A_c_nx1560.npz    production board, 20 µm x
+
+Two exact cost reductions, both optional and both validated
+(`w2_validate` tests 9 and 10):
+  --range-pinv   the pseudo-inverse of G = R D R through an orthonormal basis
+                 of the gap projector's range (rank r = trace R) instead of a
+                 full eigendecomposition of G. Same operator to round-off,
+                 ~N^2 r instead of N^3.
+  --mirror       (combine) the Y-box families ry and ny/gy - ry are y-mirror
+                 images (every drive is even in y, the geometry is symmetric
+                 about y = 0), so only 34 of the 64 Y-box family jobs are run
+                 and the other 30 slabs are the mirrored ones.
 """
 
 from __future__ import annotations
@@ -66,7 +86,7 @@ RHOS_OHM_SQ = C.RHO_S_SCAN_OHM_SQ          # (0.5, 1, 2, 5) MOhm/sq
 RHO_REF = 1.0e6                            # families are solved at this rho_s
 NY_Y, NY_X = 512, 16                       # NY_X = kernels.x_ny(NY_Y)
 NX = 3120
-D_K_M = C.KAPTON_THICK_UM * 1e-6
+D_K_M = C.INS_TOP_M                        # the ACTIVE stack's top layer
 
 
 def _git_hash():
@@ -77,14 +97,19 @@ def _git_hash():
         return "unknown"
 
 
-def make_solver(box, ny=None, nx=None, gap_frac=0.0, esl_width_m=None, aniso_x=1.0):
+def make_solver(box, ny=None, nx=None, gap_frac=0.0, esl_width_m=None, aniso_x=1.0,
+                stack=None):
     """ny override is for REDUCED-SIZE smoke jobs only — production is 512/16.
     nx / gap_frac: DIAGNOSIS variants (det3 X asymmetry, 2026-10-21): a coarser
     x grid (must stay a multiple of 39) and conducting ESL gaps at gap_frac of
     the strip conductivity; esl_width_m a different strip width, still centred
-    on x = 0 mod the pitch. Defaults reproduce production exactly."""
+    on x = 0 mod the pitch. Defaults reproduce production exactly.
+    stack: insulator stack name (constants.RESPONSE_STACKS), None = active.
+    nx = 1560 (20 µm) is the coarsest grid on which both the 780 µm pad pitch
+    and the 800 µm ESL pitch are whole numbers of cells; the ESL strip is then
+    sampled 540 µm wide instead of 550."""
     kw = dict(nx=nx or NX, esl_phase_m=K.ESL_PHASE_CENTERED_M,
-              esl_gap_frac=gap_frac, esl_aniso_x=aniso_x)
+              esl_gap_frac=gap_frac, esl_aniso_x=aniso_x, stack=stack)
     if esl_width_m is not None:
         kw.update(esl_width_m=esl_width_m, esl_phase_m=-esl_width_m / 2)
     if box == "y":
@@ -139,8 +164,30 @@ def _chunked_lookup(table, IA, IB, mod, out, chunk=2048):
     return out
 
 
+def _range_basis(R, rank, seed=0):
+    """
+    Orthonormal basis of the range of the gap projector R (N x N, real
+    symmetric, R @ R = R, rank = trace R), by a randomised range finder:
+    U = left singular vectors of R @ Omega. Exact for a projector once the
+    probe has more columns than the rank; the singular-value gap is checked.
+    """
+    N = R.shape[0]
+    p = min(N - rank, 32)
+    om = np.random.default_rng(seed).standard_normal((N, rank + p))
+    Y = R @ om
+    U, sv, _ = sla.svd(Y, full_matrices=False, check_finite=False)
+    if p > 0 and sv[rank] > 1e-8 * sv[0]:
+        raise RuntimeError(f"gap projector rank is not {rank}: singular value "
+                           f"{rank} is {sv[rank]/sv[0]:.1e} of the largest")
+    U = np.ascontiguousarray(U[:, :rank])
+    err = float(np.abs(R @ U - U).max())
+    if err > 1e-8:
+        raise RuntimeError(f"R is not a projector on its range ({err:.1e})")
+    return U
+
+
 def solve_family(s, drives, ifam, times, rhos=RHOS_OHM_SQ, verbose=True,
-                 label=""):
+                 label="", range_pinv=False):
     """
     One family job: assemble, eigendecompose, propagate every drive x rho_s.
 
@@ -178,21 +225,43 @@ def solve_family(s, drives, ifam, times, rhos=RHOS_OHM_SQ, verbose=True,
         R[i0:i0 + 2048] = gre[dy, dx]
     log(f"R assembled ({R.nbytes/1e9:.1f} GB)")
 
-    # Gd = R diag(D) R, its spectral pseudo-inverse folded straight into C_eff
-    G = R * D[None, :] @ R                    # (N,N) dgemm
-    G = 0.5 * (G + G.T)
-    log("Gd built")
-    wg, Vg = sla.eigh(G, overwrite_a=True, check_finite=False, driver="evd")
-    del G
-    keep = wg > s.pinv_rtol * max(float(wg.max()), 1e-300)
-    Vk = np.ascontiguousarray(Vg[:, keep])
-    wk = wg[keep]
-    del Vg
-    log(f"Gd eigh done: rank {keep.sum()}/{N}")
-    Wm = (A12[:, None] * R) @ Vk              # (N, Nk)
-    del R, Vk
-    Ceff = (Wm / wk[None, :]) @ Wm.T
-    del Wm
+    if range_pinv:
+        # (R D R)^+ = U (U^T D U)^-1 U^T for a projector R = U U^T and D > 0
+        # on its range — the same operator as the eigh pseudo-inverse below,
+        # without the N^3 eigendecomposition. The rank is the projector's
+        # trace, which for the hard gap mask is an integer.
+        rank = int(round(float(np.trace(R))))
+        U = _range_basis(R, rank)
+        del R
+        H = U.T @ (D[:, None] * U)
+        H = 0.5 * (H + H.T)
+        Lh = sla.cholesky(H, lower=True, check_finite=False)
+        del H
+        # X = A12 U Lh^-T, so that A12 R G^+ R A12 = X X^T
+        Xm = sla.solve_triangular(Lh, (A12[:, None] * U).T, lower=True,
+                                  check_finite=False).T
+        del U, Lh
+        keep = np.ones(rank, bool)
+        log(f"range basis + Cholesky done: rank {rank}/{N}")
+        Ceff = Xm @ Xm.T
+        del Xm
+    else:
+        # Gd = R diag(D) R, its spectral pseudo-inverse folded straight into
+        # C_eff
+        G = R * D[None, :] @ R                    # (N,N) dgemm
+        G = 0.5 * (G + G.T)
+        log("Gd built")
+        wg, Vg = sla.eigh(G, overwrite_a=True, check_finite=False, driver="evd")
+        del G
+        keep = wg > s.pinv_rtol * max(float(wg.max()), 1e-300)
+        Vk = np.ascontiguousarray(Vg[:, keep])
+        wk = wg[keep]
+        del Vg
+        log(f"Gd eigh done: rank {keep.sum()}/{N}")
+        Wm = (A12[:, None] * R) @ Vk              # (N, Nk)
+        del R, Vk
+        Ceff = (Wm / wk[None, :]) @ Wm.T
+        del Wm
     Ceff *= -1.0
     Ceff[np.diag_indices(N)] += Cg
     Ceff = 0.5 * (Ceff + Ceff.T)
@@ -246,8 +315,12 @@ def solve_family(s, drives, ifam, times, rhos=RHOS_OHM_SQ, verbose=True,
             "rho_ref": RHO_REF, "rhos": list(rhos),
             "drives": [n for n, _ in drv], "prompt_capture": prompt_caps,
             "gd_rank": int(keep.sum()), "pinv_rtol": s.pinv_rtol,
-            "d_k_m": D_K_M, "d_glue_m": s.d_g,
-            "boundary": "W2 nominal substrate (glue trench + FR4 to L5)",
+            "range_pinv": bool(range_pinv),
+            "d_k_m": s.d_k, "d_glue_m": s.d_g,
+            "eps_r": s.eps_r, "glue_eps_r": s.glue_eps_r,
+            "sub_layers_um_eps": [[t * 1e6, e] for t, e in s.sub_layers],
+            "stack": s.stack.name,
+            "boundary": "W2 nominal substrate (trench + board to L5)",
             "git": _git_hash(), "wall_s": time.time() - t00}
     return slab, IX, IY, meta
 
@@ -255,9 +328,10 @@ def solve_family(s, drives, ifam, times, rhos=RHOS_OHM_SQ, verbose=True,
 def cmd_family(a):
     times = K.log_times(60)
     s = make_solver(a.box, ny=a.ny, nx=a.nx, gap_frac=a.gap_frac,
-                    esl_width_m=_w(a), aniso_x=a.aniso_x)
+                    esl_width_m=_w(a), aniso_x=a.aniso_x, stack=a.stack)
     slab, IX, IY, meta = solve_family(s, drives_for(s, a.box), a.fam, times,
-                                      label=f"box={a.box}")
+                                      label=f"box={a.box}",
+                                      range_pinv=a.range_pinv)
     meta.update(esl_gap_frac=a.gap_frac, esl_width_m=_w(a), esl_aniso_x=a.aniso_x)
     os.makedirs(a.outdir, exist_ok=True)
     path = os.path.join(a.outdir, f"w2slab_{a.box}{a.fam:03d}.npz")
@@ -268,35 +342,75 @@ def cmd_family(a):
     return 0
 
 
-def _gather(slabdir, box, n_fam, ri, di, nt, ny, nx):
-    """Assemble one (drive, rho) kernel from every family slab of a box."""
+def mirror_family(f, gy):
+    """The y-mirror image of Y-box family f (families are y residues)."""
+    return (gy - f) % gy
+
+
+def _slab_source(slabdir, box, f, gy=None, mirror=False):
+    """(path, flip) for family f: its own slab, or with `mirror` the slab of
+    its y-mirror image, read with iy -> -iy."""
+    p = os.path.join(slabdir, f"w2slab_{box}{f:03d}.npz")
+    if os.path.exists(p) or not mirror or gy is None:
+        return p, False
+    return os.path.join(slabdir, f"w2slab_{box}{mirror_family(f, gy):03d}.npz"), True
+
+
+def _gather(slabdir, box, n_fam, ri, di, nt, ny, nx, gy=None, mirror=False):
+    """Assemble one (drive, rho) kernel from every family slab of a box.
+
+    With `mirror`, a family whose slab is absent is filled from its y-mirror
+    image: every drive is even in y and the geometry is symmetric about y = 0,
+    so V-hat(kx, -ky) = V-hat(kx, ky) and the mirrored family's coefficients
+    are the image family's, placed at iy -> (-iy) mod ny. Exact, and checked
+    by w2_validate test 10."""
     out_hat = np.zeros((nt, ny, nx), complex)
     for f in range(n_fam):
-        with np.load(os.path.join(slabdir, f"w2slab_{box}{f:03d}.npz")) as z:
+        p, flip = _slab_source(slabdir, box, f, gy, mirror)
+        with np.load(p) as z:
             IX, IY = z["IX"], z["IY"]
+            if flip:
+                IY = (-IY) % ny
             out_hat[:, IY, IX] = z["slab"][di, ri].astype(complex)
     return np.real(np.fft.ifft2(out_hat, axes=(1, 2))).astype(np.float32)
+
+
+def product_tag(rho, stack, nx):
+    """Filename tag of a combined product. The shipped stack at the shipped
+    nx gives exactly the shipped name."""
+    st = C.get_stack(stack)
+    return (f"rho{rho/1e6:g}M_{st.tag}" + ("" if nx == NX else f"_nx{nx}"))
 
 
 def cmd_combine(a):
     times = K.log_times(60)
     nt = len(times)
-    sy, sx = make_solver("y"), make_solver("x")
+    st = C.get_stack(a.stack)
+    sy = make_solver("y", nx=a.nx, stack=st)
+    sx = make_solver("x", nx=a.nx, stack=st)
     # family counts from the slabs actually present
     n_y = len(sy.families())
     n_x = len(sx.families())
     for f in range(n_y):
-        p = os.path.join(a.slabdir, f"w2slab_y{f:03d}.npz")
+        p, _ = _slab_source(a.slabdir, "y", f, sy.gy, a.mirror)
         if not os.path.exists(p):
             raise FileNotFoundError(f"missing slab {p} — combine needs all")
     for f in range(n_x):
         p = os.path.join(a.slabdir, f"w2slab_x{f:03d}.npz")
         if not os.path.exists(p):
             raise FileNotFoundError(f"missing slab {p}")
+    # the slabs must have been solved on THIS stack and grid
+    with np.load(os.path.join(a.slabdir, "w2slab_x000.npz")) as z:
+        m0 = json.loads(str(z["meta"]))
+    if m0.get("stack", "kapton_glue_2026-08-08") != st.name or m0["nx"] != sy.nx:
+        raise RuntimeError(f"slabs in {a.slabdir} are stack "
+                           f"{m0.get('stack')} nx {m0['nx']}, combine asked "
+                           f"for {st.name} nx {sy.nx}")
     os.makedirs(a.outdir, exist_ok=True)
-    d_g = C.GLUE_THICK_UM * 1e-6
+    d_k, d_g = st.top_um * 1e-6, st.bot_um * 1e-6
     for ri, rho in enumerate(RHOS_OHM_SQ):
-        gy = {p: _gather(a.slabdir, "y", n_y, ri, p, nt, sy.ny, sy.nx)
+        gy = {p: _gather(a.slabdir, "y", n_y, ri, p, nt, sy.ny, sy.nx,
+                         gy=sy.gy, mirror=a.mirror)
               for p in (0, 1)}
         gx = {c: _gather(a.slabdir, "x", n_x, ri, c, nt, sx.ny, sx.nx)
               for c in range(C.N_PAD_PER_SUPER)}
@@ -304,19 +418,22 @@ def cmd_combine(a):
         xtot = K.sum_over_columns(sx, gx)
         tbar = (ytot + xtot).mean(axis=(1, 2))
         xfrac = xtot.mean(axis=(1, 2)) / tbar
-        res = {"rho_s_ohm_sq": rho, "d_kapton_m": D_K_M,
+        res = {"rho_s_ohm_sq": rho, "d_kapton_m": d_k,
                "boundary_model": "W2",
                "sub_layers_um_eps": [[t * 1e6, e]
                                      for t, e in sy.sub_layers],
-               "d_glue_m": d_g, "glue_eps_r": C.GLUE_EPS_R,
-               "sum_rule_expect": K.prompt_sum_rule(D_K_M),
+               "d_glue_m": d_g, "glue_eps_r": st.bot_eps,
+               "eps_r": st.top_eps,
+               "sum_rule_expect": K.prompt_sum_rule(stack=st),
                "channel_capture_prompt": float(tbar[0]),
                "channel_capture_late": float(tbar[-1]),
                "x_fraction_prompt": float(xfrac[0]),
                "x_fraction_late": float(xfrac[-1]),
+               "y_mirror_families": bool(a.mirror),
                "git": _git_hash(), "nx": sy.nx, "ny": sy.ny}
+        res.update(C.stack_meta(st))
         res["sharing"] = K.sharing_report(sy, gy, sx, gx, times, verbose=False)
-        tag = f"rho{rho/1e6:g}M_dk{D_K_M*1e6:g}um_g{d_g*1e6:.0f}um"
+        tag = product_tag(rho, st, sy.nx)
         path = os.path.join(a.outdir, f"greens_comb_w2_{tag}.npz")
         np.savez_compressed(
             path, t=times, x=sy.x, y_Y=sy.y, y_X=sx.y,
@@ -380,9 +497,20 @@ def main():
                    help="DIAGNOSIS: ESL strip width (production 550)")
     f.add_argument("--aniso-x", type=float, default=1.0,
                    help="DIAGNOSIS: sigma_xx / sigma_yy of the ESL (1 = isotropic)")
+    f.add_argument("--stack", default=None,
+                   help="insulator stack (constants.RESPONSE_STACKS); "
+                        "default: the active stack")
+    f.add_argument("--range-pinv", action="store_true",
+                   help="pseudo-inverse of R D R via the projector's range "
+                        "basis (exact; w2_validate test 9)")
     g = sub.add_parser("combine", help="assemble products from all slabs")
     g.add_argument("--slabdir", required=True)
     g.add_argument("--outdir", required=True)
+    g.add_argument("--stack", default=None)
+    g.add_argument("--nx", type=int, default=None)
+    g.add_argument("--mirror", action="store_true",
+                   help="fill absent Y-box families from their y-mirror "
+                        "images (exact; w2_validate test 10)")
     h = sub.add_parser("combine-x", help="X-view products of a diagnosis variant")
     h.add_argument("--slabdir", required=True)
     h.add_argument("--outdir", required=True)

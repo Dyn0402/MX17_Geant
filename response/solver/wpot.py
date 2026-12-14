@@ -134,8 +134,8 @@ def _sech(x):
     return 2.0 * e / (1.0 + e * e)
 
 
-def stack_coeffs(k, gap_m, d_kapton_m, eps_r=C.KAPTON_EPS_R,
-                 d_glue_m=None, glue_eps_r=C.GLUE_EPS_R):
+def stack_coeffs(k, gap_m, d_kapton_m, eps_r=C.INS_TOP_EPS_R,
+                 d_glue_m=None, glue_eps_r=C.INS_BOT_EPS_R):
     """
     Areal capacitance C(k) and drive coupling S(k) of the W1 stack [F/m^2].
 
@@ -155,15 +155,19 @@ def stack_coeffs(k, gap_m, d_kapton_m, eps_r=C.KAPTON_EPS_R,
     S(k) is reciprocal and does not care, but Y_in is the admittance seen from
     the ESL side and does — swapping them moves C(k) by 2.9 % at k = 2/pad-pitch.
 
-    `d_glue_m=None` means "use the production glue"; pass 0.0 for the bare
-    single-kapton stack, which this reduces to exactly (verified to 3e-16).
+    `d_glue_m=None` means "use the active stack's lower layer"
+    (constants.ACTIVE_STACK; the shipped glue unless MX17_RESPONSE_STACK says
+    otherwise); pass 0.0 for the bare single-kapton stack, which this reduces
+    to exactly (verified to 3e-16). In the production board (2026-12-14) the
+    "kapton" slot is the 25 µm polyimide the resistive strips are printed on
+    and the "glue" slot is the EM-528 prepreg on the pads — the same order.
 
     At k = 0: C = eps0(1/g + 1/(d_k/eps_k + d_g/eps_g)) = c', and
     S = eps0/(d_k/eps_k + d_g/eps_g).
     """
     k = np.asarray(k, dtype=float)
     if d_glue_m is None:
-        d_glue_m = C.GLUE_THICK_UM * 1e-6
+        d_glue_m = C.INS_BOT_M
     kg = k * gap_m
     kdk, kdg = k * d_kapton_m, k * d_glue_m
     small = k < 1e-6
@@ -232,9 +236,9 @@ class WeightingSolver:
     """
 
     def __init__(self, rho_s_ohm_sq, d_kapton_m, gap_m=C.AMP_GAP_M,
-                 eps_r=C.KAPTON_EPS_R, n_super=1, nx=3120,
+                 eps_r=C.INS_TOP_EPS_R, n_super=1, nx=3120,
                  ly_m=0.0512, ny=1024, phase_m=0.0, uniform_sheet=False,
-                 tau_drain_s=None, d_glue_m=None, glue_eps_r=C.GLUE_EPS_R):
+                 tau_drain_s=None, d_glue_m=None, glue_eps_r=C.INS_BOT_EPS_R):
         n_esl = C.N_ESL_PER_SUPER * n_super          # ESL periods in the box
         if nx % n_esl:
             raise ValueError(
@@ -244,10 +248,10 @@ class WeightingSolver:
         self.d_k = d_kapton_m
         self.gap = gap_m
         self.eps_r = eps_r
-        # The lamination adhesive, in series with the kapton and on the pad
-        # side of it. None = production value; 0.0 = the bare-kapton stack
-        # every product solved before 2026-08-08 used.
-        self.d_g = (C.GLUE_THICK_UM * 1e-6 if d_glue_m is None else d_glue_m)
+        # The lower insulator layer, in series with the top one and on the pad
+        # side of it. None = the active stack's value; 0.0 = the bare-kapton
+        # stack every product solved before 2026-08-08 used.
+        self.d_g = (C.INS_BOT_M if d_glue_m is None else d_glue_m)
         self.glue_eps_r = glue_eps_r
         self.uniform_sheet = uniform_sheet
 
@@ -420,8 +424,8 @@ class WeightingSolver:
 
 def drain_time_from_strip_ends(rho_s_ohm_sq, strip_len_m=0.412,
                                gap_m=C.AMP_GAP_M,
-                               d_kapton_m=C.KAPTON_THICK_UM * 1e-6,
-                               eps_r=C.KAPTON_EPS_R):
+                               d_kapton_m=C.INS_TOP_M,
+                               eps_r=C.INS_TOP_EPS_R):
     """
     Drain time constant implied by assumption A1 taken literally.
 

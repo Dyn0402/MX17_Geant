@@ -2,7 +2,7 @@
 
 ## Readout board: production stack-up in the geometry (updated 2026-12-14, dylan-MS-7C84)
 
-**Resume:** AsBuiltSpec builds the 0.53 mm production board; next: Dylan decides on regenerating the response kernels.
+**Resume:** AsBuiltSpec builds the 0.53 mm production board; kernels, bow and a Geant4 scan are redone for it; next: Stephan's answers on how the board is held and which insulator corner is real.
 
 **Goal:** replace the readout board guessed from the CAD (1.70 mm, FR4 as a residual) with the production stack-up that
 Bertrand Mehl (CERN MPT workshop) sent on 2026-12-14. His reply and the comparison are in nTof_x17
@@ -30,14 +30,35 @@ Bertrand Mehl (CERN MPT workshop) sent on 2026-12-14. His reply and the comparis
   8 MeV electrons, 100 000 events each: drift-gas deposit unchanged (8.14 keV), board deposit 626 → 268 keV, SiPM
   wall + liquid scintillator 4917 → 5187 keV.
 
+**Done later the same day (three sub-sessions, all committed):**
+- Response kernels on the production insulator: `design/report/PRODUCTION_INSULATOR_2026-12-14.md`. The solver has
+  named stacks (`response/common/constants.py`, `MX17_RESPONSE_STACK`, `stack=` / `--stack`). The default is still the
+  shipped stack and is bit-identical. Prompt capture 0.853 → 0.860 (+0.8 %, bracket −0.3 to +2.6 %), not the 2 to 5 %
+  expected, because L5 is 100 µm under the pads and not 264 µm. c' ×1.29 (1.19 to 1.53). T2b sheet resistance
+  1.45–2.58 → 1.14–2.04 MΩ/□ (W1). Central W2 products at nx = 1560 are on EOS
+  (`/eos/experiment/ntof/data/x17/response_sim/s1_w2_prod3498A_nx1560/`).
+- Board bow on the 0.50 mm board: `mechanics/pcb_bow/REPORT.md` (rewritten, October study kept as section H).
+  1.11 mm at 3 mbar nominal, 0.48 to 1.61 mm over the mountings, against a measured dish of 1.2 to 2.3 mm. The
+  in-plane hold of the edge decides. The slide note is republished.
+- Geant4 scan of the old board, the new board and the legacy module: `reports/board_2026-12-14/REPORT.md`. Board
+  deposit −365 keV, downstream +360 to +440 keV at 4 to 10 MeV, scattering 11.3° → 7.6° at 8 MeV, drift-gas signal
+  and backscatter unchanged.
+
 **Next steps:**
-1. Dylan decides whether to regenerate the response kernels on the production insulator. Expected: prompt signal on
-   the pads 2 to 5 % larger, c' 1.2 to 1.5 times larger, inferred sheet resistance 1.2 to 1.5 times smaller.
-2. Ask Stephan what fills the rest of the CAD's 1.70 mm slot. The model puts the board directly on the Rohacell.
-3. Every simulation built after this commit has the thin board, MX17_Full_Geant included (it takes the header from
-   `../MX17_Geant/shared`). Productions made before are on the 1.70 mm board. The lxplus clones are not updated.
-   Electron energies in the scintillators behind the chamber are about 5 % higher with the thin board.
-4. The published bow note (dylan-neff.web.cern.ch/notes/mx17-board-mechanics.html) still describes the 1.6 mm board.
+1. Questions for Stephan and Bertrand are collected in nTof_x17
+   `docs/detector_spec/stackup_3498A/QUESTIONS_STEPHAN_2026-12-15.md`. The answers that change numbers here: what fills
+   the 1.70 mm slot, how the Rohacell is attached, how the board edge is held, the overpressure, the prepreg thickness
+   over the pads after pressing, and the permittivities.
+2. Switching the kernel default to the production stack waits for those answers. The bracket corners have no W2
+   products, and the central case is at nx = 1560 only.
+3. The kernel model treats L5 as a grounded plane. It is the Y-strip layer (coverage 0.36). With the production
+   board this choice moves the prompt capture by a few percent, so it should be modelled before the default changes.
+4. Every simulation built after commit `e932346` has the thin board, MX17_Full_Geant included (it takes the header
+   from `../MX17_Geant/shared`). Productions made before are on the 1.70 mm board (6 August to 14 December) or on the
+   legacy module (before 6 August, the n_TOF neutron campaign of 23 July included). The lxplus clones are not updated.
+5. The mesh in the geometry (measured sample, 0.0018 g/cm²) and the mesh Stephan described (45/19 calendered to
+   20 µm, about 0.007 g/cm²) differ by a factor 3 to 4 in mass. This is a question for Stephan, not a change to make.
+6. The FR4 of the model has X0 = 16.9 cm. The Paper I material table uses 19.4 cm for the prepregs.
 
 **Gotchas:**
 - The two polyimide slabs are both named `PCB_Kapton`, so `edepPCBKapton` sums them. Scripts that key volumes by
@@ -46,7 +67,8 @@ Bertrand Mehl (CERN MPT workshop) sent on 2026-12-14. His reply and the comparis
 - `mm_sim -t N` with N > 1 still aborts (ROOT), run `-t 1`.
 
 **Key commands:** `python3 scripts/stack_table.py --check`; `mm_sim -m full [--cad-board] --dump-geometry f.json`;
-`python3 mechanics/pcb_bow/production_board.py`.
+`python3 mechanics/pcb_bow/production_scan.py`; `MX17_RESPONSE_STACK=production python -m response.solver.validate --quick`;
+`python -m response.solver.prod_insulator <step>`.
 
 ## Measured calendered micromesh — updated 2026-11-18 (dylan-Yoga)
 

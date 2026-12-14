@@ -184,13 +184,21 @@ def x_channel_pattern(solver, col, v=1.0, size_m=None):
 
 # ── Kernel construction ──────────────────────────────────────────────────────
 
-def _solver(rho_s, d_k, nx, ny, ly, **kw):
+def _solver(rho_s, d_k, nx, ny, ly, stack=None, **kw):
+    """W1 solver. `stack` (constants.RESPONSE_STACKS name, None = active)
+    sets the insulator; d_k=None takes the stack's top layer."""
+    sk = C.stack_kwargs(stack)
+    if d_k is None:
+        d_k = sk["d_kapton_m"]
+    sk.pop("d_kapton_m")
+    sk.update(kw)
     return WeightingSolver(rho_s_ohm_sq=rho_s, d_kapton_m=d_k, nx=nx, ny=ny,
                            ly_m=ly, phase_m=ESL_PHASE_CENTERED_M,
-                           tau_drain_s=None, **kw)
+                           tau_drain_s=None, **sk)
 
 
-def y_kernels(rho_s, d_k, times, nx=3120, ny=512, verbose=True, size_m=None):
+def y_kernels(rho_s, d_k, times, nx=3120, ny=512, verbose=True, size_m=None,
+              stack=None):
     """
     The 2 distinct Y-channel kernels, G_Y[parity](t, y0, x0).
 
@@ -198,7 +206,7 @@ def y_kernels(rho_s, d_k, times, nx=3120, ny=512, verbose=True, size_m=None):
     the ESL at (x0, y0) since t = 0, with the channel's row at y = 0
     (reciprocity, plan §3).
     """
-    s = _solver(rho_s, d_k, nx, ny, Y_BOX_M)
+    s = _solver(rho_s, d_k, nx, ny, Y_BOX_M, stack=stack)
     out = {}
     for par in (0, 1):
         t0 = time.time()
@@ -224,14 +232,14 @@ def x_ny(ny_y):
 
 
 def x_kernels(rho_s, d_k, times, nx=3120, ny=32, cols=None, verbose=True,
-              size_m=None):
+              size_m=None, stack=None):
     """
     The distinct X-channel kernels, G_X[col](t, y0, x0), on a 1.56 mm y box.
 
     `cols` defaults to the 40 column phases; columns c and c+40 give the same
     kernel because the whole stack is 31.2 mm periodic.
     """
-    s = _solver(rho_s, d_k, nx, ny, X_BOX_M)
+    s = _solver(rho_s, d_k, nx, ny, X_BOX_M, stack=stack)
     cols = range(C.N_PAD_PER_SUPER) if cols is None else cols
     out = {}
     t0 = time.time()
@@ -278,8 +286,8 @@ def sum_over_columns(sx, gx):
 
 # ── Observables ──────────────────────────────────────────────────────────────
 
-def prompt_sum_rule(d_k, gap=C.AMP_GAP_M, eps_r=C.KAPTON_EPS_R,
-                    d_g=None, glue_eps_r=C.GLUE_EPS_R):
+def prompt_sum_rule(d_k=None, gap=C.AMP_GAP_M, eps_r=None,
+                    d_g=None, glue_eps_r=None, stack=None):
     """
     S(0)/C(0): the fraction of the charge's image that lands on the pad plane.
 
@@ -296,10 +304,17 @@ def prompt_sum_rule(d_k, gap=C.AMP_GAP_M, eps_r=C.KAPTON_EPS_R,
     value, which is REQUIRED when checking a legacy product: its stored
     sum_rule_expect was computed on the bare-kapton stack, so recomputing it
     with the glue would report a 4.5 % failure that is really a version skew.
+
+    Arguments left at None come from `stack` (a constants.RESPONSE_STACKS
+    name; None = the active stack). The production board 3498-A gives
+    0.908304 (central), 0.900563 to 0.922414 over the bracket.
     """
-    d_eff = C.insulator_d_eff_m(
-        d_k, eps_r,
-        (C.GLUE_THICK_UM * 1e-6 if d_g is None else d_g), glue_eps_r)
+    st = C.get_stack(stack)
+    d_k = st.top_um * 1e-6 if d_k is None else d_k
+    eps_r = st.top_eps if eps_r is None else eps_r
+    d_g = st.bot_um * 1e-6 if d_g is None else d_g
+    glue_eps_r = st.bot_eps if glue_eps_r is None else glue_eps_r
+    d_eff = C.insulator_d_eff_m(d_k, eps_r, d_g, glue_eps_r)
     return (eps_r / d_eff) / (eps_r / d_eff + 1.0 / gap)
 
 
@@ -512,7 +527,7 @@ def _git_hash():
         return "unknown"
 
 
-def check_sum_rule(rho_s, d_k, times, nx, ny, verbose=True):
+def check_sum_rule(rho_s, d_k, times, nx, ny, verbose=True, stack=None):
     """
     The closed-form test: with PITCH-sized pads the checkerboard tiles the
     plane, all-pads-driven is a uniform Dirichlet plane, and the total induced
@@ -522,9 +537,9 @@ def check_sum_rule(rho_s, d_k, times, nx, ny, verbose=True):
     the real 0.68 mm one.
     """
     sy, gy = y_kernels(rho_s, d_k, times, nx=nx, ny=ny, verbose=verbose,
-                       size_m=C.PAD_PITCH_M)
+                       size_m=C.PAD_PITCH_M, stack=stack)
     sx, gx = x_kernels(rho_s, d_k, times, nx=nx, ny=x_ny(ny), verbose=verbose,
-                       size_m=C.PAD_PITCH_M)
+                       size_m=C.PAD_PITCH_M, stack=stack)
 
     # First, a pure pattern check with no solver in it: do the channels really
     # partition the plane? If this fails the kernel sum cannot be right either.
@@ -543,7 +558,8 @@ def check_sum_rule(rho_s, d_k, times, nx, ny, verbose=True):
     ytot = sum_over_rows(sy, gy)
     xtot = sum_over_columns(sx, gx)
     tot = ytot + xtot
-    expect = prompt_sum_rule(d_k)
+    expect = prompt_sum_rule(sy.d_k, eps_r=sy.eps_r, d_g=sy.d_g,
+                             glue_eps_r=sy.glue_eps_r)
     err = float(np.abs(tot - expect).max() / expect)
     xfrac = float(xtot.mean() / tot.mean())
     return {"expect": expect, "err": err, "x_fraction": xfrac,
@@ -551,12 +567,17 @@ def check_sum_rule(rho_s, d_k, times, nx, ny, verbose=True):
 
 
 def run_point(rho_s, d_k, times, nx=3120, ny=512, outdir=None, verbose=True,
-              sum_rule=True):
-    """One (rho_s, d_k) scan point: both Y kernels, all 40 X kernels, checks."""
-    print(f"\n=== rho_s = {rho_s/1e6:.1f} MΩ/sq   d_kapton = {d_k*1e6:.0f} µm ===",
-          flush=True)
-    sy, gy = y_kernels(rho_s, d_k, times, nx=nx, ny=ny, verbose=verbose)
-    sx, gx = x_kernels(rho_s, d_k, times, nx=nx, ny=x_ny(ny), verbose=verbose)
+              sum_rule=True, stack=None):
+    """One (rho_s, d_k) scan point: both Y kernels, all 40 X kernels, checks.
+    `stack` selects the insulator (None = active); d_k=None = its top layer."""
+    st = C.get_stack(stack)
+    d_k = st.top_um * 1e-6 if d_k is None else d_k
+    print(f"\n=== rho_s = {rho_s/1e6:.1f} MΩ/sq   stack {st.name}, top layer "
+          f"{d_k*1e6:.0f} µm ===", flush=True)
+    sy, gy = y_kernels(rho_s, d_k, times, nx=nx, ny=ny, verbose=verbose,
+                       stack=st)
+    sx, gx = x_kernels(rho_s, d_k, times, nx=nx, ny=x_ny(ny), verbose=verbose,
+                       stack=st)
 
     ytot = sum_over_rows(sy, gy)           # (nt, ny/32, nx), y0 = 0 at index 0
     xtot = sum_over_columns(sx, gx)
@@ -564,7 +585,7 @@ def run_point(rho_s, d_k, times, nx=3120, ny=512, outdir=None, verbose=True,
     # With the real 0.68 mm pads the plane does NOT tile, so this is a
     # prediction rather than a closed form: the missing part is the image
     # charge that lands on the 100 µm inter-pad gaps and on the mesh.
-    expect = prompt_sum_rule(d_k)
+    expect = prompt_sum_rule(d_k, stack=st)
     tbar = tot.mean(axis=(1, 2))
     xfrac = xtot.mean(axis=(1, 2)) / tbar
     print(f"    charge on all 1024 channels: prompt {tbar[0]:.4f} of unit "
@@ -582,20 +603,24 @@ def run_point(rho_s, d_k, times, nx=3120, ny=512, outdir=None, verbose=True,
            # explicitly because a bare-kapton solve and a kapton+glue solve are
            # otherwise indistinguishable on disk, and they differ by 4.5 % in
            # the sum rule. Absent field == solved before 2026-08-08 == no glue.
-           "d_glue_m": C.GLUE_THICK_UM * 1e-6,
-           "glue_eps_r": C.GLUE_EPS_R,
-           "d_insulator_eff_m": C.insulator_d_eff_m(d_k),
+           "d_glue_m": st.bot_um * 1e-6,
+           "glue_eps_r": st.bot_eps,
+           "eps_r": st.top_eps,
+           "d_insulator_eff_m": C.insulator_d_eff_m(d_k, st.top_eps,
+                                                    st.bot_um * 1e-6,
+                                                    st.bot_eps),
            "channel_capture_prompt": float(tbar[0]),
            "channel_capture_late": float(tbar[-1]),
            "x_fraction_prompt": float(xfrac[0]),
            "x_fraction_late": float(xfrac[-1]),
            "git": _git_hash(), "nx": nx, "ny": ny}
 
-    res["sharing"] = sharing_report(sy, gy, sx, gx, times)
+    res.update(C.stack_meta(st))
+    res["sharing"] = sharing_report(sy, gy, sx, gx, times, verbose=verbose)
 
     if sum_rule:
         sr = check_sum_rule(rho_s, d_k, times[:6], nx=min(nx, 780),
-                            ny=min(ny, 128), verbose=False)
+                            ny=min(ny, 128), verbose=False, stack=st)
         print(f"    [closed form] tiling pads, sum = S(0)/C(0) = {sr['expect']:.6f}"
               f"   err {sr['err']:.2e}  tiling {sr['tiling_err']:.1e}   {'PASS' if sr['pass'] else 'FAIL'}")
         res["sum_rule"] = sr
@@ -607,8 +632,17 @@ def run_point(rho_s, d_k, times, nx=3120, ny=512, outdir=None, verbose=True,
         # under one filename, and the second silently overwrites the first on
         # EOS. `_g0um` is therefore not the same name as the pre-2026-08-08
         # product, which is the point: a fresh file, not an overwrite.
-        d_g = C.GLUE_THICK_UM * 1e-6
-        tag = f"rho{rho_s/1e6:g}M_dk{d_k*1e6:g}um_g{d_g*1e6:.0f}um"
+        # Since 2026-12-14 the tag is the stack's own (the shipped stack's tag
+        # IS dk50um_g19um, so its filenames are unchanged); a d_k that is not
+        # the stack's own keeps the old explicit form (and, on the shipped
+        # stack, exactly the old name, e.g. rho2M_dk75um_g19um).
+        if abs(d_k - st.top_um * 1e-6) < 1e-12:
+            tag = f"rho{rho_s/1e6:g}M_{st.tag}"
+        elif st.name == "kapton_glue_2026-08-08":
+            tag = f"rho{rho_s/1e6:g}M_dk{d_k*1e6:g}um_g{st.bot_um:.0f}um"
+        else:
+            tag = (f"rho{rho_s/1e6:g}M_dk{d_k*1e6:g}um"
+                   f"_g{st.bot_um:.0f}um_{st.name}")
         path = os.path.join(outdir, f"greens_comb_{tag}.npz")
         np.savez_compressed(
             path,
@@ -626,7 +660,10 @@ def main():
     ap.add_argument("--quick", action="store_true",
                     help="coarse grid, one scan point — a few seconds")
     ap.add_argument("--rho", type=float, default=1.0, help="MΩ/sq")
-    ap.add_argument("--dk", type=float, default=C.KAPTON_THICK_UM,
+    ap.add_argument("--stack", default=None,
+                    help="insulator stack (constants.RESPONSE_STACKS); "
+                         "default: the active stack")
+    ap.add_argument("--dk", type=float, default=None,
                     help="kapton µm (50 = confirmed as-built; the glue is "
                          "added on top of this by the solver)")
     ap.add_argument("--nx", type=int, default=3120)
@@ -647,11 +684,13 @@ def main():
     times = log_times(a.nt)
     # Kapton is 50 µm, confirmed — not a scan axis since 2026-08-08. --scan is
     # now rho_s alone, which is the one parameter still genuinely unknown.
-    grid = ([(r, C.KAPTON_THICK_UM * 1e-6) for r in C.RHO_S_SCAN_OHM_SQ]
-            if a.scan else [(a.rho * 1e6, a.dk * 1e-6)])
+    dk = None if a.dk is None else a.dk * 1e-6
+    grid = ([(r, dk) for r in C.RHO_S_SCAN_OHM_SQ]
+            if a.scan else [(a.rho * 1e6, dk)])
 
     for rho_s, d_k in grid:
-        run_point(rho_s, d_k, times, nx=a.nx, ny=a.ny, outdir=a.outdir)
+        run_point(rho_s, d_k, times, nx=a.nx, ny=a.ny, outdir=a.outdir,
+                  stack=a.stack)
     return 0
 
 

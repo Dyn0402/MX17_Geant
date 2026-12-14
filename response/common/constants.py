@@ -77,8 +77,12 @@ ACTIVE_WIDTH_MM = PAD_N * PAD_PITCH_UM * 1e-3   # 399.36
 # guess. The production values are in the PROD_* block further down. The
 # KAPTON_* / GLUE_* values are kept unchanged ON PURPOSE: every shipped kernel
 # and every number quoted from them was solved with these, the same way
-# ESL_PITCH_UM is kept. Regenerating the kernels on the production insulator is
-# a decision for Dylan, not a constant to flip here.
+# ESL_PITCH_UM is kept.
+# Since 2026-12-14 (evening) the solver does not read KAPTON_* / GLUE_*
+# directly any more: it reads the ACTIVE named stack (RESPONSE_STACKS and
+# DEFAULT_RESPONSE_STACK below; "kapton_glue_2026-08-08" is these numbers,
+# "prod3498A_*" the production board). design/report/
+# PRODUCTION_INSULATOR_2026-12-14.md has the comparison.
 #
 # Kapton thickness is now KNOWN: 50 µm, confirmed 2026-08-08 against
 # shared/MX17ModuleGeometry.hh (pcbKapton_um) and the MX17_Full_Geant PCB stack,
@@ -171,10 +175,10 @@ assert abs(N_ESL_PER_SUPER * ESL_PITCH_UM - SUPERPERIOD_UM) < 1e-9
 assert abs(N_PAD_PER_SUPER * PAD_PITCH_UM - SUPERPERIOD_UM) < 1e-9
 
 
-def insulator_d_eff_m(kapton_m: float = KAPTON_THICK_UM * 1e-6,
-                      eps_r: float = KAPTON_EPS_R,
-                      glue_m: float = GLUE_THICK_UM * 1e-6,
-                      glue_eps_r: float = GLUE_EPS_R) -> float:
+def insulator_d_eff_m(kapton_m: float = None,
+                      eps_r: float = None,
+                      glue_m: float = None,
+                      glue_eps_r: float = None) -> float:
     """
     Thickness of a SINGLE kapton layer with the same series capacitance as the
     real kapton + glue stack [m]:
@@ -186,15 +190,24 @@ def insulator_d_eff_m(kapton_m: float = KAPTON_THICK_UM * 1e-6,
     single-layer stack it understates S(k) by 0.3 % at k = 1/pad-pitch and
     5.3 % at 5/pad-pitch. The solver uses the real two-layer cascade
     (response/solver/wpot.py::stack_coeffs), never this.
+
+    Arguments left at None take the ACTIVE stack's values (since 2026-12-14;
+    before, they were the KAPTON_* / GLUE_* numbers, which is what the active
+    stack gives when it is the shipped one). "kapton" is the layer against the
+    resistive strips, "glue" the layer on the pads.
     """
+    kapton_m = INS_TOP_M if kapton_m is None else kapton_m
+    eps_r = INS_TOP_EPS_R if eps_r is None else eps_r
+    glue_m = INS_BOT_M if glue_m is None else glue_m
+    glue_eps_r = INS_BOT_EPS_R if glue_eps_r is None else glue_eps_r
     return kapton_m + glue_m * (eps_r / glue_eps_r)
 
 
 def c_prime(gap_m: float = AMP_GAP_M,
-            kapton_m: float = KAPTON_THICK_UM * 1e-6,
-            eps_r: float = KAPTON_EPS_R,
-            glue_m: float = GLUE_THICK_UM * 1e-6,
-            glue_eps_r: float = GLUE_EPS_R) -> float:
+            kapton_m: float = None,
+            eps_r: float = None,
+            glue_m: float = None,
+            glue_eps_r: float = None) -> float:
     """
     Areal capacitance c' seen by the resistive sheet [F/m^2].
 
@@ -209,6 +222,7 @@ def c_prime(gap_m: float = AMP_GAP_M,
     same place (d_eff = 70.5 µm), so those figures survive — but they survive
     by accident, and a bare 50 µm kapton with no glue would NOT reproduce them.
     """
+    eps_r = INS_TOP_EPS_R if eps_r is None else eps_r
     d_eff = insulator_d_eff_m(kapton_m, eps_r, glue_m, glue_eps_r)
     return EPS0 * (1.0 / gap_m + eps_r / d_eff)
 
@@ -271,6 +285,184 @@ def prod_c_prime(fill_channels: bool = False, eps_polyimide: float = 3.5,
     return EPS0 * (1.0 / gap_m + KAPTON_EPS_R / d_eff)
 
 
+# ── Named insulator stacks: what the solver is built on (2026-12-14) ────────
+# The response solver needs five things about the board under the resistive
+# strips. From the strips down:
+#   top    the dielectric the resistive strips are printed on (solver slot
+#          "kapton": d_kapton_m, eps_r)
+#   bot    the dielectric between that and the pad FACE (solver slot "glue":
+#          d_glue_m, glue_eps_r)
+#   the pad plane (z = -d), pads 680 µm on 780 µm
+#   trench what fills the 100 µm channel between the pads, as deep as the pad
+#          copper (the first layer of the W2 substrate)
+#   under  the dielectric from the bottom of the pad copper to L5, which the
+#          W2 substrate reads as a ground plane (the maximum-screening choice;
+#          L5 is really the Y routing strips)
+#
+# The ORDER of top and bot matters for C(k) (see stack_coeffs). In the shipped
+# model the kapton is on top and the glue below; in the production board the
+# polyimide is on top (the resistive strips are printed on it) and the EM-528
+# prepreg below it, on the pads. Same slot order, so the solver code is
+# unchanged; only the numbers move.
+#
+# Each stack is selectable by name everywhere in the solver chain
+# (`stack_kwargs`, `stack_w2_kwargs`, `--stack` on the production scripts).
+# The ACTIVE stack — the one every solver default and c_prime() use — is
+# DEFAULT_RESPONSE_STACK unless the environment sets MX17_RESPONSE_STACK.
+
+from dataclasses import dataclass, field
+
+
+@dataclass(frozen=True)
+class InsulatorStack:
+    name: str
+    top_um: float
+    top_eps: float
+    bot_um: float
+    bot_eps: float
+    pad_cu_um: float
+    trench_eps: float
+    under_um: float
+    under_eps: float
+    tag: str                  # product filename tag
+    origin: str               # where each number comes from
+
+    def d_eff_um(self, ref_eps: float = KAPTON_EPS_R) -> float:
+        """Series thickness as one layer of permittivity ref_eps [µm]."""
+        return ref_eps * (self.top_um / self.top_eps + self.bot_um / self.bot_eps)
+
+    def c_prime(self, gap_m: float = AMP_GAP_M) -> float:
+        """Areal capacitance seen by the resistive sheet, k -> 0 [F/m^2]."""
+        return EPS0 * (1.0 / gap_m
+                       + 1.0 / ((self.top_um / self.top_eps
+                                 + self.bot_um / self.bot_eps) * 1e-6))
+
+    def sum_rule(self, gap_m: float = AMP_GAP_M) -> float:
+        """S(0)/C(0): the fraction of a charge's image on a whole pad plane."""
+        ci = 1.0 / ((self.top_um / self.top_eps + self.bot_um / self.bot_eps)
+                    * 1e-6)
+        return ci / (ci + 1.0 / gap_m)
+
+    def sub_layers(self):
+        """W2 substrate under the inter-pad channel, top down [(m, eps)]."""
+        return [(self.pad_cu_um * 1e-6, self.trench_eps),
+                (self.under_um * 1e-6, self.under_eps)]
+
+
+_COVERAGE = (PAD_SIZE_UM / PAD_PITCH_UM) ** 2                   # 0.76003
+
+RESPONSE_STACKS = {
+    # Every kernel shipped before 2026-12-14 (s1_ny1024, s1_w2_ny512). Its tag
+    # is the one already in those filenames, so they resolve to this stack.
+    "kapton_glue_2026-08-08": InsulatorStack(
+        name="kapton_glue_2026-08-08",
+        top_um=KAPTON_THICK_UM, top_eps=KAPTON_EPS_R,
+        bot_um=GLUE_THICK_UM, bot_eps=GLUE_EPS_R,
+        pad_cu_um=PAD_CU_THICK_UM, trench_eps=GLUE_EPS_R,
+        under_um=264.0, under_eps=4.4,
+        tag="dk50um_g19um",
+        origin="our 2026-08-08 assumption: 50 µm kapton coverlay + 25 µm "
+               "acrylic glue (18.76 µm over the pad after flow), 26 µm pad "
+               "copper, 264 µm FR4 (residual of the CAD 1.70 mm board) to L5"),
+    # Production stack-up of board 3498-A (B. Mehl, CERN MPT, 2026-12-14).
+    # Thicknesses from the production sheet; permittivities from datasheets
+    # we looked up (Upisel 3.2-3.5, EM-528 3.2-3.8, EM-370 4.1). Central case
+    # = the sheet values at eps 3.5 for both, 28 µm over the pad face.
+    "prod3498A_central": InsulatorStack(
+        name="prod3498A_central",
+        top_um=PROD_POLYIMIDE_UM, top_eps=3.5,
+        bot_um=PROD_PREPREG_UM, bot_eps=3.5,
+        pad_cu_um=PROD_PAD_CU_UM, trench_eps=3.5,
+        under_um=100.0, under_eps=4.1,
+        tag="prod3498A_c",
+        origin="production sheet: 25 µm Upisel + 28 µm EM-528 over the pad "
+               "face, pads 30 µm, 100 µm EM-370 to L5; eps 3.5/3.5/4.1 "
+               "(datasheets, not the workshop)"),
+    # Bracket corner with the LARGEST c': the resin that fills the channels
+    # between the pads comes out of the 28 µm (20.8 µm left over the face),
+    # and both permittivities at the top of their ranges.
+    "prod3498A_thin": InsulatorStack(
+        name="prod3498A_thin",
+        top_um=PROD_POLYIMIDE_UM, top_eps=3.5,
+        bot_um=PROD_PREPREG_UM - (1.0 - _COVERAGE) * PROD_PAD_CU_UM,
+        bot_eps=3.8,
+        pad_cu_um=PROD_PAD_CU_UM, trench_eps=3.8,
+        under_um=100.0, under_eps=4.1,
+        tag="prod3498A_thin",
+        origin="bracket corner, largest c': 25 µm polyimide eps 3.5 + 20.8 "
+               "µm prepreg eps 3.8 over the pad face (channels filled from "
+               "the 28 µm)"),
+    # Bracket corner with the SMALLEST c': 28 µm over the pad face, both
+    # permittivities at the bottom of their ranges.
+    "prod3498A_thick": InsulatorStack(
+        name="prod3498A_thick",
+        top_um=PROD_POLYIMIDE_UM, top_eps=3.2,
+        bot_um=PROD_PREPREG_UM, bot_eps=3.2,
+        pad_cu_um=PROD_PAD_CU_UM, trench_eps=3.2,
+        under_um=100.0, under_eps=4.1,
+        tag="prod3498A_thick",
+        origin="bracket corner, smallest c': 25 µm polyimide eps 3.2 + 28 µm "
+               "prepreg eps 3.2 over the pad face"),
+}
+RESPONSE_STACKS["shipped"] = RESPONSE_STACKS["kapton_glue_2026-08-08"]
+RESPONSE_STACKS["production"] = RESPONSE_STACKS["prod3498A_central"]
+
+# The stack every solver default, c_prime() and prompt_sum_rule() use.
+DEFAULT_RESPONSE_STACK = "kapton_glue_2026-08-08"
+RESPONSE_STACK = os.environ.get("MX17_RESPONSE_STACK", DEFAULT_RESPONSE_STACK)
+if RESPONSE_STACK not in RESPONSE_STACKS:
+    raise ValueError(f"MX17_RESPONSE_STACK={RESPONSE_STACK!r} is not one of "
+                     f"{sorted(RESPONSE_STACKS)}")
+ACTIVE_STACK = RESPONSE_STACKS[RESPONSE_STACK]
+
+# Generic names for the active stack. The solver's defaults read THESE, never
+# KAPTON_* / GLUE_* (which stay the shipped model's own numbers).
+INS_TOP_M = ACTIVE_STACK.top_um * 1e-6
+INS_TOP_EPS_R = ACTIVE_STACK.top_eps
+INS_BOT_M = ACTIVE_STACK.bot_um * 1e-6
+INS_BOT_EPS_R = ACTIVE_STACK.bot_eps
+INS_PAD_CU_UM = ACTIVE_STACK.pad_cu_um
+
+
+def get_stack(stack=None) -> InsulatorStack:
+    """Resolve a stack name (or an InsulatorStack, or None = active)."""
+    if stack is None:
+        return ACTIVE_STACK
+    if isinstance(stack, InsulatorStack):
+        return stack
+    try:
+        return RESPONSE_STACKS[stack]
+    except KeyError:
+        raise ValueError(f"unknown response stack {stack!r}; known: "
+                         f"{sorted(RESPONSE_STACKS)}") from None
+
+
+def stack_kwargs(stack=None) -> dict:
+    """The four insulator arguments of wpot / W2Solver for a stack."""
+    s = get_stack(stack)
+    return dict(d_kapton_m=s.top_um * 1e-6, eps_r=s.top_eps,
+                d_glue_m=s.bot_um * 1e-6, glue_eps_r=s.bot_eps)
+
+
+def stack_w2_kwargs(stack=None) -> dict:
+    """stack_kwargs plus the W2 substrate under the inter-pad channel."""
+    s = get_stack(stack)
+    return dict(stack_kwargs(s), sub_layers=s.sub_layers())
+
+
+def stack_meta(stack=None) -> dict:
+    """What a product's metadata records about the stack it was solved on."""
+    s = get_stack(stack)
+    return {"stack": s.name, "stack_tag": s.tag,
+            "stack_layers_um_eps": [[s.top_um, s.top_eps],
+                                    [s.bot_um, s.bot_eps]],
+            "stack_pad_cu_um": s.pad_cu_um,
+            "stack_sub_layers_um_eps": [[t * 1e6, e] for t, e in s.sub_layers()],
+            "stack_d_eff_um": s.d_eff_um(),
+            "stack_c_prime_F_m2": s.c_prime(),
+            "stack_origin": s.origin}
+
+
 # ── Cross-check against the C++ header ───────────────────────────────────────
 _HEADER = os.path.join(os.path.dirname(os.path.abspath(__file__)),
                        "..", "..", "shared", "MX17ModuleGeometry.hh")
@@ -311,6 +503,26 @@ def assert_against_header(path: str = _HEADER) -> dict:
     m = re.search(r"\bs\.pcbKapton_um\s*=\s*([0-9.eE+-]+)\s*;", src)
     found["pcbKapton_um"] = float(m.group(1)) if m else None
 
+    # The production laminate (AsBuiltSpec, 2026-12-14): the first assignment
+    # of each list is AsBuiltSpec's (UseCadBoard170 clears them). Entry 0 of
+    # pcbCuThick_um is the slab under the polyimide, which inside the active
+    # area IS the 28 µm EM-528 prepreg; entry 1 is the L4 pad copper; entry 1
+    # of pcbDielThick_um is the EM-370 between the pads and L5.
+    def grab_list(field):
+        mm = re.search(rf"\bs\.{field}\s*=\s*\{{([^}}]*)\}}\s*;", src)
+        if not mm:
+            return None
+        try:
+            return [float(v) for v in mm.group(1).split(",") if v.strip()]
+        except ValueError:
+            return None
+
+    cu = grab_list("pcbCuThick_um")
+    diel = grab_list("pcbDielThick_um")
+    found["prepreg_over_pads_um"] = cu[0] if cu and len(cu) > 1 else None
+    found["pad_cu_um"] = cu[1] if cu and len(cu) > 1 else None
+    found["diel_pads_to_L5_um"] = diel[1] if diel and len(diel) > 1 else None
+
     checks = [
         ("amp_um", found["amp_um"], AMP_GAP_UM),
         ("paste_um", found["paste_um"], ESL_THICK_UM),
@@ -325,7 +537,32 @@ def assert_against_header(path: str = _HEADER) -> dict:
         # to differ from the board and is deliberately not checked any more
         # (see the note above KAPTON_THICK_UM).
         ("pcbKapton_um", found["pcbKapton_um"], PROD_POLYIMIDE_UM),
+        # The rest of the production insulator and the board under the pads,
+        # as the response model's production stacks carry them.
+        ("pcbCuThick_um[0] (prepreg)", found["prepreg_over_pads_um"],
+         PROD_PREPREG_UM),
+        ("pcbCuThick_um[1] (L4 pads)", found["pad_cu_um"], PROD_PAD_CU_UM),
+        ("pcbDielThick_um[1] (L4-L5)", found["diel_pads_to_L5_um"],
+         RESPONSE_STACKS["prod3498A_central"].under_um),
     ]
+    # The ACTIVE stack, when it is a production one, must be the header's
+    # board: same polyimide, same pad copper, same dielectric to L5, and a
+    # prepreg over the pad face that is either the sheet's 28 µm or what is
+    # left of it after the channels between the pads fill.
+    act = ACTIVE_STACK
+    if act.name.startswith("prod3498A") and found["pad_cu_um"] is not None:
+        checks += [
+            (f"active {act.name}: polyimide", found["pcbKapton_um"], act.top_um),
+            (f"active {act.name}: pad copper", found["pad_cu_um"], act.pad_cu_um),
+            (f"active {act.name}: L4-L5", found["diel_pads_to_L5_um"],
+             act.under_um),
+        ]
+        filled = (found["prepreg_over_pads_um"]
+                  - (1.0 - _COVERAGE) * found["pad_cu_um"])
+        if min(abs(act.bot_um - found["prepreg_over_pads_um"]),
+               abs(act.bot_um - filled)) > 1e-6:
+            checks.append((f"active {act.name}: prepreg over the pad face",
+                           found["prepreg_over_pads_um"], act.bot_um))
     bad = []
     for name, header_val, py_val in checks:
         if header_val is None:

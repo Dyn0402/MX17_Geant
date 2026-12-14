@@ -394,8 +394,13 @@ class CombKernelLUT:
             # in describe() so a run's provenance says which dielectric stack
             # its kernel came from; the two differ by 4.5 % in S(0)/C(0).
             "d_glue_um": self.meta.get("d_glue_m", 0.0) * 1e6,
-            "stack": ("kapton+glue" if "d_glue_m" in self.meta
-                      else "LEGACY bare-kapton"),
+            # Since 2026-12-14 the product names its insulator stack
+            # (response/common/constants.py RESPONSE_STACKS); before, the
+            # only stack with glue was the shipped kapton + glue one.
+            "stack": self.meta.get("stack",
+                                   "kapton_glue_2026-08-08"
+                                   if "d_glue_m" in self.meta
+                                   else "LEGACY bare-kapton"),
             "dt_ns": self.dt * 1e9,
             "t_max_ns": self.t[-1] * 1e9,
             "dx_um": self.dx * 1e6,

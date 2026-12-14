@@ -170,12 +170,14 @@ def markdown(s):
             "the resistive strips and the pads is therefore right: 25 µm of "
             "polyimide and 28 µm of prepreg.",
             "",
-            "*The response model is not on this stack yet.* "
-            "`response/common/constants.py` still describes the insulator as "
-            "50 µm of kapton and 18.8 µm of glue (70.5 µm effective), which is "
-            "what the shipped kernels were solved with. The production stack "
-            "gives 44 to 58 µm effective. The production values are recorded "
-            "there next to the shipped ones; the kernels are not regenerated.",
+            "*The response model has both insulators.* The default of "
+            "`response/common/constants.py` is still the stack the shipped "
+            "kernels were solved with, 50 µm of kapton and 18.8 µm of glue "
+            "(70.5 µm effective). The production stack gives 44 to 58 µm "
+            "effective. It is selectable by name (`MX17_RESPONSE_STACK="
+            "production`), and kernels for its central case exist. The "
+            "comparison is in "
+            "`design/report/PRODUCTION_INSULATOR_2026-12-14.md`.",
             "", END]
     return "\n".join(out)
 

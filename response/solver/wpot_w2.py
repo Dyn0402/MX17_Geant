@@ -126,26 +126,33 @@ class W2Solver:
     pattern is part of the geometry here, not just of the drive: it defines
     where the boundary is Dirichlet.
 
-    `sub_layers` follows v6_pad_gaps: None = NOMINAL_SUB (glue trench + FR4 to
-    L5, grounded), [] with sub_terminated=True = ground AT the pad plane = W1,
+    `sub_layers` follows v6_pad_gaps: None = the stack's substrate (trench +
+    board to L5, grounded; constants.InsulatorStack.sub_layers), [] with sub_terminated=True = ground AT the pad plane = W1,
     [] with sub_terminated=False = nothing below at all (open limit).
     """
 
     def __init__(self, rho_s_ohm_sq, d_kapton_m=None, gap_m=C.AMP_GAP_M,
-                 eps_r=C.KAPTON_EPS_R, d_glue_m=None, glue_eps_r=C.GLUE_EPS_R,
+                 eps_r=None, d_glue_m=None, glue_eps_r=None,
                  lx_m=C.SUPERPERIOD_M, nx=3120, ly_m=None, ny=512,
                  esl_pitch_m=C.ESL_PITCH_M, esl_width_m=C.ESL_WIDTH_M,
                  esl_phase_m=0.0, esl_gap_frac=0.0, esl_aniso_x=1.0,
                  pad_pitch_m=C.PAD_PITCH_M, pad_size_m=C.PAD_SIZE_UM * 1e-6,
                  pad_x0_m=None, pad_y0_m=0.0,
                  sub_layers=None, sub_terminated=True,
-                 pinv_rtol=1e-10, mask_snap=True):
+                 pinv_rtol=1e-10, mask_snap=True, stack=None):
+        # `stack`: a name from constants.RESPONSE_STACKS (or None = the
+        # active stack). It supplies every insulator argument left at None
+        # and, when sub_layers is None, the substrate under the channels.
+        # Explicit arguments still win, so the validation battery's fake
+        # geometries and reductions behave exactly as before.
+        st = C.get_stack(stack)
+        self.stack = st
         self.rho_s = rho_s_ohm_sq
-        self.d_k = C.KAPTON_THICK_UM * 1e-6 if d_kapton_m is None else d_kapton_m
+        self.d_k = st.top_um * 1e-6 if d_kapton_m is None else d_kapton_m
         self.gap = gap_m
-        self.eps_r = eps_r
-        self.d_g = C.GLUE_THICK_UM * 1e-6 if d_glue_m is None else d_glue_m
-        self.glue_eps_r = glue_eps_r
+        self.eps_r = st.top_eps if eps_r is None else eps_r
+        self.d_g = st.bot_um * 1e-6 if d_glue_m is None else d_glue_m
+        self.glue_eps_r = st.bot_eps if glue_eps_r is None else glue_eps_r
         self.pinv_rtol = pinv_rtol
 
         ly_m = 64 * pad_pitch_m if ly_m is None else ly_m       # kernels.Y_BOX_M
@@ -213,7 +220,7 @@ class W2Solver:
         self.ghat = np.fft.fft2(self.rgap) / (nx * ny)
 
         # ── substrate below the gap ─────────────────────────────────────────
-        self.sub_layers = NOMINAL_SUB if sub_layers is None else sub_layers
+        self.sub_layers = st.sub_layers() if sub_layers is None else sub_layers
         self.sub_terminated = sub_terminated
         # sub_layers=[] terminated == ground AT the pad plane == W1's boundary
         self.w1_grounded = sub_terminated and not self.sub_layers

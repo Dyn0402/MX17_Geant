@@ -128,9 +128,13 @@ electron's energy reaches it.
 - *The Ni/Au finish* (about 5 µm Ni and 0.1 µm Au on the top copper) is not placed.
 - *The pad vias.* Each pad has a plated hole to L7 that is "not filled but blind". The barrels are not placed. With
   20 µm of plating they are about 9 µm of full-sheet copper, 0.06 % of a radiation length.
-- *The response model* still uses 50 µm of kapton and 18.8 µm of glue (70.5 µm effective). The production
-  insulator is 25 µm of polyimide and 28 µm of prepreg, 44 to 58 µm effective. `response/common/constants.py`
-  records the production values (`PROD_*`). The kernels are not regenerated. That is Dylan's decision.
+- *The response model* uses 50 µm of kapton and 18.8 µm of glue (70.5 µm effective) by default. The production
+  insulator is 25 µm of polyimide and 28 µm of prepreg, 44 to 58 µm effective. Since 2026-12-14 it is a named stack
+  of the solver (`MX17_RESPONSE_STACK=production`), and kernels of its central case exist
+  (`design/report/PRODUCTION_INSULATOR_2026-12-14.md`). The prompt capture changes by +0.8 % only. The first copper
+  layer under the pads (L5) is now 100 µm below them, and it changes the capture by a few percent. The model treats
+  L5 as a grounded plane, while it is the Y-strip layer. The default is not switched, because we do not know which
+  corner of the production bracket is real.
 - *The board bow study* (`mechanics/pcb_bow`) took a 1.6 mm board. Its addendum of 2026-12-14 reruns the model on
   the 0.50 mm board.
 

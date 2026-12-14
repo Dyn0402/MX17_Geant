@@ -10,6 +10,17 @@
 
 ## 0a. STATE OF PLAY — read this first (updated 2026-08-10; earlier snapshots below are 2026-08-09, 2026-08-08 and 2026-08-07)
 
+### 2026-12-14 — the production insulator of board 3498-A: read `design/report/PRODUCTION_INSULATOR_2026-12-14.md`
+
+Bertrand Mehl's production stack-up replaces the 50 µm Kapton + 18.8 µm glue (70.5 µm effective) of every shipped
+kernel by 25 µm polyimide + 28 µm EM-528 prepreg on 30 µm pads (53 µm effective, 44–58 µm over the unknowns), with L5
+100 µm under the pads instead of 264 µm. The insulator is now a named stack (`constants.RESPONSE_STACKS`,
+`MX17_RESPONSE_STACK`); the shipped stack stays the default and is bit-identical. Results: c' ×1.29 (1.19–1.53);
+prompt capture +0.8 % only (V6 Richardson 0.8530 → 0.8600; bracket −0.3 % to +2.6 %), because the closer L5 takes
+back most of the +3.1 % of the thinner insulator; the board under the pads now matters at the few-% level (V6's
+"does not matter" no longer holds); the T2b band becomes 1.14–2.04 MΩ/□ (W1, central; bracket 0.98–2.21). Central
+W2 products exist at nx = 1560 only, on EOS (`/eos/experiment/ntof/data/x17/response_sim/s1_w2_prod3498A_nx1560/products/`). The reconstruction (`wft/`) is not affected.
+
 ### 2026-10-12 — restart point: read `design/report/FRESH_LOOK_2026-10-12.md` first
 
 The campaign was parked on 2026-08-11 (MPGD26). That note gives the current discrepancy table, what is excluded, what changed in nTof_x17 since (the data slope is confirmed at 0.42–0.43/10 V by three estimators; T14's `quality_ok` cut is amplitude-dependent and applied to legs that differ ×1.46), and a re-ordered plan that steps outside the chain decomposition.
@@ -643,7 +654,7 @@ Anode stack, top (gas) to bottom. z=0 at the top surface of the ESL resistive la
 | 2 | Amplification gap | **150 µm — CONFIRMED (user, 2026-08-06). Not 128. Do not scan.** | user; supersedes the "unverified" flag in `design/GEOMETRY_IMPLEMENTATION_NOTES.md` | fixed |
 | 2b | Pillars (inside the amp gap) | **Dynamask** dry-film (photoimageable solder mask; user 2026-08-06), Ø 0.60 mm on a 4.68 mm grid (3571 pillars), height = gap 150 µm; area coverage ≈ 1.3% | material: user; geometry: `3498A_bulk.gbr` | good |
 | 3 | **ESL resistive strips** | **550 µm wide, 250 µm gap, 800 µm pitch, running along y ("vertical")**; terminated on copper bus strips at both y-ends only (user 2026-08-07); print thickness ~10 µm (user estimate, unconfirmed — does NOT enter the model: S1 treats the ESL as a zero-thickness sheet, thickness is absorbed into ρ_s) | user/fab knowledge; NOT in gerbers (screen-printed after fab) | geometry good; ρ_s unknown → scan **{0.5, 1, 2, 5} MΩ/sq** |
-| 4 | Insulator between pad Cu and ESL | **kapton 50 µm, ε_r = 3.5, CONFIRMED 2026-08-08** against `pcbKapton_um` in the header and the MX17_Full_Geant PCB stack (NOT Dynamask — that is the pillar material only; user 2026-08-06). **Plus lamination adhesive in series**: ~25 µm supplied, 18.8 µm left over the pad after squeeze-out, ε_r ≈ 3.2 → series thickness **70.5 µm** | kapton: header + CAD. glue: ESTIMATED (standard 2 mil coverlay pairing + volume bookkeeping) | kapton **fixed, no longer scanned**; glue not a production scan axis, bracket {12.5, 25, 35} µm supplied for sensitivity only |
+| 4 | Insulator between pad Cu and ESL | ⚠️ **2026-12-14: the production board has 25 µm polyimide + 28 µm EM-528 prepreg (53 µm effective, 44–58), stack `prod3498A_central`; see `design/report/PRODUCTION_INSULATOR_2026-12-14.md`. The shipped kernels use the row below.** Shipped: **kapton 50 µm, ε_r = 3.5, CONFIRMED 2026-08-08** against `pcbKapton_um` in the header and the MX17_Full_Geant PCB stack (NOT Dynamask — that is the pillar material only; user 2026-08-06). **Plus lamination adhesive in series**: ~25 µm supplied, 18.8 µm left over the pad after squeeze-out, ε_r ≈ 3.2 → series thickness **70.5 µm** | kapton: header + CAD. glue: ESTIMATED (standard 2 mil coverlay pairing + volume bookkeeping) | kapton **fixed, no longer scanned**; glue not a production scan axis, bracket {12.5, 25, 35} µm supplied for sensitivity only |
 | 5 | Pad plane (Cu) | 512×512 pads, **0.68 mm square on 0.78 mm pitch**, active area 399.36 mm | `design/gerbers/readout_pcb/DFS3498A_L2-pads.gbr` | exact |
 | 6 | Buried interconnect | pads bussed by vias to 512 Y-strip traces (L3-TrackY) and 512 X-strip traces (L4-TrackX), 0.1 mm traces on 0.78 mm pitch | gerbers | exact (in-plane); layer z-spacing unknown |
 

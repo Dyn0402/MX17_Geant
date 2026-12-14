@@ -92,11 +92,16 @@ from ..common import constants as C
 from . import wpot as W
 
 # Substrate under the inter-pad channel, top down (design/NEEDED_INPUTS.md §6).
-# The adhesive fills the trench between the 26 µm-tall pads; the FR4 below is
-# the equal-division residual of the CAD-pinned board and is the soft number.
-TRENCH_GLUE_UM = C.PAD_CU_THICK_UM          # 26 µm, the pad copper's own height
-FR4_TO_L5_UM = 264.0
-FR4_EPS_R = 4.4
+# Taken from the ACTIVE stack (constants.ACTIVE_STACK). Shipped model: the
+# adhesive fills the trench between the 26 µm-tall pads, then 264 µm of FR4
+# (the equal-division residual of the CAD 1.70 mm board) to L5. Production
+# board 3498-A (2026-12-14): prepreg resin fills the trench between the 30 µm
+# pads, then 100 µm of EM-370 (eps ~4.1) to L5. The names TRENCH_GLUE_UM /
+# FR4_* are kept for the callers; they mean "trench" and "board to L5".
+TRENCH_GLUE_UM = C.ACTIVE_STACK.pad_cu_um   # the pad copper's own height
+TRENCH_EPS_R = C.ACTIVE_STACK.trench_eps
+FR4_TO_L5_UM = C.ACTIVE_STACK.under_um
+FR4_EPS_R = C.ACTIVE_STACK.under_eps
 
 
 # ── the insulator as a two-port, per lateral mode ────────────────────────────
@@ -122,7 +127,7 @@ def _layer(k, t, eps):
 
 
 def stack_2port(k, gap_m=C.AMP_GAP_M, d_kapton_m=None, d_glue_m=None,
-                eps_r=C.KAPTON_EPS_R, glue_eps_r=C.GLUE_EPS_R):
+                eps_r=C.INS_TOP_EPS_R, glue_eps_r=C.INS_BOT_EPS_R):
     """
     A11, A12, A22 of the kapton+glue stack, plus the gas-side C(k).
 
@@ -139,8 +144,8 @@ def stack_2port(k, gap_m=C.AMP_GAP_M, d_kapton_m=None, d_glue_m=None,
     kapton, against the ESL.
     """
     k = np.asarray(k, float)
-    d_kapton_m = C.KAPTON_THICK_UM * 1e-6 if d_kapton_m is None else d_kapton_m
-    d_glue_m = C.GLUE_THICK_UM * 1e-6 if d_glue_m is None else d_glue_m
+    d_kapton_m = C.INS_TOP_M if d_kapton_m is None else d_kapton_m
+    d_glue_m = C.INS_BOT_M if d_glue_m is None else d_glue_m
     c1, a = _layer(k, d_kapton_m, eps_r)
     c2, b = _layer(k, d_glue_m, glue_eps_r)
     c = c1 + c2
@@ -187,8 +192,7 @@ def substrate_admittance(k, layers, terminated=True):
     return y
 
 
-NOMINAL_SUB = [(TRENCH_GLUE_UM * 1e-6, C.GLUE_EPS_R),
-               (FR4_TO_L5_UM * 1e-6, FR4_EPS_R)]
+NOMINAL_SUB = C.ACTIVE_STACK.sub_layers()
 
 
 # ── the mixed boundary-value problem ─────────────────────────────────────────
@@ -205,7 +209,8 @@ class PadPlane:
     """
 
     def __init__(self, n_pad=4, dx_um=5.0, gap_um=None, gap_m=C.AMP_GAP_M,
-                 sub_layers=None, sub_terminated=True, strips=False):
+                 sub_layers=None, sub_terminated=True, strips=False,
+                 stack=None):
         pitch = C.PAD_PITCH_UM
         gap_um = (pitch - C.PAD_SIZE_UM) if gap_um is None else gap_um
         size_um = pitch - gap_um
@@ -234,10 +239,15 @@ class PadPlane:
 
         kx = 2 * np.pi * np.fft.fftfreq(self.N, d=self.dx)
         self.k = np.hypot(*np.meshgrid(kx, kx, indexing="xy"))
-        A11, A12, A22, Cg = stack_2port(self.k, gap_m=gap_m)
+        # `stack` (a name from constants.RESPONSE_STACKS) overrides the active
+        # stack for the insulator AND, when sub_layers is None, the substrate.
+        st = C.get_stack(stack)
+        kw = C.stack_kwargs(st)
+        A11, A12, A22, Cg = stack_2port(self.k, gap_m=gap_m, **kw)
         self.A12, self.C = A12, Cg
+        self.stack = st
         ysub = substrate_admittance(
-            self.k, NOMINAL_SUB if sub_layers is None else sub_layers,
+            self.k, st.sub_layers() if sub_layers is None else sub_layers,
             terminated=sub_terminated)
         # M = A22 + Y_sub - A12^2/C. Infinite Y_sub is W1: the gap is grounded,
         # which is imposed by pinning u = 0 there instead of by arithmetic.
@@ -332,15 +342,23 @@ def check_against_w1(verbose=True):
     """
     k = np.concatenate([[0.0], np.geomspace(1e0, 1e6, 400)])
     A11, A12, A22, Cg = stack_2port(k)
-    Cw, Sw = W.stack_coeffs(k, C.AMP_GAP_M, C.KAPTON_THICK_UM * 1e-6)
+    Cw, Sw = W.stack_coeffs(k, C.AMP_GAP_M, C.INS_TOP_M)
     eC = float(np.abs(Cg - Cw).max() / np.abs(Cw).max())
     eS = float(np.abs(A12 - Sw).max() / np.abs(Sw).max())
-    passive = float((A11 * A22 - A12 ** 2).min())
+    # Passivity, relative to A11 A22. At k = 0 the insulator two-port is a
+    # plain series capacitance, A11 = A22 = A12, so the determinant is EXACTLY
+    # zero there and its sign in floating point is round-off (+2.6e-16 on
+    # the shipped stack, 0 or -2e-16 on the production ones; 2026-12-14).
+    # So the bar is >= -1e-12 relative, and k > 0 must be strictly positive.
+    rel = (A11 * A22 - A12 ** 2) / (A11 * A22)
+    passive = float(rel.min())
+    passive_k = float(rel[k > 0].min())
     if verbose:
         print(f"  C(k) vs wpot.stack_coeffs : {eC:.2e}")
         print(f"  A12(k) vs S(k)            : {eS:.2e}")
-        print(f"  two-port passivity min(A11 A22 - A12^2) = {passive:.3e} > 0")
-    ok = eC < 1e-12 and eS < 1e-12 and passive > 0
+        print(f"  two-port passivity min (A11 A22 - A12^2)/(A11 A22) = "
+              f"{passive:.3e} (k = 0 is exactly 0), {passive_k:.3e} for k > 0")
+    ok = eC < 1e-12 and eS < 1e-12 and passive > -1e-12 and passive_k > 0
     return ok, eC, eS
 
 
@@ -355,9 +373,9 @@ def sum_rule_regression(dx_um=5.0, n_pad=4, verbose=True):
     percent-level comparison below would then quietly inherit.
     """
     expect = float(W.stack_coeffs(np.array([0.0]), C.AMP_GAP_M,
-                                  C.KAPTON_THICK_UM * 1e-6)[1][0]
+                                  C.INS_TOP_M)[1][0]
                    / W.stack_coeffs(np.array([0.0]), C.AMP_GAP_M,
-                                    C.KAPTON_THICK_UM * 1e-6)[0][0])
+                                    C.INS_TOP_M)[0][0])
     got = {}
     for name, kw in (("W1 (gaps grounded)", dict(sub_layers=[])),
                      ("open (no conductor below)",
@@ -445,13 +463,14 @@ def fd_strip_reference(pp, nz_per_um=1.0):
     from scipy.sparse.linalg import spsolve
 
     assert pp.strips, "fd_strip_reference needs strips=True"
-    d_k = C.KAPTON_THICK_UM * 1e-6
-    d_g = C.GLUE_THICK_UM * 1e-6
+    d_k = C.INS_TOP_M
+    d_g = C.INS_BOT_M
     layers = []                                     # (thickness, eps), bottom up
     if not pp.w1:
         for t, e in reversed(NOMINAL_SUB):
             layers.append((t, e))
-    layers += [(d_g, C.GLUE_EPS_R), (d_k, C.KAPTON_EPS_R), (pp.amp_gap_m, 1.0)]
+    layers += [(d_g, C.INS_BOT_EPS_R), (d_k, C.INS_TOP_EPS_R),
+               (pp.amp_gap_m, 1.0)]
 
     z, eps = [0.0], []
     for t, e in layers:
@@ -514,10 +533,11 @@ def fd_strip_reference(pp, nz_per_um=1.0):
 
 MODELS = [
     ("W1  gaps grounded at the pad plane", dict(sub_layers=[])),
-    ("W2  nominal: 26 µm glue + 264 µm FR4 to L5", {}),
-    ("W2  FR4 halved (132 µm)",
-     dict(sub_layers=[(TRENCH_GLUE_UM * 1e-6, C.GLUE_EPS_R),
-                      (132e-6, FR4_EPS_R)])),
+    (f"W2  nominal: {TRENCH_GLUE_UM:.0f} µm trench + {FR4_TO_L5_UM:.0f} µm "
+     "to L5", {}),
+    (f"W2  board to L5 halved ({FR4_TO_L5_UM/2:.0f} µm)",
+     dict(sub_layers=[(TRENCH_GLUE_UM * 1e-6, TRENCH_EPS_R),
+                      (FR4_TO_L5_UM / 2 * 1e-6, FR4_EPS_R)])),
     ("W2  open: no conductor below at all",
      dict(sub_layers=[], sub_terminated=False)),
 ]
@@ -543,7 +563,7 @@ def verification(dx_um, n_pad, verbose=True):
     errs = []
     for h in (1e-6, 1e-7, 1e-8, 1e-9):
         pp = PadPlane(n_pad=n_pad, dx_um=dx_um,
-                      sub_layers=[(h, C.GLUE_EPS_R)])
+                      sub_layers=[(h, TRENCH_EPS_R)])
         v0, it = pp.solve_prompt(pp.all_pads())
         e = float(np.abs(v0 - ref).max() / np.abs(ref).max())
         errs.append(e)
@@ -591,10 +611,11 @@ def main():
     print(f"  pads {C.PAD_SIZE_UM:.0f} µm on {C.PAD_PITCH_UM:.0f} µm pitch"
           f"  ->  gap {C.PAD_PITCH_UM-C.PAD_SIZE_UM:.0f} µm, "
           f"metal fraction {(C.PAD_SIZE_UM/C.PAD_PITCH_UM)**2:.5f}")
-    print(f"  insulator to the pads: {C.KAPTON_THICK_UM:.0f} µm kapton + "
-          f"{C.GLUE_THICK_UM:.2f} µm glue")
-    print(f"  under the gap:         {TRENCH_GLUE_UM:.0f} µm glue (the pad "
-          f"trench) + {FR4_TO_L5_UM:.0f} µm FR4 to L5\n")
+    st = C.ACTIVE_STACK
+    print(f"  stack {st.name}: insulator to the pads {st.top_um:.1f} µm "
+          f"(eps {st.top_eps}) + {st.bot_um:.2f} µm (eps {st.bot_eps})")
+    print(f"  under the gap:         {TRENCH_GLUE_UM:.0f} µm trench (eps "
+          f"{TRENCH_EPS_R}) + {FR4_TO_L5_UM:.0f} µm (eps {FR4_EPS_R}) to L5\n")
 
     print("  VERIFICATION")
     ok, expect = verification(a.dx_um, a.n_pad)

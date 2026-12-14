@@ -52,12 +52,16 @@ def row(path):
         # lamination adhesive. Reported as 0 rather than blank so the column
         # sorts, but see `stack` below for the flag that actually matters.
         "d_glue_um": m.get("d_glue_m", 0.0) * 1e6,
-        "stack": ("kapton+glue" if "d_glue_m" in m else "LEGACY bare-kapton"),
+        # The named insulator stack (constants.RESPONSE_STACKS) since
+        # 2026-12-14; before, "kapton+glue" was the only non-legacy stack.
+        "stack": m.get("stack", "kapton_glue_2026-08-08" if "d_glue_m" in m
+                       else "LEGACY bare-kapton"),
         "nx": m.get("nx"), "ny": m.get("ny"),
         "sum_rule_err": sr.get("err"),
         "tiling_err": sr.get("tiling_err"),
         "channel_capture_prompt": m.get("channel_capture_prompt"),
         "x_fraction_prompt": m.get("x_fraction_prompt"),
+        "boundary_model": m.get("boundary_model", "W1"),
         "git": m.get("git", "")[:12],
         "bytes": os.path.getsize(path),
     }
@@ -121,8 +125,19 @@ def main():
     if not a.check:
         return 0
 
-    bad = [r for r in rows
-           if r["sum_rule_err"] is None or r["sum_rule_err"] > SUM_RULE_TOL]
+    # The closed-form sum rule is a W1 gate: it needs pads that tile the
+    # plane, and W2 products carry no `sum_rule` block (they never did, the
+    # shipped 2026-08-09 set included). A W2 product is gated instead on what
+    # its acceptance used (W2_NIGHT_REPORT_2026-08-09): x_fraction_prompt pinned
+    # at 0.5 by symmetry, and a prompt capture between the W1 value and the
+    # sum rule. Added 2026-12-14; before, `--check` failed every W2 product.
+    def _bad(r):
+        if r["boundary_model"] == "W2":
+            xf, cap = r["x_fraction_prompt"], r["channel_capture_prompt"]
+            return (xf is None or abs(xf - 0.5) > 1e-4 or cap is None
+                    or not 0.6 < cap < 0.95)
+        return r["sum_rule_err"] is None or r["sum_rule_err"] > SUM_RULE_TOL
+    bad = [r for r in rows if _bad(r)]
     # Round before comparing: d_kapton round-trips through metres, so 50 µm
     # comes back as 50.000000000000007 and exact-equality reports every
     # existing point as a hole.
@@ -134,14 +149,19 @@ def main():
     # d_k = 50 µm and would otherwise report the grid complete while every one
     # of them was solved without the lamination adhesive.
     legacy = [r for r in rows if r["stack"].startswith("LEGACY")]
-    have = {key(r["rho_s_MOhm_sq"], r["d_kapton_um"]) for r in rows
+    # Since 2026-12-14 the grid is per insulator stack: every non-legacy
+    # stack present in the directory must cover the whole rho_s scan.
+    have = {(round(float(r["rho_s_MOhm_sq"]), 6), r["stack"]) for r in rows
             if not r["stack"].startswith("LEGACY")}
-    want = {key(r / 1e6, C.KAPTON_THICK_UM) for r in C.RHO_S_SCAN_OHM_SQ}
+    stacks = sorted({st for _, st in have}) or [C.RESPONSE_STACK]
+    want = {(round(rr / 1e6, 6), st) for rr in C.RHO_S_SCAN_OHM_SQ
+            for st in stacks}
     holes = sorted(want - have)
 
     if bad:
         print(f"\nFAIL: {len(bad)} product(s) miss the sum rule "
-              f"(tol {SUM_RULE_TOL:.0e}): "
+              f"(tol {SUM_RULE_TOL:.0e}; W2: x_fraction 0.5 +- 1e-4 and "
+              f"capture in (0.6, 0.95)): "
               + ", ".join(r["file"] for r in bad))
     if legacy:
         print(f"\n{len(legacy)} LEGACY product(s) solved on the bare-kapton "
@@ -150,9 +170,10 @@ def main():
               + ", ".join(r["file"] for r in legacy))
     if holes:
         print(f"\nincomplete grid, {len(holes)} point(s) missing: "
-              + ", ".join(f"rho={r:g}M/d_k={d:g}um" for r, d in holes))
+              + ", ".join(f"rho={r:g}M/{st}" for r, st in holes))
     if not bad and not holes:
-        print("\ngrid COMPLETE and every product passes the sum rule.")
+        print("\ngrid COMPLETE and every product passes its gate (W1: the sum "
+              "rule; W2: x_fraction and capture).")
         return 0
     return 3
 
