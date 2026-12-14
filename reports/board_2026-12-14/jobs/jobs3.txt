@@ -1,0 +1,8 @@
+new gamma 2 0 1000000 302
+old gamma 2 0 1000000 302
+new gamma 5 0 1000000 305
+old gamma 5 0 1000000 305
+new gamma 10 0 1000000 310
+old gamma 10 0 1000000 310
+new gamma 20 0 1000000 320
+old gamma 20 0 1000000 320

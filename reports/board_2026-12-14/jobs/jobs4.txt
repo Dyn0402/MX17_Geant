@@ -1,0 +1,4 @@
+new electron 6 0 30000 906 /media/ucla/work/board_2026-12-14/g4-consequences/reduced_repeat
+old electron 6 0 30000 906 /media/ucla/work/board_2026-12-14/g4-consequences/reduced_repeat
+new electron 8 0 30000 908 /media/ucla/work/board_2026-12-14/g4-consequences/reduced_repeat
+old electron 8 0 30000 908 /media/ucla/work/board_2026-12-14/g4-consequences/reduced_repeat
