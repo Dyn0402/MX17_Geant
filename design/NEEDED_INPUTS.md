@@ -11,9 +11,29 @@ Legend: ⬜ needed · 🟡 partially known · ✅ resolved.
 
 ---
 
-## 1. 🟡 Micromesh weave specification
+## 1. ✅ Micromesh weave specification
 
-**Measured 2026-11-18 (Alexandra, microscope image + "Calendered Mesh
+**Known since 2026-12-14 (Dylan): the mesh is Asada MS-400/19**, a woven stainless-steel cloth of the "MS hard mesh"
+type (https://asadamesh-global.com/en/product-introduction/product_information/hardmesh_type_ms/). The catalogue row
+gives 400 mesh (63.5 µm pitch), 19 µm wire, 45 µm opening, 49 % open area, 42 ± 2 µm thick as woven, and 30 ± 2,
+23 ± 1 or 18 ± 1 µm with the soft, middle or heavy calender. Ours has the middle calender, 23 µm. The page does not
+give the steel grade or the weight. Stephan named AISI 316 (2026-11-24).
+
+In the header: `meshWire_um = 19`, `meshOpen_um = 44.5`, `meshThick_um = 23`. Calendering flattens the wires where
+they cross but removes no steel, so the steel per unit area is that of the round wires, π·19²/(2·63.5) = 8.9 µm of
+solid steel, 0.0071 g/cm² and 0.05 % of a radiation length. The slab is 23 µm thick at fill 0.388. The crimp of the
+wires adds about 5 % and is not included.
+
+**What this replaces.** The header had the microscope sample of 2026-11-18 (next paragraph) as an 11 µm slab at fill
+0.208, which is 0.0018 g/cm². That model took each wire as an ellipse 18 µm wide and 5.5 µm thick. It therefore held
+four times less steel than the real mesh. The fill formula was π·w/(4p) for any thickness. It is now π·d²/(2·p·t),
+which is the same for an uncalendered weave (t = 2d) and conserves the steel for a calendered one.
+
+**Not redone:** the Garfield field maps and the transparency study (`response/meshcell/`) use 19 µm wires on a 67 µm
+pitch, uncalendered (38 µm). The real weave has a 63.5 µm pitch and is 23 µm thick. The optical open area is 0.49
+instead of 0.51.
+
+*History.* **Measured 2026-11-18 (Alexandra, microscope image + "Calendered Mesh
 Anatomy" note):** calendered plain weave, **18 µm wire width** (seen from
 above), **50 µm opening**, **68 µm pitch** (≈ 374 wires/inch), **11 µm thick**
 after calendering, optical open area (50/68)² = 54 %. In the header as

@@ -88,8 +88,8 @@ def build_rows(s):
     if len(cu) != 5 or len(diel) != 5:
         raise SystemExit("AsBuiltSpec() no longer carries the five-layer "
                          "production stack-up — update build_rows()")
-    fill = 3.14159265358979 * s["meshWire_um"] / (
-        4 * (s["meshWire_um"] + s["meshOpen_um"]))
+    fill = 3.14159265358979 * s["meshWire_um"] ** 2 / (
+        2 * (s["meshWire_um"] + s["meshOpen_um"]) * mesh)
     R = []
     a = R.append
     a(("Gas window", "Mylar (PET)", s["winMylar_um"], "`GasWindow_Mylar`", ""))
@@ -105,7 +105,7 @@ def build_rows(s):
        s["drift_mm"] * 1000 - s["cathCu_um"], "**`DriftGas`**",
        "kapton back → mesh front = 30.000 mm"))
     a(("Micromesh", "Stainless steel", mesh, "`Micromesh`",
-       f"calendered woven {s['meshWire_um']:.0f}/{s['meshOpen_um']:.0f} µm, fill {fill:.3f}"))
+       f"Asada MS-400/19, woven {s['meshWire_um']:g}/{s['meshOpen_um']:g} µm, calendered, fill {fill:.3f}"))
     a(("**Amp gas** ★", "**chamber gas**", s["amp_um"], "**`AmpGas`**",
        "bulk pillars Ø0.6 mm on a 4.68 mm grid stand in it"))
     a(("Resistive layer (ESL)", "C/acrylic paste", s["paste_um"],

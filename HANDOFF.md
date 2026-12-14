@@ -56,8 +56,10 @@ Bertrand Mehl (CERN MPT workshop) sent on 2026-12-14. His reply and the comparis
 4. Every simulation built after commit `e932346` has the thin board, MX17_Full_Geant included (it takes the header
    from `../MX17_Geant/shared`). Productions made before are on the 1.70 mm board (6 August to 14 December) or on the
    legacy module (before 6 August, the n_TOF neutron campaign of 23 July included). The lxplus clones are not updated.
-5. The mesh in the geometry (measured sample, 0.0018 g/cm²) and the mesh Stephan described (45/19 calendered to
-   20 µm, about 0.007 g/cm²) differ by a factor 3 to 4 in mass. This is a question for Stephan, not a change to make.
+5. Done 2026-12-14: the mesh is Asada MS-400/19 with the 23 µm calender (Dylan). `AsBuiltSpec()` has 19 µm wire,
+   44.5 µm opening, 23 µm thick, and the fill formula now conserves the steel under calendering (0.0071 g/cm², was
+   0.0018). Effect: +0.5 % on the drift-gas deposit, returning-track fraction 0.44 → 0.56 %
+   (`reports/mesh_2026-12-14/REPORT.md`). The Garfield field maps still use a 19/48 µm uncalendered weave.
 6. The FR4 of the model has X0 = 16.9 cm. The Paper I material table uses 19.4 cm for the prepregs.
 
 **Gotchas:**

@@ -229,6 +229,10 @@ ellipse w wide and t/2 thick the fill is still π·w/(4p) for any slab thickness
 so the header gained `meshThick_um` (0 → 2w, the round-wire case above) and the
 as-built mesh is an 11 µm slab at fill 0.208 (`design/NEEDED_INPUTS.md` §1).
 
+*Update 2026-12-14:* the mesh is Asada MS-400/19 (19 µm wire, 63.5 µm pitch), calendered to 23 µm. The ellipse
+model above loses steel when the slab is thinner than 2w, and calendering does not remove steel. The fill is now
+π·d²/(2·p·t), which equals π·d/(4p) for t = 2d. The as-built mesh is a 23 µm slab at fill 0.388, 0.0071 g/cm².
+
 **Scale of the correction:** a 30 µm solid-steel slab carries ≈ 0.024 g/cm²;
 a P2-like weave carries ≈ 0.0068 g/cm². If MX17's mesh is a comparable weave,
 the current model overstates mesh material by roughly a factor of 3.5.
@@ -270,7 +274,7 @@ discrepancy 1.
 | 1 | Rohacell-back mylar: mylar µm, Al µm, which side | §3 | **assumed** 25 µm + 0.1 µm Al (Dylan: use as placeholder) |
 | 2 | Is the 50 µm `PCB_AlFoil` meant to be that foil? | §3 | **yes** — replaced by the aluminized mylar |
 | 3 | Operating gas overpressure | §4 | **assumed** ~3 mbar → 8 mm sag (`--bulge-front`) |
-| 4 | Micromesh wire Ø and opening | §5 | **measured** 2026-11-18: calendered 18/50 µm, 11 µm thick (was placeholder P2 weave 19/48 µm) |
+| 4 | Micromesh wire Ø and opening | §5 | **known** 2026-12-14: Asada MS-400/19, 19 µm wire on 63.5 µm pitch, calendered to 23 µm, steel conserved (was the microscope sample 18/50 µm, 11 µm thick, and before that the P2 placeholder 19/48 µm) |
 | 5 | Amplification gap: 150 µm or 128 µm | §5 | open — 150 µm kept |
 | 6 | Which side the window Al and cathode Cu face | §2 | open — drift-facing assumed |
 | 7 | Is the 8 mm Al support plate in the beam path? | §6 | **resolved** — plate has a 402 mm aperture in the STEP; modelled as a ring |

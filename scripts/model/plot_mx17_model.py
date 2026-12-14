@@ -1067,7 +1067,7 @@ def fig_status(outdir):
          "CAD, exact", 1.3, "#b3ccff", C_CAD),
         ("cage",    "field cage — 4× 1.62 mm FR4",
          "CAD", 0.5, "#9fd49f", C_CAD),
-        ("mesh",    "micromesh — calendered woven SS 18/50 µm",
+        ("mesh",    "micromesh — Asada MS-400/19, calendered to 23 µm",
          "measured 2026-11-18 (11 µm effective slab)", 0.55, "#9e9e9e", C_HW),
         ("amp",     "amplification gap — 150 µm",
          "confirmed (Dylan 2026-08-06)", 0.7, "#ffc4c4", C_HW),

@@ -10,7 +10,9 @@ The same table (same seed) is used for the old and the new board. The ROOT event
 import os, sys, subprocess, numpy as np, uproot
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-WORK = os.environ.get('WORK_DATA', '/media/ucla/work') + '/board_2026-12-14/g4-consequences'
+# BOARD_SCAN_WORK points at another work directory with its own build/mm_sim (used for the mesh comparison,
+# reports/mesh_2026-12-14).
+WORK = os.environ.get('BOARD_SCAN_WORK') or os.environ.get('WORK_DATA', '/media/ucla/work') + '/board_2026-12-14/g4-consequences'
 SIM = WORK + '/build/mm_sim'
 SEEDOFF = {'new': 0, 'old': 1, 'legacy': 2}
 FLAGS = {'new': '', 'old': '--cad-board ', 'legacy': '--legacy-geometry '}   # production board / CAD 1.70 mm board / pre-2026-08 module

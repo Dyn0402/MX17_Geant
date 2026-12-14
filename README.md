@@ -144,7 +144,7 @@ and `--check` fails if it has drifted from the geometry.
 | Drift cathode | Kapton | 50 µm | `DriftCathode_Kapton` |  |
 | Drift cathode Cu | Copper | 9 µm | `DriftCathode_Cu` | cladding, drift side |
 | **Drift gas** ★ | **chamber gas** | 29.991 mm | **`DriftGas`** | kapton back → mesh front = 30.000 mm |
-| Micromesh | Stainless steel | 11 µm | `Micromesh` | calendered woven 18/50 µm, fill 0.208 |
+| Micromesh | Stainless steel | 23 µm | `Micromesh` | Asada MS-400/19, woven 19/44.5 µm, calendered, fill 0.388 |
 | **Amp gas** ★ | **chamber gas** | 150 µm | **`AmpGas`** | bulk pillars Ø0.6 mm on a 4.68 mm grid stand in it |
 | Resistive layer (ESL) | C/acrylic paste | 10 µm | `ResistLayer` + `ESLStrip` | 515 strips, 550 µm on 0.8 mm; grooves are `AmpGas` |
 | Polyimide (UBE Upisel) | Kapton | 25 µm | `PCB_Kapton` | under the resistive strips |
@@ -163,7 +163,7 @@ and `--check` fails if it has drifted from the geometry.
 | Backing Al | Aluminium | 0.1 µm | `PCB_AlFoil` |  |
 | Support plate | Aluminium | 8 mm | `SupportPlate_Al` | 402 mm aperture |
 
-Depths are in beam order from the window front face; the stack totals **48.806 mm** to the back of the support plate (the readout board is **500 µm** inside the active area). Board **470²**, **399.36 mm** readout window. ★ = scored volume.
+Depths are in beam order from the window front face; the stack totals **48.818 mm** to the back of the support plate (the readout board is **500 µm** inside the active area). Board **470²**, **399.36 mm** readout window. ★ = scored volume.
 
 **Three notes on the readout board.**
 

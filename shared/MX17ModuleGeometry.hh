@@ -81,9 +81,9 @@ struct ModuleSpec {
     double cageThick_mm  = 0.0;    // field-cage PCB thickness lining the aperture; 0 → none
 
     // ── Micromesh ──
-    double meshWire_um   = 0.0;    // woven model: wire width seen from above; 0 → legacy solid slab
+    double meshWire_um   = 0.0;    // woven model: wire diameter before calendering; 0 → legacy solid slab
     double meshOpen_um   = 0.0;    // woven model: opening
-    double meshThick_um  = 0.0;    // woven model: total thickness; 0 → 2×wire (round, uncalendered)
+    double meshThick_um  = 0.0;    // woven model: total thickness after calendering; 0 → 2×wire (uncalendered)
     double meshSolid_um  = 30.0;   // legacy solid-steel slab thickness
     double meshFace_mm   = 400.0;  // as-built 410
 
@@ -241,10 +241,12 @@ inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
     s.frameAp_mm     = 410.0;
     s.cageThick_mm   = 1.62;    // 4× drift field PCB lining the aperture
     s.driftFace_mm   = 410.0 - 2*1.62;
-    s.meshWire_um    = 18.0;    // calendered plain weave, measured under the
-    s.meshOpen_um    = 50.0;    // microscope (Alexandra, 2026-11-18): 18 µm wire
-    s.meshThick_um   = 11.0;    // width, 50 µm opening, 68 µm pitch, 11 µm thick.
-                                // Was the 19/48 µm round-wire placeholder (38 µm).
+    s.meshWire_um    = 19.0;    // Asada MS-400/19 (Dylan, 2026-12-14): 400 mesh,
+    s.meshOpen_um    = 44.5;    // 19 µm wire, 63.5 µm pitch (opening 45 µm in the
+    s.meshThick_um   = 23.0;    // catalogue), "middle" calender 23 ± 1 µm (42 µm
+                                // before). Steel per area π·19²/(2·63.5) = 8.9 µm,
+                                // 0.0071 g/cm². Was the microscope sample of
+                                // 2026-11-18 (18/50 µm, 11 µm thick, 0.0018 g/cm²).
     s.meshFace_mm    = 410.0;
     s.ampFace_mm     = 410.0;
     s.pasteFace_mm   = 412.0;   // resistive coat boundary (3498A_top-resist)
@@ -586,10 +588,13 @@ inline Module BuildModule(const ModuleSpec& s, const Materials& m) {
     const double tRoh    = s.rohacell_mm * mm;
 
     // Mesh: woven effective-density slab or the legacy solid slab. A plain
-    // weave of wires of width w on pitch p, slab thickness t, each wire an
-    // ellipse w wide and t/2 thick (round, uncalendered: t = 2w), holds
-    // 2·(π/4)·w·(t/2)/p of steel per unit area, so the fill fraction is
-    // π·w/(4p) for any t. Calendering only thins the slab.
+    // weave of round wires of diameter d on pitch p holds 2·(π/4)·d²/p of
+    // steel per unit area. Calendering flattens the wires where they cross and
+    // thins the weave to t, but it removes no steel. The slab is therefore t
+    // thick with fill fraction π·d²/(2·p·t). Uncalendered (t = 2d) this is
+    // π·d/(4p). Before 2026-12-14 the fill was π·d/(4p) for any t, which
+    // took the wire as an ellipse d wide and t/2 thick and lost steel when
+    // t < 2d. The crimp of the wires (about +5 % of path length) is not included.
     // Optical transparency (~(open/pitch)²) is NOT modelled — material budget only.
     double tMesh;
     G4Material* matMesh;
@@ -597,7 +602,7 @@ inline Module BuildModule(const ModuleSpec& s, const Materials& m) {
         const double dWire = s.meshWire_um * um;
         const double pitch = dWire + s.meshOpen_um * um;
         tMesh = (s.meshThick_um > 0.0) ? s.meshThick_um * um : 2.0 * dWire;
-        const double fill = M_PI * dWire / (4.0 * pitch);
+        const double fill = M_PI * dWire * dWire / (2.0 * pitch * tMesh);
         matMesh = G4Material::GetMaterial("MX17MeshSteelEff", false);
         if (!matMesh) {
             matMesh = new G4Material("MX17MeshSteelEff",

@@ -1,0 +1,467 @@
+{
+ "electrons and positrons, 2-18 MeV, 0/20/30 deg": [
+  {
+   "quantity": "events",
+   "unit": "",
+   "old": 1260000,
+   "new": 1260000,
+   "kind": "n"
+  },
+  {
+   "quantity": "mean deposit in the drift gas",
+   "unit": "tree units",
+   "old": 7987.392578125,
+   "old_err": 9.200511752386301,
+   "new": 8024.9970703125,
+   "new_err": 9.383554383419526,
+   "diff": 37.6044921875,
+   "diff_err": 13.141556581029137,
+   "ratio": 1.0047079809612072,
+   "kind": "mean"
+  },
+  {
+   "quantity": "mean deposit in the mesh",
+   "unit": "tree units",
+   "old": 2612.40869140625,
+   "old_err": 4.072417533389178,
+   "new": 10191.3916015625,
+   "new_err": 12.196583353470414,
+   "diff": 7578.98291015625,
+   "diff_err": 12.858508080815877,
+   "ratio": 3.901147487025283,
+   "kind": "mean"
+  },
+  {
+   "quantity": "mean deposit in the amplification gas",
+   "unit": "tree units",
+   "old": 35.18396759033203,
+   "old_err": 0.14472966735356507,
+   "new": 35.141456604003906,
+   "new_err": 0.14373572979832047,
+   "diff": -0.042510986328125,
+   "diff_err": 0.20397704927988686,
+   "ratio": 0.998791751208303,
+   "kind": "mean"
+  },
+  {
+   "quantity": "mean primary electrons in the drift gas",
+   "unit": "",
+   "old": 304.2947692871094,
+   "old_err": 0.3505611694597701,
+   "new": 305.72357177734375,
+   "new_err": 0.3575442339583102,
+   "diff": 1.428802490234375,
+   "diff_err": 0.5007304791700187,
+   "ratio": 1.0046954553099343,
+   "kind": "mean"
+  },
+  {
+   "quantity": "events with energy in the drift gas",
+   "unit": "fraction",
+   "old": 0.8884849206349207,
+   "old_err": 0.00028041843230078734,
+   "new": 0.8884769841269842,
+   "new_err": 0.0002804271583031332,
+   "diff": -7.93650793651235e-06,
+   "diff_err": 0.0003965777203626066,
+   "ratio": 0.9999910673690097,
+   "kind": "frac"
+  },
+  {
+   "quantity": "events with a track returning into the gas",
+   "unit": "fraction",
+   "old": 0.004416666666666667,
+   "old_err": 5.907460794073008e-05,
+   "new": 0.005555555555555556,
+   "new_err": 6.621688365494089e-05,
+   "diff": 0.001138888888888889,
+   "diff_err": 8.873829491444462e-05,
+   "ratio": 1.2578616352201257,
+   "kind": "frac"
+  },
+  {
+   "quantity": "events where the primary itself returns",
+   "unit": "fraction",
+   "old": 0.00022857142857142857,
+   "old_err": 1.3467161225992672e-05,
+   "new": 0.00025,
+   "new_err": 1.4084143397384706e-05,
+   "diff": 2.142857142857144e-05,
+   "diff_err": 1.9486598644324145e-05,
+   "ratio": 1.09375,
+   "kind": "frac"
+  },
+  {
+   "quantity": "mean drift-gas deposit of returning tracks",
+   "unit": "tree units",
+   "old": 123.78257751464844,
+   "old_err": 2.0724108330958253,
+   "new": 167.4659423828125,
+   "new_err": 2.475988793244425,
+   "diff": 43.68336486816406,
+   "diff_err": 3.2288399101542518,
+   "ratio": 1.3529039849165734,
+   "kind": "mean"
+  },
+  {
+   "quantity": "events with a late cluster (> 0.1 ns behind the primary)",
+   "unit": "fraction",
+   "old": 0.046952380952380954,
+   "old_err": 0.0001884520377601135,
+   "new": 0.047092857142857145,
+   "new_err": 0.0001887198308675647,
+   "diff": 0.00014047619047619087,
+   "diff_err": 0.0002667008532019001,
+   "ratio": 1.0029918864097362,
+   "kind": "frac"
+  },
+  {
+   "quantity": "mean deposit in the readout board",
+   "unit": "tree units",
+   "old": 263346.40625,
+   "old_err": 171.61836828954497,
+   "new": 264161.0625,
+   "new_err": 173.79974897809163,
+   "diff": 814.65625,
+   "diff_err": 244.25236350793733,
+   "ratio": 1.0030934777565432,
+   "kind": "mean"
+  },
+  {
+   "quantity": "mean deposit in the scintillator wall",
+   "unit": "tree units",
+   "old": 532944.4375,
+   "old_err": 359.58855887124764,
+   "new": 532740.6875,
+   "new_err": 360.71492580734497,
+   "diff": -203.75,
+   "diff_err": 509.3321012574204,
+   "ratio": 0.9996176899772972,
+   "kind": "mean"
+  },
+  {
+   "quantity": "mean deposit in LS1 + LS2",
+   "unit": "tree units",
+   "old": 3508241.5,
+   "old_err": 2940.3422590808213,
+   "new": 3501973.75,
+   "new_err": 2940.1616350248287,
+   "diff": -6267.75,
+   "diff_err": 4158.14418227752,
+   "ratio": 0.9982134211684116,
+   "kind": "mean"
+  },
+  {
+   "quantity": "events where the primary reaches the wall",
+   "unit": "fraction",
+   "old": 0.7836714285714286,
+   "old_err": 0.0003668078955419858,
+   "new": 0.7822968253968254,
+   "new_err": 0.0003676485795867059,
+   "diff": -0.0013746031746031395,
+   "diff_err": 0.0005193394942656131,
+   "ratio": 0.9982459445062213,
+   "kind": "frac"
+  }
+ ],
+ "photons, 2-20 MeV": [
+  {
+   "quantity": "events",
+   "unit": "",
+   "old": 4000000,
+   "new": 4000000,
+   "kind": "n"
+  },
+  {
+   "quantity": "mean deposit in the drift gas",
+   "unit": "tree units",
+   "old": 124.7837905883789,
+   "old_err": 1.6269556884765626,
+   "new": 126.40797424316406,
+   "new_err": 1.6572354736328125,
+   "diff": 1.6241836547851562,
+   "diff_err": 2.3223725427530395,
+   "ratio": 1.0130159826619052,
+   "kind": "mean"
+  },
+  {
+   "quantity": "mean deposit in the mesh",
+   "unit": "tree units",
+   "old": 41.94792938232422,
+   "old_err": 0.4089447021484375,
+   "new": 168.64076232910156,
+   "new_err": 1.6648033447265624,
+   "diff": 126.69283294677734,
+   "diff_err": 1.7142945913780465,
+   "ratio": 4.020240446007866,
+   "kind": "mean"
+  },
+  {
+   "quantity": "mean deposit in the amplification gas",
+   "unit": "tree units",
+   "old": 0.5441075563430786,
+   "old_err": 0.011180581092834473,
+   "new": 0.5679387450218201,
+   "new_err": 0.011279038429260254,
+   "diff": 0.023831188678741455,
+   "diff_err": 0.01588150186418707,
+   "ratio": 1.043798672525171,
+   "kind": "mean"
+  },
+  {
+   "quantity": "mean primary electrons in the drift gas",
+   "unit": "",
+   "old": 4.753561973571777,
+   "old_err": 0.06199138641357422,
+   "new": 4.815470218658447,
+   "new_err": 0.06314518737792969,
+   "diff": 0.06190824508666992,
+   "diff_err": 0.08848868107543996,
+   "ratio": 1.0130235485370465,
+   "kind": "mean"
+  },
+  {
+   "quantity": "events with energy in the drift gas",
+   "unit": "fraction",
+   "old": 0.010374,
+   "old_err": 5.0661573514844565e-05,
+   "new": 0.01037975,
+   "new_err": 5.0675464452576806e-05,
+   "diff": 5.750000000000546e-06,
+   "diff_err": 7.16561074053313e-05,
+   "ratio": 1.0005542702911125,
+   "kind": "frac"
+  },
+  {
+   "quantity": "events with a track returning into the gas",
+   "unit": "fraction",
+   "old": 0.0001245,
+   "old_err": 5.5786310988897626e-06,
+   "new": 0.00015525,
+   "new_err": 6.229484277159306e-06,
+   "diff": 3.0750000000000016e-05,
+   "diff_err": 8.362272376386398e-06,
+   "ratio": 1.246987951807229,
+   "kind": "frac"
+  },
+  {
+   "quantity": "events where the primary itself returns",
+   "unit": "fraction",
+   "old": 2.5e-07,
+   "old_err": 2.4999996874999805e-07,
+   "new": 2.5e-07,
+   "new_err": 2.4999996874999805e-07,
+   "diff": 0.0,
+   "diff_err": 3.535533463990972e-07,
+   "ratio": 1.0,
+   "kind": "frac"
+  },
+  {
+   "quantity": "mean drift-gas deposit of returning tracks",
+   "unit": "tree units",
+   "old": 3.2352454662323,
+   "old_err": 0.4185634155273438,
+   "new": 4.484903812408447,
+   "new_err": 0.4369883728027344,
+   "diff": 1.2496583461761475,
+   "diff_err": 0.6051067432963356,
+   "ratio": 1.3862638427962852,
+   "kind": "mean"
+  },
+  {
+   "quantity": "events with a late cluster (> 0.1 ns behind the primary)",
+   "unit": "fraction",
+   "old": 0.0,
+   "old_err": 0.0,
+   "new": 0.0,
+   "new_err": 0.0,
+   "diff": 0.0,
+   "diff_err": 0.0,
+   "ratio": null,
+   "kind": "frac"
+  },
+  {
+   "quantity": "mean deposit in the readout board",
+   "unit": "tree units",
+   "old": 5086.5830078125,
+   "old_err": 27.94801171875,
+   "new": 5176.76708984375,
+   "new_err": 28.379197265625,
+   "diff": 90.18408203125,
+   "diff_err": 39.83051840577329,
+   "ratio": 1.0177297965830374,
+   "kind": "mean"
+  },
+  {
+   "quantity": "mean deposit in the scintillator wall",
+   "unit": "tree units",
+   "old": 14897.90234375,
+   "old_err": 65.2348203125,
+   "new": 14992.134765625,
+   "new_err": 65.52221484375,
+   "diff": 94.232421875,
+   "diff_err": 92.45940957649847,
+   "ratio": 1.0063252140939514,
+   "kind": "mean"
+  },
+  {
+   "quantity": "mean deposit in LS1 + LS2",
+   "unit": "tree units",
+   "old": 357907.6875,
+   "old_err": 678.7214375,
+   "new": 358268.09375,
+   "new_err": 679.2118125,
+   "diff": 360.40625,
+   "diff_err": 960.2038720821748,
+   "ratio": 1.0010069810249604,
+   "kind": "mean"
+  },
+  {
+   "quantity": "events where the primary reaches the wall",
+   "unit": "fraction",
+   "old": 0.009364,
+   "old_err": 4.8156815467802684e-05,
+   "new": 0.0093585,
+   "new_err": 4.814280444092866e-05,
+   "diff": -5.500000000000296e-06,
+   "diff_err": 6.809411498387728e-05,
+   "ratio": 0.9994126441691584,
+   "kind": "frac"
+  }
+ ],
+ "electrons at 0 deg, per energy": [
+  {
+   "E_MeV": 2.0,
+   "back_old": [
+    0.0044,
+    0.0003821273784137082
+   ],
+   "back_new": [
+    0.005966666666666667,
+    0.0004446371387830589
+   ],
+   "drift_old": [
+    6903.2578125,
+    80.26525289340945
+   ],
+   "drift_new": [
+    6927.93994140625,
+    80.11789889648298
+   ]
+  },
+  {
+   "E_MeV": 4.0,
+   "back_old": [
+    0.0041333333333333335,
+    0.0003704163823271
+   ],
+   "back_new": [
+    0.005366666666666666,
+    0.0004218161351250706
+   ],
+   "drift_old": [
+    7880.40625,
+    62.983225438689615
+   ],
+   "drift_new": [
+    7926.57373046875,
+    63.52910899057116
+   ]
+  },
+  {
+   "E_MeV": 6.0,
+   "back_old": [
+    0.0036,
+    0.0003457860610261784
+   ],
+   "back_new": [
+    0.0051333333333333335,
+    0.00041259270563200794
+   ],
+   "drift_old": [
+    7950.15576171875,
+    56.763770407520376
+   ],
+   "drift_new": [
+    8014.150390625,
+    57.420788248034704
+   ]
+  },
+  {
+   "E_MeV": 8.0,
+   "back_old": [
+    0.004433333333333333,
+    0.0003835656783780708
+   ],
+   "back_new": [
+    0.004733333333333333,
+    0.00039627132493149557
+   ],
+   "drift_old": [
+    8286.80859375,
+    60.31248428330001
+   ],
+   "drift_new": [
+    8195.138671875,
+    57.98892572093667
+   ]
+  },
+  {
+   "E_MeV": 10.0,
+   "back_old": [
+    0.0037333333333333333,
+    0.0003521077276230271
+   ],
+   "back_new": [
+    0.004266666666666667,
+    0.0003763182262492841
+   ],
+   "drift_old": [
+    8327.1318359375,
+    56.69539612319945
+   ],
+   "drift_new": [
+    8407.66015625,
+    60.248175131245546
+   ]
+  },
+  {
+   "E_MeV": 14.0,
+   "back_old": [
+    0.0042,
+    0.0003733791638535819
+   ],
+   "back_new": [
+    0.0046,
+    0.00039067633662662497
+   ],
+   "drift_old": [
+    8490.828125,
+    56.81590107733412
+   ],
+   "drift_new": [
+    8485.1220703125,
+    55.8752148115906
+   ]
+  },
+  {
+   "E_MeV": 18.0,
+   "back_old": [
+    0.0036,
+    0.0003457860610261784
+   ],
+   "back_new": [
+    0.004566666666666667,
+    0.00038926478658372644
+   ],
+   "drift_old": [
+    8562.49609375,
+    54.66661321292373
+   ],
+   "drift_new": [
+    8577.9169921875,
+    55.71631944746656
+   ]
+  }
+ ]
+}
