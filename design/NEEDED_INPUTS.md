@@ -149,6 +149,13 @@ Everything below this line is the history of the question, kept for the record. 
 > header's kapton→L3→FR4→pads ordering question — but it is no longer a
 > response-chain blocker.
 
+> **Names, corrected 2026-12-14.** The text below calls L3 a "guard ring" and
+> L7 "fan-out", and gives every copper layer 26 µm. From the production files,
+> L3 is top copper that exists only outside the active area (30 µm), L7 holds only
+> the via lands under the pads (30 µm, no fan-out), and the thicknesses are
+> 30 / 17 / 17 / 30 µm for pads, Y strips, X strips and via lands. The coverage
+> table below is still the measured one.
+
 **Now measured (2026-08-06, rev 2).** The copper is modelled as the five
 physical gerber layers (L3 guard ring, L4 pads, L5 Y strips, L6 X strips,
 L7 fan-out; L8 carries only the outline stroke), each a 26 µm sheet

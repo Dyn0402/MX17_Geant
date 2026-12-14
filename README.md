@@ -87,8 +87,9 @@ so the amplification field runs through them essentially undisturbed. They add
 > never count rows as a proxy for ionisation. (`nPrimary` is safe: the sub-W
 > remainder is carried probabilistically, so nothing is lost to segmentation.)
 
-L3 (guard ring) and L7 (fan-out) have irregular artwork and stay as the
-two-zone density-scaled sheets.
+L3 (top copper, outside the active area only) and L7 (via lands under the pads,
+no fan-out) have irregular artwork and stay as the two-zone density-scaled
+sheets.
 
 Both grids are perfectly regular, so they are built with `G4PVReplica` (two
 nested levels for the copper, one for the strips). The whole 786432-feature

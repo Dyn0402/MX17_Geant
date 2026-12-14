@@ -7,6 +7,11 @@ order, and which numbers are still missing.
 Written 2026-08-06. Items 2–5 come from Dylan's domain knowledge and correct or
 extend what the CAD alone shows.
 
+> **Update 2026-12-14:** the "1.70 mm readout body" below is what was
+> implemented on 2026-08-06. The default board is now the 0.53 mm production
+> stack-up (`--cad-board` restores the 1.70 mm body); see `NEEDED_INPUTS.md`
+> section 6.
+
 > **Status — implemented 2026-08-06.** All six tasks are done:
 >
 > - §1 merge: `shared/MX17ModuleGeometry.hh` is the single module description,

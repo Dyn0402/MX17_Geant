@@ -4,6 +4,13 @@ Derived from the mechanical CAD on 2026-08-06. This is a reference for updating
 `src/DetectorConstruction.cc`; it states what the CAD says, what the two
 simulations said at the time, and where they disagreed.
 
+> **Update 2026-12-14:** the 1.70 mm "PCB readout" body below is the CAD's
+> number, not the board. The production stack-up of the CERN MPT workshop
+> (B. Mehl) gives 0.53 mm (0.50 mm inside the active area), and the default
+> geometry now builds that (`mm_sim --cad-board` builds the 1.70 mm body). Every
+> "1.70 mm" and "0.554 mm" below is the record of what the CAD said and of the
+> old models. See `NEEDED_INPUTS.md` section 6.
+
 > **Status 2026-08-06 (later the same day):** the as-built geometry below is
 > now implemented in `shared/MX17ModuleGeometry.hh` (consumed by both sims);
 > the ❌ marks in the side-by-side table describe the *pre-upgrade* models and
