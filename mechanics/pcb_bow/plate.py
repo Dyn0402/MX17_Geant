@@ -46,9 +46,14 @@ def layer_props(layers, nu=NU):
 
 class Plate:
     def __init__(self, a=0.402, N=61, layer1=None, layer2=None, k=0.0, edge='clamped', K_rot=None,
-                 inplane='immovable', nu=NU, theta0=0.0):
+                 inplane='immovable', nu=NU, theta0=0.0, k_ip=None, delta_shape_L=None):
         """layer1, layer2: dicts from layer_props (layer2 may be None).  k: scalar or callable k(x, y) [N/m^3]
-        (x, y in m from the centre).  edge: 'clamped' | 'ss' | 'spring' (with K_rot)."""
+        (x, y in m from the centre).  edge: 'clamped' | 'ss' | 'spring' (with K_rot).
+        inplane: 'immovable' | 'free' | 'spring'.  'spring' (added 2026-12-14 for the 0.50 mm board) puts an elastic
+        in-plane support of stiffness k_ip [N/m^2 = line force per edge length per metre of displacement] on every
+        edge node of every layer, in both the normal and the tangential direction.  It can carry an imposed inward
+        normal displacement delta * phi(s) (solve(..., delta=)), phi = (1 - (2 s / L)^2)^2 along each edge (s from the
+        mid-side, L = delta_shape_L, default 1.06 a): the shape of a frame side that bends inward as a clamped beam."""
         self.a, self.N, self.nu = a, N, nu
         self.h = h = a / (N - 1)
         self.L1, self.L2 = layer1, layer2
@@ -195,13 +200,37 @@ class Plate:
         self.ndof = n * (1 + 2 * self.nl)
         fixed = np.zeros(self.ndof, bool)
         fixed[:n] = self.bnd
+        self.kip_diag = np.zeros(self.ndof)
+        self.delta_vec = np.zeros(self.ndof)
         if inplane == 'immovable':
             for b in range(2 * self.nl):
                 fixed[n * (1 + b):n * (2 + b)] = self.bnd
-        else:   # free in-plane: remove rigid-body modes by pinning the centre node's (u, v) of each layer (symmetry)
+        elif inplane == 'free':   # remove rigid-body modes by pinning the centre node's (u, v) of each layer (symmetry)
             ctr = idx[N // 2, N // 2]
-            for b in range(2 * self.nl):
-                fixed[n * (1 + b) + ctr] = True
+            for l in range(self.nl):
+                iu, iv = n * (1 + 2 * l), n * (2 + 2 * l)
+                fixed[iu + ctr] = fixed[iv + ctr] = True
+                fixed[iv + idx[N - 1, N // 2]] = True      # v = 0 on the x axis and u = 0 on the y axis (symmetry):
+                fixed[iu + idx[N // 2, N - 1]] = True      # removes the in-plane rotation mode
+        elif inplane == 'spring':
+            L = delta_shape_L or 1.06 * a
+            wnode = np.full((N, N), h); wnode[0, 0] = wnode[0, -1] = wnode[-1, 0] = wnode[-1, -1] = h / 2
+            for l in range(self.nl):
+                iu, iv = n * (1 + 2 * l), n * (2 + 2 * l)
+                for i in range(N):
+                    for j in range(N):
+                        if not (i in (0, N - 1) or j in (0, N - 1)):
+                            continue
+                        p_ = idx[i, j]
+                        self.kip_diag[iu + p_] = k_ip * wnode[i, j]
+                        self.kip_diag[iv + p_] = k_ip * wnode[i, j]
+                        if l == 0:                      # imposed inward displacement on the board layer only
+                            if i in (0, N - 1):         # edge normal to x: inward u = -sign(x) delta phi(y)
+                                self.delta_vec[iu + p_] = -np.sign(xs[i]) * max(0.0, 1 - (2 * xs[j] / L) ** 2) ** 2
+                            if j in (0, N - 1):
+                                self.delta_vec[iv + p_] = -np.sign(xs[j]) * max(0.0, 1 - (2 * xs[i] / L) ** 2) ** 2
+        else:
+            raise ValueError(inplane)
         self.free = ~fixed
         self.Dlist = [layer1] + ([layer2] if layer2 else [])
 
@@ -271,6 +300,10 @@ class Plate:
                     for rb, Jb in Jd.items():
                         addb((ra, rb), Ja.T @ S @ Jb)
         nb = 1 + 2 * self.nl
+        if np.any(self.kip_diag > 0):                   # elastic in-plane edge supports (inplane='spring')
+            R += self.kip_diag * (x - getattr(self, '_doff', 0.0))
+            for b in range(1, nb):
+                addb((b, b), sp.diags(self.kip_diag[n * b:n * (b + 1)]))
         Bm = [[blocks.get((i, j)) for j in range(nb)] for i in range(nb)]
         for i in range(nb):
             if Bm[i][i] is None:
@@ -278,9 +311,13 @@ class Plate:
         K = sp.bmat(Bm, format='csr')
         return R, K
 
-    def solve(self, q, m=0.0, steps=6, tol=1e-9, maxit=40, x0=None, linear=False, verbose=False):
+    def solve(self, q, m=0.0, steps=6, tol=1e-9, maxit=40, x0=None, linear=False, verbose=False, delta=0.0,
+              delta0=None):
         """q: uniform pressure [Pa], signed (negative = away from the cathode).  m: mesh-tension moment [N m/m].
+        delta: imposed inward edge displacement [m] at the mid-side (inplane='spring' only), ramped from delta0
+        (default: the value of the previous solve) with the load steps.
         Returns the nodal deflection w (N x N, m)."""
+        d_prev = getattr(self, '_delta_last', 0.0) if delta0 is None else delta0
         h = self.h
         wt = np.full((self.N, self.N), h * h)
         wt[0, :] *= 0.5; wt[-1, :] *= 0.5; wt[:, 0] *= 0.5; wt[:, -1] *= 0.5
@@ -293,9 +330,12 @@ class Plate:
             x[fr] = spla.spsolve(K[fr][:, fr].tocsc(), np.r_[f, np.zeros(self.ndof - self.n)][fr])
             self.x = x
             return x[:self.n].reshape(self.N, self.N)
+        f_new = q * fq + m * self.fm_unit + self.f_theta
         for s in range(1, steps + 1):
             lam = s / steps
-            f = lam * (q * fq + m * self.fm_unit + self.f_theta)
+            f = lam * f_new
+            self._doff = (d_prev + lam * (delta - d_prev)) * self.delta_vec
+            ok = False
             for it in range(maxit):
                 R, K = self.residual_tangent(x, f)
                 Rf = R[fr]
@@ -306,22 +346,43 @@ class Plate:
                 if verbose: print(f'  step {s} it {it} |R| {nrm:.3e} |dx| {np.abs(dx).max():.3e}')
                 if np.abs(dx[:self.n - self.bnd.sum()]).max() < tol * max(1e-6, np.abs(x[:self.n]).max()) \
                         and it > 0:
+                    ok = True
                     break
+            self.converged = ok
+            if not ok:
+                self.n_unconverged = getattr(self, 'n_unconverged', 0) + 1
         self.x = x
+        self._delta_last = delta
         return x[:self.n].reshape(self.N, self.N)
 
-    def sweep(self, qs, m=0.0, substeps=2):
-        """continuation over a list of pressures (Pa, signed, monotonic): returns a list of nodal w arrays."""
-        out, x, qprev = [], None, 0.0
-        for qv in qs:
+    def sweep(self, qs, m=0.0, substeps=2, deltas=None, x0=None):
+        """continuation over a list of pressures (Pa, signed, monotonic): returns a list of nodal w arrays.
+        deltas: optional imposed inward edge displacement [m] at each pressure (inplane='spring').
+        x0: optional starting state (e.g. a solution under the mesh moment alone)."""
+        out, x, qprev = [], x0, 0.0
+        dprev = 0.0 if deltas is None else deltas[0]
+        self._delta_last = dprev
+        for iq, qv in enumerate(qs):
             ws = None
+            dv = 0.0 if deltas is None else deltas[iq]
             for s in range(1, substeps + 1):
                 qq = qprev + (qv - qprev) * s / substeps
-                ws = self.solve(qq, m=m, steps=1, x0=x)
+                dd = dprev + (dv - dprev) * s / substeps
+                ws = self.solve(qq, m=m, steps=1, x0=x, delta=dd)
                 x = self.x
-            qprev = qv
+            qprev, dprev = qv, dv
             out.append(ws)
         return out
+
+    def lowest_eig(self, k=3):
+        """smallest eigenvalues of the tangent stiffness at the current state (free dofs), scaled by its mean diagonal.
+        All > 0: the equilibrium is stable.  One <= 0: a bifurcation (buckling, snap-through) at or before this state."""
+        _, K = self.residual_tangent(self.x, np.zeros(self.n))
+        Kf = K[self.free][:, self.free].tocsc()
+        sc = sp.diags(1 / np.sqrt(np.abs(Kf.diagonal())))
+        Ks = (sc @ Kf @ sc).tocsc()
+        vals = spla.eigsh(Ks, k=k, sigma=-1e-3, which='LM', return_eigenvectors=False)
+        return np.sort(vals)
 
     # ---------------------------------------------------------------------------------------------------------------
     def interp(self, w, xq, yq):

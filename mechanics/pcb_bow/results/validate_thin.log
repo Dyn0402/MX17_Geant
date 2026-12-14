@@ -1,0 +1,40 @@
+clamped  immovable k_ip=None  3 mbar: N31=0.8404 N41=0.8402 N61=0.8387 N81=0.8386  order 4.00  extrap 0.8385  N41 err +0.21 %
+clamped  immovable k_ip=None 10 mbar: N31=1.3402 N41=1.3406 N61=1.3385 N81=1.3384  order 4.00  extrap 1.3383  N41 err +0.17 %
+spring   immovable k_ip=None  3 mbar: N31=0.8738 N41=0.8745 N61=0.8740 N81=0.8741  order 2.00  extrap 0.8742  N41 err +0.04 %
+spring   immovable k_ip=None 10 mbar: N31=1.3544 N41=1.3562 N61=1.3559 N81=1.3562  order 2.00  extrap 1.3566  N41 err -0.03 %
+spring   free      k_ip=None  3 mbar: N31=1.4083 N41=1.4085 N61=1.4067 N81=1.4066  order 4.00  extrap 1.4066  N41 err +0.14 %
+spring   free      k_ip=None 10 mbar: N31=2.6054 N41=2.6071 N61=2.6050 N81=2.6051  order 2.00  extrap 2.6053  N41 err +0.07 %
+spring   spring    k_ip=50000000.0  3 mbar: N31=1.0635 N41=1.0641 N61=1.0631 N81=1.0631  order 2.00  extrap 1.0631  N41 err +0.09 %
+spring   spring    k_ip=50000000.0 10 mbar: N31=1.7042 N41=1.7060 N61=1.7052 N81=1.7055  order 2.00  extrap 1.7057  N41 err +0.02 %
+stepping {'substeps': 1, 'depth10': 1.340605951506088, 'centre10': 3.3333098466646987, 'unconverged': 0}
+stepping {'substeps': 2, 'depth10': 1.3406059515061042, 'centre10': 3.3333098466647826, 'unconverged': 0}
+stepping {'substeps': 4, 'depth10': 1.3406059515060975, 'centre10': 3.3333098466647395, 'unconverged': 0}
+stepping {'substeps': 'direct', 'depth10': 1.340605951506078, 'centre10': 3.333309846664692, 'unconverged': 0}
+membrane {'q_Pa': 30.0, 'N': 41, 'w0_mm': np.float64(0.9928), 'w_over_t': np.float64(1.9855), 'membrane_VN_mm': 1.1104, 'linear_mm': 3.2719, 'ratio_to_membrane': np.float64(0.894), 'ratio_to_linear': np.float64(0.3034)}
+membrane {'q_Pa': 30.0, 'N': 61, 'w0_mm': np.float64(0.9904), 'w_over_t': np.float64(1.9808), 'membrane_VN_mm': 1.1104, 'linear_mm': 3.2719, 'ratio_to_membrane': np.float64(0.8919), 'ratio_to_linear': np.float64(0.3027)}
+membrane {'q_Pa': 300.0, 'N': 41, 'w0_mm': np.float64(2.3156), 'w_over_t': np.float64(4.6312), 'membrane_VN_mm': 2.3924, 'linear_mm': 32.7191, 'ratio_to_membrane': np.float64(0.9679), 'ratio_to_linear': np.float64(0.0708)}
+membrane {'q_Pa': 300.0, 'N': 61, 'w0_mm': np.float64(2.3074), 'w_over_t': np.float64(4.6148), 'membrane_VN_mm': 2.3924, 'linear_mm': 32.7191, 'ratio_to_membrane': np.float64(0.9645), 'ratio_to_linear': np.float64(0.0705)}
+membrane {'q_Pa': 3000.0, 'N': 41, 'w0_mm': np.float64(5.0963), 'w_over_t': np.float64(10.1926), 'membrane_VN_mm': 5.1542, 'linear_mm': 327.1907, 'ratio_to_membrane': np.float64(0.9888), 'ratio_to_linear': np.float64(0.0156)}
+membrane {'q_Pa': 3000.0, 'N': 61, 'w0_mm': np.float64(5.0782), 'w_over_t': np.float64(10.1565), 'membrane_VN_mm': 5.1542, 'linear_mm': 327.1907, 'ratio_to_membrane': np.float64(0.9853), 'ratio_to_linear': np.float64(0.0155)}
+membrane {'q_Pa': 30000.0, 'N': 41, 'w0_mm': np.float64(11.0372), 'w_over_t': np.float64(22.0744), 'membrane_VN_mm': 11.1044, 'linear_mm': 3271.9066, 'ratio_to_membrane': np.float64(0.9939), 'ratio_to_linear': np.float64(0.0034)}
+membrane {'q_Pa': 30000.0, 'N': 61, 'w0_mm': np.float64(11.0237), 'w_over_t': np.float64(22.0474), 'membrane_VN_mm': 11.1044, 'linear_mm': 3271.9066, 'ratio_to_membrane': np.float64(0.9927), 'ratio_to_linear': np.float64(0.0034)}
+linear {'N': 41, 'alpha': np.float64(0.0012721546403124115), 'ref': 0.00126}
+linear {'N': 61, 'alpha': np.float64(0.001268363089531981), 'ref': 0.00126}
+conv N=31 clamped immovable k_ip=None unconverged=0 eig_min=9.84e-04 10s
+conv N=31 spring immovable k_ip=None unconverged=0 eig_min=9.83e-04 9s
+conv N=31 spring free k_ip=None unconverged=0 eig_min=2.36e-04 10s
+conv N=41 clamped immovable k_ip=None unconverged=0 eig_min=3.24e-04 34s
+conv N=41 spring immovable k_ip=None unconverged=0 eig_min=3.23e-04 47s
+conv N=41 spring free k_ip=None unconverged=0 eig_min=1.01e-04 64s
+conv N=61 clamped immovable k_ip=None unconverged=0 eig_min=6.60e-05 308s
+conv N=61 spring immovable k_ip=None unconverged=0 eig_min=6.55e-05 308s
+conv N=61 spring free k_ip=None unconverged=0 eig_min=2.19e-05 322s
+conv N=81 clamped immovable k_ip=None unconverged=0 eig_min=2.11e-05 548s
+conv N=81 spring immovable k_ip=None unconverged=0 eig_min=2.09e-05 435s
+conv N=81 spring free k_ip=None unconverged=0 eig_min=7.18e-06 504s
+conv N=31 spring spring k_ip=50000000.0 unconverged=0 eig_min=7.18e-04 16s
+conv N=41 spring spring k_ip=50000000.0 unconverged=0 eig_min=2.39e-04 45s
+conv N=61 spring spring k_ip=50000000.0 unconverged=0 eig_min=4.89e-05 207s
+conv N=81 spring spring k_ip=50000000.0 unconverged=0 eig_min=1.57e-05 567s
+conv N=41 spring spring k_ip=1000.0 unconverged=0 eig_min=3.65e-08 38s
+conv N=41 spring spring k_ip=100000000000000.0 unconverged=0 eig_min=3.23e-04 39s

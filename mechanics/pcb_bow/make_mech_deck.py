@@ -141,8 +141,9 @@ def edge_schematic(w=1664, h=600):
     o.append(rect(x0mm, 240, 8, 13, '#efe3b0', '5 mm Rohacell (51 assumed), 470 × 470 mm, taped to the back of the board. '
                                               'Over the aperture it is a backing layer; outside it, a foundation on the plate '
                                               '(k = E/t ≈ 1.4×10¹⁰ N/m³, compression only).'))
-    o.append(rect(x0mm, 240, 13, 14.6, '#3f8f5f', 'Readout PCB, 1.6 mm structural laminate (FR4 + 5 Cu layers + coverlay). '
-                                                 'The CAD body (1.70 mm) also counts the mesh and the 150 µm gap.'))
+    o.append(rect(x0mm, 240, 13, 14.6, '#3f8f5f', 'Readout PCB: 0.50 mm in the active area (production stack-up, 2026-12-14). '
+                                                 'The CAD body is 1.70 mm; what fills the rest of that slot is not known. '
+                                                 'Drawn at the CAD thickness.'))
     o.append(rect(x0mm, 240, 14.6, 14.9, '#7d8796', 'Micromesh on bulk pillars, 150 µm above the board.'))
     fr_tip = ('30 mm Al gas frame: 410 mm aperture (inner face at 205 mm), 15 mm wall to 220 mm. '
               'Its lower face pinches the board onto the foam over 205–206.6 and 210.3–220 mm.')
@@ -527,9 +528,7 @@ central patch alone captures only {100 * [r for r in C if r['name'] == 'B_patch_
 5 mbar (−{100 * (1 - at('A_t1.6_bonded_sandwich', 5) / at('A_t1.6_loose', 5)):.0f} %). Without the mylar skin (foam
 glued, nothing on its far face) the gain is about half of that. Tape that only joins the foam's edge to the board
 outside the aperture is the "loose" case. A bad bond therefore makes the bow at most ~1.5× the well-bonded value.</p>
-<p><b>Practical:</b> if re-taping, cover the outer 60 mm all round with a continuous tape (or full-face transfer
-adhesive), and make sure the back mylar is bonded to the foam: without that second skin the sandwich has nothing to work
-with. Patterns were run with the earlier foam-pinch edge (K = 3900 N·m/m); the fractions are insensitive to the edge.</p>
+<p>Without the back mylar bonded to the foam, the sandwich has no second skin and the gain is about half. Patterns were run with the earlier foam-pinch edge (K = 3900 N·m/m); the fractions are insensitive to the edge.</p>
 <p>Interface model: shear spring k(x, y) = 10¹² N/m³ (glued) inside the green area, 0 elsewhere; full-face tapes
 k = G/t: 10⁸ (soft foam tape, ~0.1 MPa over 1 mm), 10⁹ (acrylic PSA 0.1 MPa / 100 µm), 10¹⁰.</p>"""
     D.slide('tape', body, notes, short='where to tape')
@@ -716,17 +715,366 @@ whether the back mylar is bonded to it, and whether the frame bottoms on the boa
     D.slide('close', body, notes, dark=True, short='summary')
 
 
+# =========================================================================== #
+# Production board (0.50 mm), 2026-12-14: production_scan.py, compare_production.py, validate_thin.py, edge1d_thin.py
+# =========================================================================== #
+PS = {r['name']: r for r in J('production_scan.json')}
+PC, VT, E1T = J('production_compare.json'), J('validate_thin.json'), J('edge1d_thin.json')
+NOMP = 'P_nominal'
+SOFT, STIFF, IMM, FREE = 'P_softest', 'P_stiffest', 'P_inplane_immovable', 'P_inplane_free'
+
+
+def pcur(n, key='fit_depth_mm'):
+    r = PS[n]['rows']
+    return [x['p_mbar'] for x in r], [x[key] for x in r]
+
+
+def pat(n, p, key='fit_depth_mm'):
+    ps, v = pcur(n, key)
+    return float(np.interp(p, ps, v))
+
+
+def pp_for(n, d):
+    ps, v = pcur(n)
+    if v[0] >= d:
+        return 0.0
+    return float(np.interp(d, v, ps)) if v[-1] >= d else float('inf')
+
+
+def ptips(n, extra=''):
+    return [f'{x["p_mbar"]:g} mbar: bench depth {x["fit_depth_mm"]:.2f} mm\ntrue dip at 150 mm {x["dip150_mm"]:.2f} mm, '
+            f'centre {x["centre_mm"]:.2f} mm{extra}' for x in PS[n]['rows']]
+
+
+def fmtp(x):
+    return '> 20' if not math.isfinite(x) else f'{x:.1f}'
+
+
+def p_cover(D):
+    s3, n3, f3 = pat(STIFF, 3), pat(NOMP, 3), pat(SOFT, 3)
+    m0 = pat('M_nominal', 0) - pat(NOMP, 0)
+    body = (sd.kicker('MX17 · readout board · mechanics · 14 Dec 2026 (production stack-up)') +
+            '<h1 style="font-size:60px;font-weight:600;line-height:1.1;letter-spacing:-1.2px;color:#eef0f3">'
+            f'0.50 mm board: 3 mbar gives {s3:.1f}–{f3:.1f} mm of dish ({n3:.1f} mm nominal). '
+            'Pressure can now explain a large part of the 1.2–2.3 mm, or all of it</h1>' +
+            sd.row(sd.bignum('0.30 N·m', 'board bending stiffness', sd.DBLUE, '7.4 N·m assumed before (1.6 mm); ×24 softer'),
+                   sd.bignum(f'{n3:.2f} mm', 'nominal, 3 mbar', sd.DGREEN, f'was {at(NOM_L, 3):.2f} mm with the 1.6 mm board'),
+                   sd.bignum(f'{m0 * 1e3:.0f} µm', 'mesh tension 12 N/cm', sd.DGREY, 'mounted board, nominal edge'),
+                   sd.bignum('?', 'bench overpressure', sd.DRED, 'never recorded'), gap=40))
+    notes = f"""
+<p><b>What changed.</b> The production stack-up of the CERN MPT workshop (B. Mehl, 14 December 2026) gives a readout
+board of 0.50 mm in the active area. The study of 28 October 2026 assumed a structural laminate of 1.6 mm, from the
+1.70 mm body of the mechanical CAD. The bending stiffness of the board is therefore 0.30 N·m, not 7.4 N·m.</p>
+<p><b>Answer.</b> The same plate model, checked again for a thin plate, gives a bench depth of {s3:.2f} to {f3:.2f} mm
+at 3 mbar and {pat(STIFF, 5):.2f} to {pat(SOFT, 5):.2f} mm at 5 mbar. The nominal case gives {n3:.2f} and
+{pat(NOMP, 5):.2f} mm. The measured dish is 1.2 to 2.3 mm. The range comes mostly from how firmly the board edge is held
+in its plane, and then from how the Rohacell is attached. The statement of October, that pressure gives a third of the
+dish at most, no longer holds. Mesh tension adds only {m0 * 1e3:.0f} µm on the mounted board, because the clamped edge
+cancels most of its moment. We have no record of the bench overpressure, so the model cannot say which fraction of the
+dish is pressure.</p>
+<p>Source: <code>{SRC}REPORT.md</code>; tables <code>results/production_compare.md</code>.</p>"""
+    D.slide('p-cover', body, notes, dark=True, short='cover')
+
+
+def p_board(D):
+    rows = [['thickness (active area)', '1.6 mm (CAD 1.70 mm body)', '0.50 mm'],
+            ['bending stiffness D', '7.4 N·m', f'{PS[NOMP]["D_board"]:.2f} N·m'],
+            ['membrane stiffness A', '—', f'{PS[NOMP]["A_layer1"] / 1e6:.1f} MN/m'],
+            ['Rohacell + skin, loose (D)', '1.4 N·m', f'{PS[NOMP]["D_backing"]:.2f} N·m'],
+            ['edge rotation K (1-D model)', '1110 N·m/m', '100–440 N·m/m'],
+            ['mesh arm e (mesh above board mid-plane)', '0.8 mm', f'{PS["M_nominal"]["e_mesh_m"] * 1e3:.2f} mm']]
+    tab = sd.table(['', 'study of 28 Oct', 'production board'], rows, size=24, widths=[470, 330, 280])
+    side = sd.col(sd.callout('Loose Rohacell now stiffer in bending than the board', BLUE, 26),
+                  sd.callout('Deflection ≫ thickness → load carried by stretching', ORANGE, 26),
+                  sd.callout('Stretching needs an edge that holds in-plane → edge decides', RED, 26), w=560, gap=22)
+    body = (sd.title('Board ×24 Softer in Bending', 'Production stack-up (11 layers, 0.50 mm) against the 1.6 mm laminate') +
+            sd.row(tab, side, gap=48))
+    notes = f"""
+<p>The production board has 25 µm polyimide, 28 µm prepreg, the pad layer, three 100 µm glass-epoxy layers with the two
+strip layers between them, the via-land layer, 28 µm prepreg and 25 µm polyimide. Copper is smeared by its coverage in
+the active area. With FR4 at 20 GPa, the bending stiffness is {PS[NOMP]['D_board']:.3f} N·m. A 1.6 mm laminate has 7.4 N·m.</p>
+<p>Two things follow. First, the 5 mm Rohacell with its mylar skin ({PS[NOMP]['D_backing']:.2f} N·m) is now stiffer in
+bending than the board, even when it is not glued. Second, the board deflects by several times its thickness at a few
+mbar. A plate in this regime carries the load mostly by stretching, like a drum skin. Stretching needs an edge that
+does not slide inward. For this reason the in-plane hold of the board edge becomes the main unknown.</p>
+<p>Files: <code>{SRC}production_scan.py</code> (layers), <code>edge1d_thin.py</code> (edge rotation).</p>"""
+    D.slide('p-board', body, notes, short='the board')
+
+
+def p_valid(D):
+    rich = VT['richardson']
+    rows = [[f"{r['edge']}, {r['inplane']}", f"{r['p_mbar']}", f"{r['N41']:.3f}", f"{r['N81']:.3f}", f"{r['extrapolated']:.3f}",
+             f"{r['err_N41_pct']:+.2f} %"] for r in rich]
+    tab = sd.table(['edges', 'mbar', 'N = 41', 'N = 81', 'extrap.', 'N = 41 error'], rows, size=21)
+    mem = [r for r in VT['membrane'] if r['N'] == 61]
+    rows2 = [[f"{r['w_over_t']:.1f}", f"{r['ratio_to_membrane']:.3f}", f"{r['ratio_to_linear']:.3f}"] for r in mem]
+    tab2 = sd.table(['w₀/t', 'model / membrane law', 'model / linear'], rows2, size=21)
+    st = VT['stepping']
+    body = (sd.title('Solver Checked for Thin Plates: Grid Error < 0.3 %',
+                     'Production board + loose Rohacell (left); bare 0.50 mm laminate, clamped and held (right)') +
+            sd.row(tab, sd.col(tab2, sd.p(f'Load stepping 1/2/4/direct: identical to 10⁻¹² mm', 22, INK),
+                              sd.p('Tangent stiffness positive everywhere: no buckling', 22, INK), w=560, gap=18), gap=40))
+    notes = f"""
+<p><b>Grid.</b> We ran the nominal configurations on grids of 31, 41, 61 and 81 nodes per side. The bench depth on the
+41-node grid used in the scans differs from the extrapolated value by less than 0.3 %. The numerical uncertainty is
+therefore negligible next to the physical unknowns.</p>
+<p><b>Load stepping.</b> The depth at 10 mbar is the same whether the load is applied in 1, 2 or 4 sub-steps per point
+or in one jump ({', '.join(f"{r['depth10']:.6f}" for r in st)} mm). The Newton iteration converged at every point of
+every run.</p>
+<p><b>Limits.</b> For a bare 0.50 mm laminate held at its edges, the model tends to the Vlassak–Nix membrane law as the
+deflection grows: 0.89 at w/t = 2, 0.96 at 4.6, 0.99 at 10 and 22. The membrane law is itself an energy solution good
+to a few percent. At small load the model gives α = {VT['linear'][1]['alpha']:.5f} against Timoshenko's 0.00126.</p>
+<p><b>In-plane spring.</b> A very soft spring reproduces the free edge and a very stiff one the immovable edge.</p>
+<p>Files: <code>{SRC}validate_thin.py</code>, <code>results/validate_thin.json</code>.</p>"""
+    D.slide('p-valid', body, notes, short='checks')
+
+
+def p_pressure(D):
+    P = sd.Plot(1100, 680, x=(0, 20), y=(0, 3.6), xlabel='gas overpressure Δp (mbar)',
+                ylabel='board dish, bench depth at 150 mm (mm)')
+    P.xticks(ticks([0, 2, 4, 6, 8, 10, 12, 14, 16, 18, 20])).yticks(ticks([0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5]))
+    band(P, 0, 20)
+    xs, lo = pcur(IMM); _, hi = pcur(FREE)
+    P.band(xs, lo, hi, LOOSE, 0.15, tip='Rohacell loose: edge immovable in-plane (bottom) to free (top)')
+    series = [(SOFT, RED, None, 'softest: foam without skin, K = 100, free in-plane'),
+              (NOMP, LOOSE, None, 'nominal: loose Rohacell, frame-bending in-plane hold'),
+              ('P_backing_bonded_sandwich', BOND, None, 'Rohacell + skin bonded'),
+              (STIFF, PURPLE, None, 'stiffest: bonded, K = 450, immovable')]
+    for n, c, dash, lab in series:
+        x_, y_ = pcur(n)
+        P.line(x_, y_, c, 4, dash=dash, tips=ptips(n, '\n' + lab))
+    x_, y_ = cur(NOM_L)
+    P.line(x_, y_, GREY, 3, dash='10 7', markers=False, tip='study of 28 Oct: 1.6 mm board, loose, real edge')
+    side = sd.col(sd.legend([(lab, c) for n, c, d, lab in series] + [('1.6 mm board (28 Oct)', GREY, 'dash'),
+                                                                     ('measured dish', MEAS, 'box')], 21),
+                  sd.table(['', '3 mbar', '5 mbar', '1.7 mm at'],
+                           [[lab.split(':')[0], f'{pat(n, 3):.2f}', f'{pat(n, 5):.2f}', fmtp(pp_for(n, 1.7)) + ' mbar']
+                            for n, c, d, lab in series], size=21), w=560, gap=20)
+    body = (sd.title(f'A Few mbar Now Reaches the Band', 'Bench-equivalent dish vs overpressure, 0.50 mm board, bench '
+                                                       'orientation (weight included)') +
+            sd.row(P.svg('pressure'), side, gap=36))
+    rows = ''.join(f"<tr><td>{r['label']}</td><td>{r['d0']:.2f}</td><td>{r['d1']:.2f}</td><td>{r['d3']:.2f}</td>"
+                   f"<td>{r['d5']:.2f}</td><td>{r['d10']:.2f}</td><td>{fmtp(r['p17'])}</td></tr>"
+                   for g in ('Backing', 'Edge rotation') for r in PC['pressure_tables'][g])
+    notes = f"""
+<p>Figure: the bench depth (the quadratic surface fit of the bench analysis, depth at 150 mm) as a function of the
+overpressure. The blue band spans the in-plane condition of the board edge, from immovable (bottom) to free to slide
+(top), with the Rohacell loose. The grey dashed line is the 1.6 mm board of October.</p>
+<p>At 3 mbar the depth is {pat(STIFF, 3):.2f} mm in the stiffest case and {pat(SOFT, 3):.2f} mm in the softest. The
+measured band, 1.2 to 2.3 mm, is reached at {fmtp(pp_for(SOFT, 1.2))} mbar in the softest case and at
+{fmtp(pp_for(NOMP, 1.2))} mbar in the nominal case. The depth grows slower than the pressure, roughly as Δp^0.4 to
+Δp^0.5 above 2 mbar, because the board stretches.</p>
+<table><tr><th>scenario</th><th>weight</th><th>1</th><th>3</th><th>5</th><th>10 mbar</th><th>1.7 mm at (mbar)</th></tr>{rows}</table>"""
+    D.slide('p-pressure', body, notes, short='pressure')
+
+
+def p_inplane(D):
+    P = sd.Plot(1100, 660, x=(6, 9.3), y=(0, 3.0), xlabel='in-plane edge stiffness k_ip (N/m²), log scale; ◀ free, ▶ immovable',
+                ylabel='board dish, bench depth (mm)')
+    P.xticks([(6.5, '3×10⁶'), (7, '10⁷'), (7.5, '3×10⁷'), (8, '10⁸'), (8.5, '3×10⁸'), (6.1, 'free'), (9.2, 'immov.')])
+    P.yticks(ticks([0, 0.5, 1, 1.5, 2, 2.5, 3]))
+    band(P, 6, 9.3, label=False)
+    P.raw(f'<rect x="{P.X(math.log10(2.8e7)):.1f}" y="{P.y0}" width="{P.X(math.log10(5.3e7)) - P.X(math.log10(2.8e7)):.1f}" '
+          f'height="{P.ph}" fill="{GOLD}" fill-opacity="0.15"/>', back=True)
+    P.text(7.47, 2.8, 'Al frame bending', 21, '#8a6a10')
+    KIP = [(6.5, 'P_inplane_kip3e6'), (7, 'P_inplane_kip1e7'), (math.log10(3e7), NOMP), (8, 'P_inplane_kip1e8'),
+           (8.5, 'P_inplane_kip3e8')]
+    for pm, c in ((1, GREY), (3, BLUE), (5, GREEN), (10, RED)):
+        xs = [6.1] + [k for k, n in KIP] + [9.2]
+        ys = [pat(FREE, pm)] + [pat(n, pm) for k, n in KIP] + [pat(IMM, pm)]
+        P.line(xs, ys, c, 4, tips=[f'{pm} mbar: {y:.2f} mm' for y in ys])
+    side = sd.col(sd.legend([('1 mbar', GREY), ('3 mbar', BLUE), ('5 mbar', GREEN), ('10 mbar', RED),
+                             ('measured dish', MEAS, 'box')], 22),
+                  sd.callout(f'Free vs immovable at 3 mbar: {pat(FREE, 3):.2f} vs {pat(IMM, 3):.2f} mm', RED, 24),
+                  sd.callout('Board membrane ~1.5×10⁷ N/m over 0.2 m → k ~ 7×10⁷: same order as the frame', BLUE, 24),
+                  w=520, gap=22)
+    body = (sd.title('In-Plane Hold of the Edge Decides the Pressure Bow',
+                     'Bench depth vs the in-plane stiffness of the board support, Rohacell loose, K = 200 N·m/m') +
+            sd.row(P.svg('in-plane'), side, gap=36))
+    wp = PC['pressure_tables'].get('Window pull on the frame', [])
+    rows = ''.join(f"<tr><td>{r['label']}</td><td>{r['d3']:.2f}</td><td>{r['d5']:.2f}</td><td>{r['d10']:.2f}</td></tr>" for r in wp)
+    notes = f"""
+<p><b>Why it matters.</b> A board that bows by more than its thickness must stretch. Stretching pulls the edge inward.
+If the edge can follow, the board bows more. The board's own membrane stiffness, about {PS[NOMP]['A_layer1'] / 1e6:.0f} MN/m
+over half the span, corresponds to an edge stiffness of order 7×10⁷ N/m².</p>
+<p><b>What holds the edge.</b> The board is screwed through the 30 mm Al gas frame to the 8 mm support plate, on a
+55 mm pitch, and pinched between them. Friction under the frame face is far larger than the membrane force
+({PS[IMM]['N_edge_last']:.0f} N/m at 20 mbar with an immovable edge), so the board edge moves with the frame. The frame
+itself bends inward between its corners. The gas frame wall (15 × 30 mm), the support-plate rim (34 × 8 mm) and the
+window flange (15 × 5 mm) have an in-plane bending stiffness EI ≈ 2.5×10³ N·m² together, over 0.43 m between corners.
+As a clamped beam this gives 2.8×10⁷ N/m² at mid-side and 5.3×10⁷ N/m² on average (gold band). We take 3×10⁷ as
+nominal. This estimate is ours, not a measurement.</p>
+<p><b>Window pull.</b> The pressure also pulls the window on the frame inward. If that pull bends the frame at the level
+of the board, the board edge moves inward and the board bows more:</p>
+<table><tr><th>window pull reaching the board edge</th><th>3 mbar</th><th>5 mbar</th><th>10 mbar</th></tr>{rows}</table>"""
+    D.slide('p-inplane', body, notes, short='in-plane hold')
+
+
+def p_mesh(D):
+    rows = [r for r in PC['mesh'] if r['name'] in ('M_nominal', 'M_K100', 'M_K450', 'M_clamped', 'M_free', 'M_none',
+                                                     'M_meshsheet', 'M_ss', 'M_ss_free', 'M_none_ss_free')]
+    vmax = max(3.0, max(r['d0'] for r in rows) * 1.05)
+    cols = {'M_ss': PURPLE, 'M_ss_free': PURPLE, 'M_none_ss_free': PURPLE}
+    hb = sd.hbars([(r['label'], max(r['d0'], 0), cols.get(r['name'], BLUE), None,
+                    f'added at 3 mbar {r["add3"]:+.2f}' if r['add3'] == r['add3'] else '') for r in rows],
+                  vmax, width=640, label_w=560, fmt=lambda v: f'{v:.2f} mm', size=22)
+    e = PS['M_nominal']['e_mesh_m']; m = PS['M_nominal']['m_mesh']
+    mm = [r for r in E1T['mesh'] if r['span'].startswith('board+foam') and r['outside'] == 'board']
+    body = (sd.title('Mesh Tension: cm-Scale Curl if Free, ~0.1 mm Mounted',
+                     f'Bench depth from 12 N/cm mesh tension alone (0 mbar, weight included); m = T·e = {m:.2f} N·m/m') + hb)
+    notes = f"""
+<p><b>Mechanism.</b> The mesh is laminated on the board by the bulk process at 12 N/cm (Stephan). The pillars hold the
+mesh on the board everywhere, so the mesh tension is balanced by an equal compression in the board. The net in-plane
+force of the pair is zero. For this reason the pre-stress cannot make the board buckle, and it does not stiffen or soften
+the board. What remains is a moment, because the mesh sits e = {e * 1e3:.2f} mm above the board's mid-plane. The moment
+per unit length is m = T·e = {m:.2f} N·m/m. It curls the board concave toward the mesh, so the centre moves away from
+the cathode. That is the measured sign.</p>
+<p><b>Free board.</b> A free 0.50 mm board would curl to a curvature m/(D(1+ν)) ≈ 1.2 /m, a sag of about 3 cm over
+470 mm. At such a curvature a square plate cannot stay a dome and would take a nearly cylindrical shape, as
+pre-stressed laminates do. This is an inference from the theory of such laminates. We have no record of whether the
+bulked boards curled.</p>
+<p><b>Mounted board.</b> A uniform moment does nothing to a plate whose edges cannot rotate, because it is balanced at
+the edge. Only the rotation the edge allows lets it through. With the nominal edge (K = 200 N·m/m) the mesh adds
+{(pat('M_nominal', 0) - pat(NOMP, 0)) * 1e3:.0f} µm at 0 mbar. With a simply supported edge (purple) it would give
+{pat('M_ss', 0):.2f} mm. The pressure and the mesh moment add almost linearly.</p>
+<p><b>One shape only.</b> We started the solver from a flat board, from ±2 mm near-cylinders and from ±2 mm domes, for
+ten mountings with and without the mesh tension, at 0 and 3 mbar (<code>{SRC}bistability.py</code>). Every start
+converged to the same dish, and the smallest eigenvalue of the stiffness is positive. The mounted board therefore has
+one equilibrium. Even a bare board, simply supported and free to slide, has one, already slightly cylindrical
+(fitted curvatures 0.15 /m and 0.10 /m along the two axes). A first version of this check found second states. They came from a starting shape that
+moved the fixed board edge, and they disappeared once the starting shape vanished on the edge.</p>
+<p><b>Where the mesh ends.</b> The moment acts where the mesh is anchored, at the cut on the Kapton tape around the
+active area. If the mesh ends inside the free span, the board between the mesh edge and the aperture edge can rotate.
+The 1-D edge model gives a depth of {', '.join(f"{r['depth1d_mm']:.2f} mm (r = {r['r_m']:.0f})" for r in mm)} for the
+board and loose foam. The mesh border is at most a few mm from the aperture edge (201 mm), so this is a 0.1 to 0.3 mm
+effect.</p>"""
+    D.slide('p-mesh', body, notes, short='mesh tension')
+
+
+def p_slot(D):
+    rows = [[r['label'], r['inplane'], f"{r['D']:.2f}", f"{r['d3']:.2f}", f"{r['d5']:.2f}", f"{r['d10']:.2f}", fmtp(r['p17'])]
+            for r in PC['slot']]
+    tab = sd.table(['under the board', 'in-plane', 'D (N·m)', '3 mbar', '5 mbar', '10 mbar', '1.7 mm at (mbar)'], rows, size=20)
+    body = (sd.title("The CAD's 1.70 mm Slot: What Is Under the Board?",
+                     'Bench depth (mm) if an FR4 plate fills part of the slot, glued to the board or loose; '
+                     'nominal edge, Rohacell loose') + tab)
+    notes = f"""
+<p>The CAD has a 1.70 mm slot for the readout board. The board is 0.53 mm. Bertrand suggests that the 1.70 mm is the
+multiplexing card, which sits at the board edge, not under the active area. If something fills the rest of the slot
+under the active area, the answer changes. An FR4 plate glued to the board raises the bending stiffness as the cube of
+the total thickness. A glued plate of 1.17 mm brings the board back to the 1.6 mm study. A loose plate adds only its
+own stiffness.</p>
+<p>A second possibility changes the sign of the question. If the slot is real and empty, the frame may clamp the board
+at a different height than the top of the foam. A board clamped above the foam would sag onto it, and a board clamped
+below the foam top would be pushed up. We have not modelled this, because it needs contact between the board and the
+foam. It is a question for Stephan.</p>"""
+    D.slide('p-slot', body, notes, short='the slot')
+
+
+def p_shape(D):
+    SR = PC['shape_test']
+    keys = [k for k in ('parabola', 'P_nominal', 'P_inplane_immovable', 'P_inplane_free', 'P_edge_ss',
+                        'P_backing_bonded_sandwich', 'M_nominal@0', 'M_ss@0', 'M_nominal@5') if k in SR['w0']]
+    lab = {'parabola': 'parabola', 'P_nominal': 'pressure, nominal', 'P_inplane_immovable': 'pressure, immovable',
+           'P_inplane_free': 'pressure, in-plane free', 'P_edge_ss': 'pressure, simply supported',
+           'P_backing_bonded_sandwich': 'pressure, bonded Rohacell', 'M_nominal@0': 'mesh tension alone',
+           'M_ss@0': 'mesh tension, SS edge', 'M_nominal@5': 'mesh tension + 5 mbar'}
+    rows = [[lab[k], f"{SR['w0'][k]['total_chi2']:.0f}", f"{SR['h'][k]['total_chi2']:.0f}"] for k in keys]
+    tab = sd.table(['model shape', 'Σχ² w0 route (63 dof)', 'Σχ² position route (54 dof)'], rows, size=22)
+    best = min(keys, key=lambda k: SR['w0'][k]['total_chi2'])
+    body = (sd.title('Shape Test: Soft Board Favoured, Nothing Fits',
+                     'Measured profiles (9 views) fitted with each model shape; amplitude free per view') +
+            sd.row(tab, sd.col(sd.callout(f'Best w0-route shape: {lab[best]}', BLUE, 24),
+                               sd.callout('Data steepen toward the rim in most views', ORANGE, 24), w=520, gap=20), gap=40))
+    notes = f"""
+<p>We fit each measured profile with a model shape whose amplitude is free (and a free offset, plus a free tilt on the
+position route). The table gives the χ² summed over nine views (det7 X is excluded). A χ² near the number of degrees of
+freedom would mean the shape fits.</p>
+<p>No shape fits. On the w0 route the thin-board pressure shapes do better than the 1.6 mm shapes of October, because a
+thin board under stretching has its steepest slope near the edge. They also do better than the parabola (uniform
+curvature). The stiff shapes (bonded Rohacell, a glued stiffener, mesh tension on a held edge) do worst. However, the
+best χ² is still about twelve times the number of degrees of freedom, so the shapes are compared with a large
+unexplained scatter. The position route is noisier and does not separate the shapes at all. Therefore the shape test
+favours a soft, loosely backed board, but it does not tell pressure from a built-in shape of similar form.</p>
+<p>Figures: <code>{SRC}figures/prod_shape_test_w0.png</code> and <code>prod_shape_test_h.png</code>.</p>"""
+    D.slide('p-shape', body, notes, short='shape test')
+
+
+def p_evidence(D):
+    rows = [['gas overpressure', 'yes, same sign on bench and n_TOF', 'with Δp (∝ Δp^0.4–0.5)', 'yes',
+             'no Δp record anywhere'],
+            ['board weight (bench only)', f'{pat(NOMP, 0):.2f} mm on the bench, 0 at n_TOF', 'no', 'yes', 'too small'],
+            ['mesh tension (built in)', f'~{(pat("M_nominal", 0) - pat(NOMP, 0)):.2f} mm mounted', 'no', 'no', 'too small unless edge rotates'],
+            ['built-in warp / lamination', 'any size', 'no', 'no', 'not modelled']]
+    tab = sd.table(['cause', 'size', 'changes with Δp', 'changes bench → n_TOF', 'note'], rows, size=20)
+    body = (sd.title('Evidence Between Causes: Mixed',
+                     'What each cause predicts, and what the existing data show') + tab +
+            sd.row(sd.callout('Mesh static between two bench mountings of A: any cause fits', GREY, 22),
+                   sd.callout('n_TOF: A dish mostly gone, C dish full size', ORANGE, 22),
+                   sd.callout('n_TOF gas in series A→B→C→D: A had the higher Δp', RED, 22), gap=24))
+    notes = """
+<p><b>What each cause predicts.</b> A dish from pressure grows with the overpressure and is there in any orientation. A
+dish from the board weight exists only on the bench, where the chambers lie flat, cathode up. A dish built into the
+board (mesh tension, lamination, cure shrinkage, warp) does not change with orientation or pressure.</p>
+<p><b>What the data show.</b> On the bench, the mesh shape of chamber A agrees between two mountings (6-25 bottom slot
+and the golden top-slot runs), while the cathode changed. Both mountings were horizontal and the gas setup was the same
+as far as we know, so this does not separate the causes. At n_TOF the chambers stand vertical. The field-tilt maps
+(nTof_x17 <code>rerun/paper1_gap/audit/results/g_RESULT.md</code>) show the bench dish of chamber C at full size and
+the bench dish of chamber A mostly absent (10 to 30 % of it).</p>
+<p><b>Reading.</b> The weight term is too small to explain the change in A. Pressure alone cannot explain it either:
+the four chambers were flushed in series A → B → C → D at 7.8 l/h, so A was upstream and had at least the overpressure
+of C. If pressure made the dish, A should have kept it as C did. A built-in dish explains C but not A. Two readings
+remain. Either the chambers differ (the dish of A has a different origin from that of C), or the n_TOF observable of A
+changed for another reason. The n_TOF maps measure the drift-field tilt, which also depends on the cathode, and the
+cathode of A is known to change between mountings. We cannot separate these with the existing data. This is a stated
+limitation.</p>"""
+    D.slide('p-evidence', body, notes, short='evidence')
+
+
+def p_questions(D):
+    qs = ['How is the Rohacell attached to the board: glued, taped (where), or loose?',
+          'Is the 25 µm mylar on the back of the Rohacell bonded to it?',
+          "What fills the CAD's 1.70 mm slot under the active area, if anything?",
+          'Does the frame bottom on the board, or ride on the O-ring? How tight are the screws?',
+          'Do the screws pass through clearance holes in the board, and how large?',
+          'What was the mesh tension at lamination (12 N/cm?) and did the bulked boards curl when free?',
+          'Where does the mesh end (the cut on the Kapton tape) relative to the 402 mm plate aperture?',
+          'What overpressure did the bench and n_TOF gas systems run at (bubbler height, exhaust line)?']
+    body = (sd.kicker('questions for Stephan · 15 Dec 2026') +
+            '<h2 style="font-size:50px;font-weight:600;line-height:1.12;color:#eef0f3">'
+            'Answers that decide how much of the dish is pressure</h2>' +
+            sd.col(*[sd.p(f'{i + 1}. {q}', 26, sd.DGREY) for i, q in enumerate(qs)], gap=14))
+    notes = f"""
+<p>The model gives the dish for any answer: the tables in <code>{SRC}results/production_compare.md</code> are organised so
+that each answer selects a row. The Rohacell attachment and the slot change the stiffness. The frame contact changes
+the edge rotation. The overpressure sets the load. The mesh border and the free-board curl decide how much the mesh
+tension contributes.</p>"""
+    D.slide('p-questions', body, notes, dark=True, short='questions')
+
+
+def p_divider(D):
+    body = (sd.kicker('historical · study of 28 October 2026') +
+            '<h2 style="font-size:52px;font-weight:600;line-height:1.12;color:#eef0f3">The 1.6 mm board study: '
+            'kept for the record. Its board thickness is wrong; its methods (edge, tape patterns, model) still apply</h2>')
+    notes = """<p>The slides that follow were computed for a 1.6 mm structural laminate. The production board is 0.50 mm.
+The numbers in them are superseded by the slides above. They are kept because the edge model, the Rohacell bonding
+patterns and the validation are referred to elsewhere.</p>"""
+    D.slide('hist', body, notes, dark=True, short='1.6 mm study')
+
+
 def main():
     D = sd.Deck('MX17 board mechanics', 'Mechanical model of the MX17 readout-board bow under gas overpressure, '
                                         'Rohacell bonding, edge mounting and mesh tension, vs the bench dish')
-    for f in (s_cover, s_setup, s_model, s_edge, s_pcb_window, s_gauge, s_thick, s_tape, s_adhesive, s_mesh, s_shape, s_close):
+    for f in (p_cover, p_board, s_setup, p_valid, p_pressure, p_inplane, p_mesh, p_slot, p_shape, p_evidence, p_questions,
+              p_divider, s_model, s_edge, s_thick, s_tape, s_mesh, s_shape):
         f(D)
     p = D.write(OUT, note_meta=dict(
         title='MX17 board mechanics: does gas pressure bow the readout board?',
-        summary='Large-deflection two-layer plate model of the readout PCB + Rohacell over the 402 mm aperture: a few '
-                'mbar gives 0.3–0.6 mm of dish, a third of the 1.2–2.3 mm measured. Where to tape the Rohacell, the '
-                'window as a pressure gauge, the real edge mounting, mesh tension.',
-        tags='x17, mx17, model audit, mechanics, Rohacell', date='2026-10-28'))
+        summary='Large-deflection plate model of the 0.50 mm production readout board + Rohacell over the 402 mm '
+                'aperture: a few mbar now gives most of the 1.2–2.3 mm measured dish, depending on how the board edge '
+                'is held in its plane. Mesh tension, the 1.70 mm slot, the shape test, questions for Stephan. '
+                'The 1.6 mm study of 28 Oct is kept as a historical section.',
+        tags='x17, mx17, model audit, mechanics, Rohacell', date='2026-12-14'))
     print('wrote', p)
 
 
