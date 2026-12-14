@@ -5,6 +5,13 @@ the end. Slide note: `deck/mx17-board-mechanics.html` (generator `make_mech_deck
 https://dylan-neff.web.cern.ch/notes/mx17-board-mechanics.html still shows the October version. Every table below is
 generated in `results/production_compare.md`. The figures are `figures/prod_*.png`.
 
+## Detector description changed on 2026-12-14: what this folder still carries
+
+- This report is the rework for the 0.50 mm production board. Only section H (2026-10-28, a 1.6 mm board) and the published slide note (`/notes/mx17-board-mechanics.html`, still the October version) carry the old board.
+- Result (estimate from a model, not a measurement): the dish from 3 mbar is 1.11 mm at nominal, 0.48 to 1.61 mm over the mountings, against a measured dish of 1.2 to 2.3 mm. The bending stiffness is 0.30 N·m, against 7.4 N·m for the old board.
+- Still to do: wait for Stephan on how the Rohacell and the board edge are held, and on the overpressure on the bench. The published note is not republished.
+- Ledger: `/home/dylan/PycharmProjects/nTof_x17/docs/detector_spec/CHANGES_2026-12-14.md`.
+
 ## Answer
 
 **With the 0.50 mm production board, the gas overpressure can explain a large part of the measured dish, or all of

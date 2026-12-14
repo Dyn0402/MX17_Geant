@@ -8,6 +8,14 @@
 
 ---
 
+## Detector description changed on 2026-12-14: what this folder still carries
+
+- Every kernel on EOS except one set is for the old insulator (50 µm Kapton and 18.8 µm glue, 70.5 µm effective). These are `response_sim/s1_ny1024` and `s1_w2_ny512`, and the set at nx 3120 that is certified. Kernels of the production insulator (53 µm effective) exist only for the central case at nx 1560, in `response_sim/s1_w2_prod3498A_nx1560`. The Garfield field maps, the transparency and the avalanche calibration were made for a 19 µm wire on a 67 µm pitch, uncalendered. The real mesh is Asada MS-400/19 with a 63.5 µm pitch, calendered to 23 µm.
+- Estimates (`design/report/PRODUCTION_INSULATOR_2026-12-14.md`): the capacitance of the resistive layer is 1.29 times larger (1.19 to 1.53), the prompt capture goes from 0.853 to 0.860, and the sheet resistance from the charge spread goes from 1.4 to 2.6 to 1.1 to 2.0 MΩ/□. We have no estimate of what the real mesh does to the transparency or to the avalanche calibration.
+- Still to do: the default stack is not switched (`MX17_RESPONSE_STACK=production` selects it), because the bracket corners (thin and thick) have no W2 products and the choice of corner waits for Stephan and Bertrand. L5 is modelled as a grounded plane although it is the Y-strip layer. The field maps need a flattened-wire cell of the real mesh (`response/meshcell/FIELD_MAP_RUNBOOK.md`).
+- Not affected: the reconstruction in `wft/`, and the sharing width at the same diffusivity.
+- Ledger: `/home/dylan/PycharmProjects/nTof_x17/docs/detector_spec/CHANGES_2026-12-14.md`.
+
 ## 0a. STATE OF PLAY — read this first (updated 2026-08-10; earlier snapshots below are 2026-08-09, 2026-08-08 and 2026-08-07)
 
 ### 2026-12-14 — the production insulator of board 3498-A: read `design/report/PRODUCTION_INSULATOR_2026-12-14.md`

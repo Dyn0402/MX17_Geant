@@ -29,6 +29,13 @@ Every gate is a hard stop: a FAIL means the map is not to be used, no
 exceptions, no tolerance-widening. The gates and their meanings are listed
 below.
 
+## Detector description changed on 2026-12-14: what this folder still carries
+
+- The field maps and the transparency built on them (Garfield gates G1 to G3 and G7) are for round 19 µm wires on a 67 µm pitch. The mesh is Asada MS-400/19: 19 µm wire, 63.5 µm pitch, calendered to 23 µm (not the 18 µm, 50 µm, 68 µm, 11 µm microscope sample of the note below either).
+- We have no estimate of how the transparency changes. Geant4 sees the real mesh since commit `1eaefe9` (`reports/mesh_2026-12-14/REPORT.md`: +0.5 % drift-gas deposit).
+- Still to do: solve a flattened-wire cell of the real mesh with the datum kept 150 µm below the mesh underside, then redo the transparency. Nothing else here reads the board or the insulator.
+- Ledger: `/home/dylan/PycharmProjects/nTof_x17/docs/detector_spec/CHANGES_2026-12-14.md`.
+
 ## What is being solved
 
 > **2026-11-18: the measured mesh differs from this cell.** The MX17 mesh is a

@@ -3,6 +3,11 @@
 *Version-controlled at `response/avalanche/EOS_README.md`; deployed to EOS
 `response_sim/avalanche/README.md`. Edit it here, not there.*
 
+**Detector description changed on 2026-12-14: what this folder still carries.**
+- `aval_calib_v3.json` and the mesh-field calibrations (`aval_calib_meshfield_*.json`) were made with the 19 µm wire, 67 µm pitch, uncalendered mesh field maps, and with the 70.5 µm insulator in the weighting field. The real mesh is Asada MS-400/19 (63.5 µm pitch, 23 µm calendered). The production insulator is 53 µm effective (44 to 58).
+- We have no estimate of the effect on the gain or on sigma0. Still to do: recalibrate when the field map of the real mesh exists (`response/meshcell/FIELD_MAP_RUNBOOK.md`).
+- Ledger: `/home/dylan/PycharmProjects/nTof_x17/docs/detector_spec/CHANGES_2026-12-14.md`.
+
 ⚠️ **`raw/` in this directory is the PRE-FIX campaign and its induced-current
 templates are all zeros.** Do not build a calibration from it.
 

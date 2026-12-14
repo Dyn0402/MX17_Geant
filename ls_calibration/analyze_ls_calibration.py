@@ -7,6 +7,14 @@ Each mode runs with the Sr-90/Y-90 beta spectrum sampled directly by the gun.
 This script reads the resulting event CSV(s), plots the measured edep spectra,
 and assesses calibration quality.
 
+Detector description changed on 2026-12-14: what this script still carries
+  The event CSVs of kLSCalib and kBackScintCalib come from a build with the legacy or the 1.70 mm CAD board and an
+  older mesh. Their date is not established from this folder. No estimate exists for this study.
+  The Sr-90/Y-90 betas end at 2.28 MeV, where the board matters most (reach of the wall at 2 MeV: 0.13 old, 0.33 new,
+  MX17_Geant/reports/board_2026-12-14/REPORT.md, an estimate from a scan of single electrons).
+  Still to do: regenerate the CSVs with the current build before quoting a calibration. Ledger:
+  nTof_x17/docs/detector_spec/CHANGES_2026-12-14.md.
+
 Usage:
     # LS calibration
     python analyze_ls_calibration.py \\

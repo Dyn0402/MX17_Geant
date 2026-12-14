@@ -21,6 +21,16 @@ Trigger condition:
   the plastic scint upstream).  A threshold-corrected version uses the
   plateau-fraction trigger fraction stored in the summary CSV if available.
 
+Detector description changed on 2026-12-14: what this script still carries
+  The summary CSV it reads (full_experiment_analysis_electron.csv, from analyse_full_experiment.py of the full-detector
+  simulation) was made with an older board (legacy 554 um, or the 1.70 mm CAD body) and an older mesh. The date and the
+  build of that CSV are not established from this folder. No estimate exists for this study.
+  The Sr-90/Y-90 spectrum ends at 2.28 MeV, which is where the board matters most: for singles at the source the
+  fraction that puts energy in the wall goes from 0.13 to 0.33 at 2 MeV and from 0.001 to 0.085 at 1.5 MeV
+  (MX17_Geant/reports/board_2026-12-14/REPORT.md, an estimate from a scan of single electrons).
+  Still to do: regenerate the CSV with the current build before quoting a rate. Ledger:
+  nTof_x17/docs/detector_spec/CHANGES_2026-12-14.md.
+
 Inputs:
   --spectrum   Sr90_Y90_Beta_Spectrum.csv  (shipped with this script)
   --summary    full_experiment_analysis_electron.csv  (from analyse_full_experiment.py)
