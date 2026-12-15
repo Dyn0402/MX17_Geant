@@ -1,5 +1,22 @@
 # Handoff
 
+## Resistive strips 486 µm on 780 µm, waiting for Stephan — updated 2026-12-15 (dylan-Yoga)
+
+**Resume:** if Stephan confirms, change the ESL strips from 550/800 µm to 486/780 µm and revisit the X-asymmetry exclusion.
+
+**What was found:** the Saclay microscope photos of two June 2026 boards give strips 486 ± 5 µm wide on a 780 ± 3 µm pitch,
+the pad pitch, with the gaps over the pad centres (nTof_x17 `docs/detector_spec/microscope_2026-12-15/FINDINGS.md` §3). Not
+800 µm (our geometry) and not 761 µm (the print film photographed on 2026-10-22, FOLLOWUP §14). Nothing is changed here yet.
+
+**Next steps (only after Stephan's answer):**
+1. `shared/MX17ModuleGeometry.hh:102-103,259`, `response/common/constants.py` (ESL values and the beat section), README, NEEDED_INPUTS §6c.
+2. Rebuild the response kernels for 486/780. The strips and pads then share one period.
+3. det3 X asymmetry (closed 2026-10-23): the strips were excluded because 761 µm cannot stay aligned with the pads. FOLLOWUP §15 B
+   says only a 780 µm print could make a board-scale field. Look at this exclusion again. The missing beat in the data
+   (§15 C) agrees with 780 µm. This is not evidence that the strips are the cause.
+
+Full list across the repos: nTof_x17 `docs/detector_spec/RESISTIVE_STRIPS_REWRITE.md`.
+
 ## Readout board: production stack-up in the geometry (updated 2026-12-14, dylan-MS-7C84)
 
 **Resume:** AsBuiltSpec builds the 0.53 mm production board; kernels, bow and a Geant4 scan are redone for it; next: Stephan's answers on how the board is held and which insulator corner is real.
