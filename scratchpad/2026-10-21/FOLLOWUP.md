@@ -4,6 +4,9 @@ Continues `audit/AUDIT.md` §4.3. Scripts and JSON in the subdirectories named b
 sim arms copied from yoga `~/x17/nb_asym_raw/{simgapleak,simfunnel,simxoff}`.
 
 
+> **REOPENED 2026-12-16.** The June boards were printed at 780 ± 3 µm, not at the film's 761 µm, so the exclusion of strip registration below no longer holds.
+> One registration phase explains chambers A and B, and probably E (nTof_x17 `rerun/paper1_gap/xasym_registration/README.md`). The size is not reproduced with the full simulation.
+>
 > **CLOSED 2026-10-23 — cause not identified.** Final state, for the paper and for anyone reopening this:
 > - **Observation (solid):** every June-built board (det2/3/4/6/7) carries a smooth, two-signed, X-only (across-strip)
 >   field of neighbour asymmetry a1. It moves charge from pad n−1 to n+1 with the ±1 sum unchanged. It is locked to the
