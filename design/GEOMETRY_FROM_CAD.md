@@ -43,7 +43,7 @@ Along the beam axis, entrance first. Dimensions in mm, measured from the solids.
 | 302.897–307.897 | **window flange** (Al ring) | 440 outer, 400.2 aperture | 5.000 |
 | 302.847–302.897 | Kapton drift cathode | 406 × 406 | 0.050 |
 | 272.847–302.847 | **Alu gas flange** (the frame) | 440 outer, **410.0 aperture**, 15 mm wall | **30.000** |
-| 272.847–304.447 | 4× drift field PCB (field cage) | 408.4 × 1.62, forming a 410 mm ring | 31.6 tall |
+| 272.847–304.447 | 4× drift field PCB (field cage) | 408.4 × 1.62 (1.60 FR4 + 17 µm Cu), forming a 410 mm ring | 31.6 tall |
 | 271.247–272.947 | PCB readout | 470 × 470 | 1.700 |
 | 266.247–271.247 | rohacell | 470 × 470 | 5.000 |
 | 258.247–266.247 | **Alu detector support** | 470 × 470, **402 × 402 through-aperture** | 8.000 |
@@ -51,6 +51,13 @@ Along the beam axis, entrance first. Dimensions in mm, measured from the solids.
 Also present, outside the beam path: 4× `multi M1 PCB` (41 × 180 × 6.6) forming a
 446 mm ring around the readout, the SHV/HV housing and covers, gas entry fittings,
 geometer targets and fasteners.
+
+**The field-cage boards carry three copper rings** (read 2026-12-16; the first parse looked only at the boards'
+outlines). On the gas side, each board has 17 µm copper bands, 5 mm wide, at 5–10, 15–20 and 25–30 mm above the
+bottom of the frame (the mesh plane), with bare FR4 between them and over the 5 mm next to the mesh. The top ring
+reaches the cathode plane and touches the cathode through a pogo pin. The resistor chain (three ~1 GΩ on A, C, D, two
+on E, none on B) is not in the CAD. Record: `nTof_x17/docs/detector_spec/FIELD_CAGE.md`. Geant4 builds the boards as
+plain FR4: the copper (17 µm, outside the active area) is left out.
 
 Key derived numbers:
 
