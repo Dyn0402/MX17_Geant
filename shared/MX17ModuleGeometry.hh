@@ -93,18 +93,21 @@ struct ModuleSpec {
                                    // as-built value is 10 µm, set in AsBuiltSpec
     double ampFace_mm    = 400.0;  // as-built 410
     double pasteFace_mm  = 0.0;    // 0 → ampFace; as-built 412 (resist-coat gerber)
-    // ESL resistive strips: 550 µm wide / 250 µm gaps (confirmed 2026-08-06),
-    // screen-printed running along y. 0 → uniform sheet.
+    // ESL resistive strips: 486 µm wide / 294 µm gaps on the 780 µm pad pitch,
+    // with the gaps over the pad centres (microscope photos of the June 2026
+    // boards; locked 2026-12-16, nTof_x17 docs/detector_spec/microscope_2026-12-15/
+    // FINDINGS.md). Until 2026-12-16: 550 / 250 µm on 800 µm (from memory).
+    // Screen-printed, running along y. 0 → uniform sheet.
     // pasteCoverage density-scales the slab in the homogenized build; with
     // patternedResist the strips are built as real geometry instead and this
     // is unused.
     double pasteCoverage    = 0.0;
-    double pasteStripW_mm   = 0.550;
-    double pasteStripPitch_mm = 0.800;
+    double pasteStripW_mm   = 0.486;
+    double pasteStripPitch_mm = 0.780;
     // Build the ESL as discrete strips in a gas-filled envelope rather than a
     // density-scaled slab. This matters more than the copper pattern does: the
     // resist is the first solid the avalanche region sees, it is 100 µm thick
-    // (4× a copper layer), and the 250 µm inter-strip grooves are really gas.
+    // (4× a copper layer), and the 294 µm inter-strip grooves are really gas.
     bool   patternedResist  = false;
     // Bulk pillars supporting the mesh, standing in the amplification gap:
     // Ø0.6 mm on a regular 85×85 grid at 4.68 mm pitch spanning ±196.56 mm
@@ -256,7 +259,7 @@ inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
                                 // It no longer moves the board: since
                                 // 2026-12-14 the laminate is the production
                                 // stack-up, not a residual of the CAD 1.70 mm.
-    s.pasteCoverage  = 550.0 / 800.0;   // ESL strips 550/250 µm (confirmed)
+    s.pasteCoverage  = 486.0 / 780.0;   // ESL strips 486/294 µm (microscope, 2026-12-16; was 550/800)
     s.patternedResist  = true;  // real ESL strips, not a density-scaled slab
     s.patternedReadout = true;  // real 512×512 pad/X/Y copper
     s.pillarD_mm     = 0.6;     // bulk pillars (3498A_bulk.gbr grid)
@@ -380,13 +383,22 @@ struct Module {
 //     carry the name: the cells tile the envelope exactly, so every step
 //     happens inside a cell and it is the cell name the navigator reports.
 //
-// Strips run along y on a 0.8 mm pitch, so one G4PVReplica level suffices.
+// Strips run along y on the 0.78 mm pad pitch, so one G4PVReplica level suffices.
+//
+// Registration: the replica centres its cells on x = 0, and an ODD number of
+// cells puts a strip centre on x = 0. The 512 pads (even) have their centres
+// at ±0.39 mm, ±1.17 mm, ..., so with the strips on the pad pitch every gap
+// lies over a pad centre, as on the June boards. n is the largest odd number
+// of whole pitches inside the print: 527 × 0.78 = 411.06 mm of the 412 mm
+// (the legacy 0.80 mm pitch gives 515, as before). The 0.47 mm left at each
+// side is envelope gas, outside the 399.36 mm active area.
 inline void BuildResistStrips(const ModuleSpec& s, const Materials& m,
                               G4LogicalVolume* mother, double t,
                               G4VisAttributes* vis) {
     const double pitch = s.pasteStripPitch_mm * mm;
     const double face  = (s.pasteFace_mm > 0 ? s.pasteFace_mm : s.ampFace_mm) * mm;
-    const int    n     = int(std::lround(face / pitch));   // 412 / 0.8 = 515
+    int          n     = int(std::floor(face / pitch + 1e-9));   // 412 / 0.78 → 528
+    if (n % 2 == 0) --n;                                          // → 527, strip centre on x = 0
     const double span  = n * pitch;
 
     auto* cellLV = new G4LogicalVolume(
@@ -883,7 +895,8 @@ inline Module BuildModule(const ModuleSpec& s, const Materials& m) {
                     pilLV, "BulkPillar", out.ampGasLV, false, copy++, false);
     }
 
-    // Resistive layer: ESL strips 550 µm / 250 µm gap → density-scaled slab.
+    // Resistive layer: ESL strips 486 µm / 294 µm gap → density-scaled slab
+    // (or real strips with patternedResist).
     const double pasteH = (s.pasteFace_mm > 0 ? s.pasteFace_mm : s.ampFace_mm)
                           * mm / 2;
     G4Material* matPaste = m.resPaste;

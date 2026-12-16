@@ -1,21 +1,30 @@
 # Handoff
 
-## Resistive strips 486 µm on 780 µm, waiting for Stephan — updated 2026-12-15 (dylan-Yoga)
+## Resistive strips locked at 486 µm on 780 µm — updated 2026-12-16 (dylan-MS-7C84)
 
-**Resume:** if Stephan confirms, change the ESL strips from 550/800 µm to 486/780 µm and revisit the X-asymmetry exclusion.
+**Resume:** rebuild the response kernels for 486/780 (ask Dylan first: a larger job); then the X-asymmetry test in the full simulation.
 
-**What was found:** the Saclay microscope photos of two June 2026 boards give strips 486 ± 5 µm wide on a 780 ± 3 µm pitch,
-the pad pitch, with the gaps over the pad centres (nTof_x17 `docs/detector_spec/microscope_2026-12-15/FINDINGS.md` §3). Not
-800 µm (our geometry) and not 761 µm (the print film photographed on 2026-10-22, FOLLOWUP §14). Nothing is changed here yet.
+**Decided (Dylan, 2026-12-16):** the ESL strips of chambers A–E are 486 µm wide on the 780 µm pad pitch, with the gaps over the pad
+centres (Saclay microscope photos; nTof_x17 `docs/detector_spec/microscope_2026-12-15/FINDINGS.md`). Stephan's confirmation is no
+longer awaited.
 
-**Next steps (only after Stephan's answer):**
-1. `shared/MX17ModuleGeometry.hh:102-103,259`, `response/common/constants.py` (ESL values and the beat section), README, NEEDED_INPUTS §6c.
-2. Rebuild the response kernels for 486/780. The strips and pads then share one period.
-3. det3 X asymmetry (closed 2026-10-23): the strips were excluded because 761 µm cannot stay aligned with the pads. FOLLOWUP §15 B
-   says only a 780 µm print could make a board-scale field. Look at this exclusion again. The missing beat in the data
-   (§15 C) agrees with 780 µm. This is not evidence that the strips are the cause.
+**Done:**
+- `shared/MX17ModuleGeometry.hh`: `pasteStripW_mm` 0.486, `pasteStripPitch_mm` 0.780, `pasteCoverage` 486/780. `BuildResistStrips`
+  builds an odd number of strips (527), so a strip centre sits on x = 0 and every gap over a pad centre. Built, overlap check OK,
+  200 events run. `design/mx17_geometry.json` and `design/figures/` regenerated (only the strip volumes changed).
+- `response/common/constants.py`: ESL 486/294/780 µm; `N_ESL_PER_SUPER` 40, the 31.2 mm box kept (no beat any more; the 40 X
+  kernels are identical up to translation). The solver's centred phase already puts the gaps over the pad centres.
+  `validate.py` grids follow `N_ESL_PER_SUPER` (all checks pass, V4 is the expected failure); the sum rule passes;
+  `sharing_report` moves the on-strip deposit to a strip centre (no pad centre is on a strip now).
+- README, `design/NEEDED_INPUTS.md` §6c, `design/RESPONSE_SIM_PLAN.md` §1 (beat withdrawn), model plot, comments.
 
-Full list across the repos: nTof_x17 `docs/detector_spec/RESISTIVE_STRIPS_REWRITE.md`.
+**Not done:**
+1. No kernel product exists at 486/780. Every product on EOS (`s1_*`, `s1_w2_*`, `prod3498A_*`) is 550/800 with the beat. A
+   digitiser run on them with the gap funnel on needs `--gap-funnel-width-um 550`.
+2. 486 µm is 49 cells at nx = 3120 (490 µm) and 25 at nx = 1560 (500 µm); use nx = 15600 for the exact width.
+3. lxplus clones are not pulled or rebuilt (they still build the 1.70 mm board and older strips).
+4. `scratchpad/2026-10-21/FOLLOWUP.md` §14–15 are reopened (header); the test is in nTof_x17
+   `rerun/paper1_gap/xasym_registration/`.
 
 ## Readout board: production stack-up in the geometry (updated 2026-12-14, dylan-MS-7C84)
 

@@ -320,10 +320,16 @@ M1 mass ever matters). The card inner edge is clipped 219.4 → 220.0 mm where
 the plain-ring gas-frame model has its outer wall (the real frame must be
 relieved there).
 
-## 6c. 🟡 Resistive layer: ESL strips 550/250 µm — thickness still open
+## 6c. 🟡 Resistive layer: ESL strips 486/294 µm on 780 µm — thickness still open
 
-**Confirmed (Dylan 2026-08-06):** vertical ESL resistive strips, 550 µm wide
-with 250 µm gaps (0.8 mm pitch — deliberately not the 0.78 mm pad pitch),
+**Width and pitch locked 2026-12-16 (Dylan):** 486 µm wide with 294 µm gaps on the
+0.78 mm pad pitch, the gaps over the pad centres, from Saclay microscope photos of two
+June 2026 boards (nTof_x17 `docs/detector_spec/microscope_2026-12-15/FINDINGS.md`).
+The January–May boards carried another print (683 µm, the M-Cube screen); chambers A, B
+and E show none of its beat.
+
+*Superseded:* "Confirmed (Dylan 2026-08-06): vertical ESL resistive strips, 550 µm wide
+with 250 µm gaps (0.8 mm pitch — deliberately not the 0.78 mm pad pitch)"; that was from memory. Both:
 over 412 × 412 (the deposit boundary from `3498A_top-resist.gbr`; the strip
 artwork itself is not in the gerber set — the strips are built from the
 confirmed spec, not from a gerber).
@@ -342,10 +348,10 @@ inter-strip gas grooves, and the grooves are scored as amplification gas — so
 the groove contribution scales linearly with it (2.0 % of amp-gas edep at
 10 µm; it was ~20 % at 100 µm).
 
-**Now built as real strips (default).** 515 strips of 550 µm on the 0.8 mm
-pitch, one `G4PVReplica` level inside a `ResistLayer` envelope. Coverage works
-out to exactly 515 × 0.550 / 412 = 0.6875, i.e. the same total ESL mass as the
-old density-scaled slab — but the 250 µm inter-strip grooves are now real
+**Now built as real strips (default).** 527 strips of 486 µm on the 0.78 mm
+pitch (until 2026-12-16: 515 of 550 µm on 0.8 mm), one `G4PVReplica` level inside a
+`ResistLayer` envelope. Coverage 527 × 0.486 / 412 = 0.622 (was 0.6875), the same as
+the density-scaled slab within 0.2 % — but the 294 µm inter-strip grooves are real
 chamber gas rather than reduced-density paste.
 `--homogenized-readout` restores the slab.
 

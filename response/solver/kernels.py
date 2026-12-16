@@ -16,6 +16,11 @@ so a channel is 256 pads on a 1.56 mm pitch — a comb — not 512 pads on a
 
 HOW MANY DISTINCT KERNELS THERE ACTUALLY ARE
 ============================================
+[2026-12-16: the ESL is 486 µm on the 780 µm pad pitch, gaps over the pad
+centres (constants.py). There is no beat any more: the 40 X kernels below are
+identical up to translation. The text describes the 800 µm ESL the shipped
+kernels were solved with.]
+
 The stack is periodic in x with the 31.2 mm superperiod (39 ESL pitches =
 40 pad pitches) and uniform in y. Combined with the checkerboard that collapses
 the 1024 channels to a small, exact set:
@@ -82,8 +87,9 @@ from .wpot import WeightingSolver
 # centre of the board falls between two pads (512 is even).
 PAD_ORIGIN_M = -(C.PAD_N - 1) / 2 * C.PAD_PITCH_M          # -199.29 mm
 
-# ESL registration (plan §12 item 3, unknown -> "nominal aligned at centre"):
-# one 550 µm strip centred on x = 0. esl_sigma_profile puts the strip at
+# ESL registration: one strip centred on x = 0. With the measured 780 µm ESL
+# pitch (2026-12-16) this puts every gap over a pad centre, as on the boards
+# (pad centres at PAD_ORIGIN_M + i × pitch = ±0.39 mm, ...). esl_sigma_profile puts the strip at
 # [phase, phase + width), so the centred phase is -width/2.
 ESL_PHASE_CENTERED_M = -C.ESL_WIDTH_M / 2
 
@@ -328,14 +334,15 @@ def nearest_column(x0_m):
 
 # ── ESL phase: where a point sits relative to the resistive strips ───────────
 # The production sheet is built with phase_m = ESL_PHASE_CENTERED_M, which puts
-# a strip CENTRE at x = 0 mod the 800 µm pitch. So the natural phase coordinate
-# is x mod pitch measured from a strip centre:
+# a strip CENTRE at x = 0 mod the ESL pitch. So the natural phase coordinate
+# is x mod pitch measured from a strip centre (since 2026-12-16, 486 on 780):
 #
-#     strip  : phase < 275 µm  or  phase >= 525 µm      (550 µm wide)
-#     gap    : 275 <= phase < 525 µm, gap centre at 400 µm
+#     strip  : phase < 243 µm  or  phase >= 537 µm      (486 µm wide)
+#     gap    : 243 <= phase < 537 µm, gap centre at 390 µm = a pad centre
 #
+# (with the 550/800 ESL of the shipped kernels: 275 / 525 / 400 µm)
 STRIP_CENTRE_PHASE_M = 0.0
-GAP_CENTRE_PHASE_M = C.ESL_PITCH_M / 2                     # 400 µm
+GAP_CENTRE_PHASE_M = C.ESL_PITCH_M / 2                     # 390 µm
 
 
 def esl_phase(x_m):
@@ -445,6 +452,10 @@ def sharing_report(sy, gy, sx, gx, times, verbose=True):
     strip and one in an inter-strip GAP — the two cases V2/V4 showed behave
     completely differently, because gap charge has no DC path to ground.
 
+    Since 2026-12-16 (ESL on the pad pitch, gaps over the pad centres) every
+    pad centre is in a gap, so the on-strip deposit is moved half a pitch to
+    the nearest strip centre.
+
     Both deposits are selected by ESL PHASE, not by absolute x (audit
     2026-08-07 A2 / Fix 2): the 800/780 µm beat advances the phase by only
     20 µm per pad, so picking "the pad nearest x = 15.6 mm" landed BOTH rows on
@@ -463,6 +474,13 @@ def sharing_report(sy, gy, sx, gx, times, verbose=True):
                              ("in-gap", GAP_CENTRE_PHASE_M)):
         c0 = column_nearest_phase(phase_want, parity=c_strip % 2)
         x0 = float(pad_x(c0))
+        if name == "on-strip" and not bool(on_strip(x0)):
+            # Since 2026-12-16 the ESL is on the pad pitch with the gaps over
+            # the pad centres, so no pad centre lies on a strip. Move the
+            # deposit to the nearest strip centre, the boundary between pads
+            # c0 and its neighbour.
+            P = C.ESL_PITCH_M
+            x0 += float(((STRIP_CENTRE_PHASE_M - esl_phase(x0) + P / 2) % P) - P / 2)
         # Which view owns the pad under the deposit: row j owns column i when
         # (i + j) is even, so with j = 0 the Y view owns it iff c0 is even.
         owner = "Y" if c0 % 2 == 0 else "X"
@@ -619,7 +637,7 @@ def run_point(rho_s, d_k, times, nx=3120, ny=512, outdir=None, verbose=True,
     res["sharing"] = sharing_report(sy, gy, sx, gx, times, verbose=verbose)
 
     if sum_rule:
-        sr = check_sum_rule(rho_s, d_k, times[:6], nx=min(nx, 780),
+        sr = check_sum_rule(rho_s, d_k, times[:6], nx=min(nx, 20 * C.N_ESL_PER_SUPER),
                             ny=min(ny, 128), verbose=False, stack=st)
         print(f"    [closed form] tiling pads, sum = S(0)/C(0) = {sr['expect']:.6f}"
               f"   err {sr['err']:.2e}  tiling {sr['tiling_err']:.1e}   {'PASS' if sr['pass'] else 'FAIL'}")

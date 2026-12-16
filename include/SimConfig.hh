@@ -49,7 +49,9 @@ struct SimConfig {
     // study: 512 pads is even, so the active-area centre sits exactly on a pad
     // BOUNDARY and every primary lands where the "which channel is biggest"
     // assignment is a coin flip. For response-chain work set this to at least
-    // the 31.2 mm ESL/pad superperiod so every strip phase is sampled.
+    // the 31.2 mm box of the response kernels (40 pads). Since 2026-12-16 the
+    // ESL strips are on the pad pitch, so there is no beat and 1.56 mm (two
+    // pads, one comb period) already samples every phase; 31.2 mm stays safe.
     double beam_spread_mm = 0.0;
 
     // ── Beam inclination (T14 angled ladder) ─────────────────────────────

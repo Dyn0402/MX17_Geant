@@ -242,8 +242,8 @@ class WeightingSolver:
         n_esl = C.N_ESL_PER_SUPER * n_super          # ESL periods in the box
         if nx % n_esl:
             raise ValueError(
-                f"nx={nx} must be divisible by 39*n_super={n_esl} so the "
-                "800 µm ESL period is an exact number of samples")
+                f"nx={nx} must be divisible by N_ESL_PER_SUPER*n_super={n_esl} so the "
+                f"{C.ESL_PITCH_UM:.0f} µm ESL period is an exact number of samples")
         self.rho_s = rho_s_ohm_sq
         self.d_k = d_kapton_m
         self.gap = gap_m

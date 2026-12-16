@@ -42,7 +42,7 @@ void PrintUsage() {
     std::cerr << "  -m <mode>        vacuum | full | sr90 | sr90nomm | lscalib | backscintcalib\n";
     std::cerr << "  --spectrum <csv> Sample energies from Sr-90/Y-90 CSV (lscalib/backscintcalib)\n";
     std::cerr << "  --beam-spread <mm> Uniform transverse spread of the impact point (default 0 =\n";
-    std::cerr << "                   pencil beam). Use >= 31.2 (the ESL/pad superperiod) for any\n";
+    std::cerr << "                   pencil beam). Use >= 31.2 (the response-kernel x box) for any\n";
     std::cerr << "                   response-chain run: a pencil beam lands on a pad boundary.\n";
     std::cerr << "  --theta-x <deg>  Track angle in the x-z plane, tan(theta)=dx/dz (default 0)\n";
     std::cerr << "  --theta-y <deg>  Track angle in the y-z plane (default 0)\n";

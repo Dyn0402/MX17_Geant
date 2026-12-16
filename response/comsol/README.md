@@ -116,7 +116,7 @@ The effect on the rise is 0–5 ns faster, against the 64–68 ns the data need.
 context is in `design/report/FRESH_LOOK_2026-10-12.md` §8.
 
 The remaining geometric caveat is the real ESL, which is strips (550 µm on an 800 µm
-pitch) and not a uniform sheet. Charge then spreads along one strip (1D), more slowly
+pitch in this model; measured since, 2026-12-16: 486 µm on the 780 µm pad pitch, gaps over the pad centres) and not a uniform sheet. Charge then spreads along one strip (1D), more slowly
 than radially. That sits between Induce2D (no spreading) and InduceAxi (2D spreading),
 and both of those agree on the shape.
 

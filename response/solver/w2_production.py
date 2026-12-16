@@ -105,9 +105,10 @@ def make_solver(box, ny=None, nx=None, gap_frac=0.0, esl_width_m=None, aniso_x=1
     the strip conductivity; esl_width_m a different strip width, still centred
     on x = 0 mod the pitch. Defaults reproduce production exactly.
     stack: insulator stack name (constants.RESPONSE_STACKS), None = active.
-    nx = 1560 (20 µm) is the coarsest grid on which both the 780 µm pad pitch
-    and the 800 µm ESL pitch are whole numbers of cells; the ESL strip is then
-    sampled 540 µm wide instead of 550."""
+    nx = 1560 (20 µm) is the coarsest grid on which the 780 µm pad and ESL
+    pitches are whole numbers of cells; the 486 µm ESL strip is then sampled
+    500 µm wide (490 at nx = 3120). With the 800 µm ESL of the products made
+    before 2026-12-16 it was 540 µm instead of 550."""
     kw = dict(nx=nx or NX, esl_phase_m=K.ESL_PHASE_CENTERED_M,
               esl_gap_frac=gap_frac, esl_aniso_x=aniso_x, stack=stack)
     if esl_width_m is not None:

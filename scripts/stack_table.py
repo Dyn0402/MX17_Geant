@@ -110,7 +110,7 @@ def build_rows(s):
        "bulk pillars Ø0.6 mm on a 4.68 mm grid stand in it"))
     a(("Resistive layer (ESL)", "C/acrylic paste", s["paste_um"],
        "`ResistLayer` + `ESLStrip`",
-       "515 strips, 550 µm on 0.8 mm; grooves are `AmpGas`"))
+       "527 strips, 486 µm on 0.78 mm, gaps over the pad centres; grooves are `AmpGas`"))
     a(("Polyimide (UBE Upisel)", "Kapton", s["pcbKapton_um"], "`PCB_Kapton`",
        "under the resistive strips"))
     a(("Prepreg EM-528 / Cu L3 top copper", "Epoxy-glass / copper", cu[0],

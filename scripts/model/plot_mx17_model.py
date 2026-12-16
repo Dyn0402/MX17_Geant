@@ -137,14 +137,14 @@ def load_dump(path=DUMP):
     raw = json.load(open(path))
     raw = [v for v in raw if not v["lv"].startswith(DROP_PREFIX)
            and not v["lv"].endswith(DROP_SUFFIX)]
-    # In the patterned build the ESL is 515 replicated 0.55 mm strips inside a
+    # In the patterned build the ESL is 527 replicated 0.486 mm strips inside a
     # gas-filled "ResistLayer" envelope. The envelope is the thing to draw as a
-    # stack layer; the strip prototype would otherwise show up as a 0.55 mm
+    # stack layer; the strip prototype would otherwise show up as a 0.486 mm
     # sliver spanning the whole board thickness.
     if any(v["lv"] == "ResistLayer" for v in raw):
         raw = [v for v in raw if v["lv"] != "ResistivePaste"]
     # The inter-strip grooves are named "AmpGas" so they get scored as
-    # amplification gas, which means the dump carries a 0.8 mm wide "AmpGas"
+    # amplification gas, which means the dump carries a 0.78 mm wide "AmpGas"
     # replica cell alongside the real 410 mm amplification gap. Keep only the
     # full-size one; the sliver would otherwise be drawn as its own layer.
     raw = [v for v in raw if not (v["lv"] == "AmpGas"
@@ -655,17 +655,23 @@ def fig_peel(outdir, zoom=False, bare=False):
             draw_gerber_clipped(ax, gf, patch, lw_scale=cu_lw_scale, color=cuc,
                                 window=win)
         else:
-            # ESL resistive strips: 550 um wide / 250 um gaps (confirmed
-            # 2026-08-06; deliberately NOT the 0.78 mm pad pitch). The L4 pads
+            # ESL resistive strips: 486 um wide / 294 um gaps on the 0.78 mm
+            # pad pitch, the gaps over the pad centres (microscope photos,
+            # locked 2026-12-16; drawn 550/250 on 0.80 mm before). The L4 pads
             # show through the gaps. Strip artwork is not in the gerber set,
-            # so the strips are drawn from the confirmed spec.
+            # so the strips are drawn from the spec, phased on the pad flashes.
             gp = _peel_gerber("DFS3498A_L2-pads.gbr")
             draw_gerber_clipped(ax, gp, patch, lw_scale=cu_lw_scale,
                                 color="#c8874a", alpha=0.8, window=win)
             strips = []
-            xs = np.arange(np.floor(X0/0.8)*0.8, bx1 + 1, 0.8)
+            RSP, RSW = 0.78, 0.486
+            # a strip centre half a pitch from a pad centre = gap over the pad
+            x_pad = gp.flashes[0].x if getattr(gp, "flashes", None) else 0.0
+            x_ref = x_pad + RSP / 2
+            xs = x_ref + RSP * np.arange(np.floor((X0 - x_ref) / RSP),
+                                         np.ceil((bx1 + 1 - x_ref) / RSP))
             for xstrip in xs:
-                strips.append(Rectangle((xstrip - 0.275, Y0), 0.55, Y1 - Y0))
+                strips.append(Rectangle((xstrip - RSW / 2, Y0), RSW, Y1 - Y0))
             sc = ax.add_collection(PatchCollection(
                 strips, facecolor="#1c1c1c", edgecolor="none", alpha=0.92,
                 zorder=4))
@@ -804,9 +810,9 @@ def fig_peel(outdir, zoom=False, bare=False):
     # L3-TrackY's connector stubs are horizontal (dy = 0), L4-TrackX's vertical.
     if axd is not None:
         paste_um = M.PASTE * 1000.0
-        labels = [(f"ESL resistive strips — 550 µm wide,\n"
-                   f"250 µm gaps → 0.80 mm pitch (pads show\n"
-                   f"through). Geant4: {paste_um:.0f} µm slab "
+        labels = [(f"ESL resistive strips — 486 µm wide,\n"
+                   f"294 µm gaps on the 0.78 mm pad pitch (pads\n"
+                   f"show through). Geant4: {paste_um:.0f} µm slab "
                    f"×{M.PASTE_COV:.2f}.\n"
                    f"White dots: bulk pillars Ø0.6 @ 4.68 mm",
                    "#1c1c1c"),

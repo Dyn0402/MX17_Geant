@@ -26,6 +26,11 @@ from ..common import constants as C
 from . import wpot as W
 from .wpot import WeightingSolver, stack_coeffs, pad_pattern, strip_pattern_y
 
+# Base grid of the checks: 10 samples per ESL period in the 31.2 mm box (390 with
+# the 800 µm ESL until 2026-12-16, 400 since the ESL is on the 780 µm pad pitch).
+# WeightingSolver needs nx divisible by N_ESL_PER_SUPER.
+_NXB = 10 * C.N_ESL_PER_SUPER
+
 
 def _report(name, value, tol, unit="", extra=""):
     ok = value <= tol
@@ -36,7 +41,7 @@ def _report(name, value, tol, unit="", extra=""):
 
 # ── V1 ───────────────────────────────────────────────────────────────────────
 
-def v1_uniform_sheet(nx=780, ny=256, quick=False):
+def v1_uniform_sheet(nx=None, ny=256, quick=False):
     """
     Hand the full Bloch solver a UNIFORM conductivity and require that it
     reproduces the closed form it should collapse to.
@@ -46,6 +51,7 @@ def v1_uniform_sheet(nx=780, ny=256, quick=False):
     are all exercised, while the answer is known analytically. Any sign error,
     any mis-indexed Fourier coefficient, any C/S mix-up shows up here.
     """
+    nx = 2 * _NXB if nx is None else nx
     print("\nV1  uniform sheet vs closed form")
     s = WeightingSolver(rho_s_ohm_sq=1.0e6,
                         d_kapton_m=75e-6, nx=nx, ny=ny,
@@ -92,6 +98,7 @@ def v1b_gaussian_limit():
     print(f"       c' = {cp:.4e} F/m^2   D = 1/(rho_s c') = {D:.3f} m^2/s")
     print(f"       plan §3 quotes c' ~ 5e-7 F/m^2 and D ~ 2.0 m^2/s")
     # A 130 µm feature should relax in ~8 ns and one 800 µm pitch in ~0.3 µs
+    # (the plan's sanity numbers, kept; the ESL pitch is 780 µm since 2026-12-16)
     for feat_um, want_ns in ((130, 8), (800, 300)):
         tau = (feat_um * 1e-6) ** 2 / (2 * D)
         print(f"       relaxation of a {feat_um:4d} µm feature: "
@@ -169,7 +176,7 @@ def v2_single_strip(nx=3120, ny=64):
     print("\n       grid convergence of the residual (must fall ~1/nx):")
     print("         nx     µm/sample   struct(10 µs)/struct(0)")
     resid = []
-    for nxc in (390, 780, 1560, 3120):
+    for nxc in (_NXB, 2 * _NXB, 4 * _NXB, 8 * _NXB):
         sc = WeightingSolver(rho_s_ohm_sq=1.0e6, d_kapton_m=75e-6,
                              nx=nxc, ny=8, ly_m=0.02)
         pc = sc.solve(strip_pattern_y(sc, x0_m=sc.lx / 2), [0.0, 1e-5])[:, 4, :]
@@ -246,12 +253,13 @@ def v4_drain_vs_measured():
                    extra="<- refutes A1, see above")
 
 
-def v4b_drain_term_works(nx=780, ny=128):
+def v4b_drain_term_works(nx=None, ny=128):
     """
     With tau_drain_s supplied, every mode — including k = 0 and the
     gap-supported null space — must decay at the requested rate. This is what
     makes V3's late-time limit reachable at all.
     """
+    nx = 2 * _NXB if nx is None else nx
     print("\nV4b explicit drain term")
     tau = 6.3e-6
     s = WeightingSolver(rho_s_ohm_sq=1.0e6, d_kapton_m=75e-6,
@@ -287,7 +295,7 @@ def v4b_drain_term_works(nx=780, ny=128):
 
 # ── V3 ───────────────────────────────────────────────────────────────────────
 
-def v3_limits_and_conservation(nx=780, ny=256):
+def v3_limits_and_conservation(nx=None, ny=256):
     """
     The two limits the extended Ramo-Shockley construction must satisfy:
 
@@ -300,6 +308,7 @@ def v3_limits_and_conservation(nx=780, ny=256):
 
     Also checks the propagator is a contraction: no mode may grow.
     """
+    nx = 2 * _NXB if nx is None else nx
     print("\nV3  prompt limit, late-time limit, no growing modes")
     # A drain is REQUIRED for the late-time limit to exist at all: on a
     # periodic box with no leak, the k = 0 mode has decay rate k^2 D = 0 and
@@ -345,12 +354,12 @@ def main():
           f"superperiod {C.SUPERPERIOD_UM/1000:.1f} mm")
     print("=" * 74)
 
-    nx, ny = (390, 128) if a.quick else (780, 256)
+    nx, ny = (_NXB, 128) if a.quick else (2 * _NXB, 256)
     # Solver correctness: these MUST all pass. A failure here is a code bug.
     correctness = [
         v1_uniform_sheet(nx=nx, ny=ny),
         v1b_gaussian_limit(),
-        v2_single_strip(nx=3120 if not a.quick else 780,
+        v2_single_strip(nx=3120 if not a.quick else 2 * _NXB,
                         ny=64 if not a.quick else 32),
         v3_limits_and_conservation(nx=nx, ny=ny),
         v4b_drain_term_works(nx=nx, ny=min(ny, 128)),

@@ -27,17 +27,35 @@ AMP_GAP_UM = 150.0
 AMP_GAP_M = AMP_GAP_UM * 1e-6
 
 # ── ESL resistive strips ─────────────────────────────────────────────────────
-# Screen-printed after fab, so NOT in the gerber set; geometry is the confirmed
-# user/fab spec (plan §1 row 3, design/NEEDED_INPUTS.md §6c).
-# 2026-10-22: photos of the print film give pitch 760.7 µm (±1 %), fill 0.694
-# (dark 528 µm), i.e. the spec's shape at ~761 µm, not 800. Never confirmed by
-# the fab; taken as the production pattern when the X-asymmetry study closed
-# (2026-10-23). Values below deliberately unchanged (the shipped kernels use
-# them); rebuild at 760.5 µm (= 780 x 39/40, a 30.42 mm box) only for strip-level
-# predictions. See scratchpad/2026-10-21/FOLLOWUP.md §14-16.
-ESL_WIDTH_UM = 550.0
-ESL_GAP_UM = 250.0
-ESL_PITCH_UM = ESL_WIDTH_UM + ESL_GAP_UM     # 800.0
+# Screen-printed after fab, so NOT in the gerber set.
+# LOCKED 2026-12-16 (Dylan): 486 µm wide, 294 µm gaps, on the 780 µm pad pitch,
+# with the GAPS OVER THE PAD CENTRES. Source: Saclay microscope photos of two
+# June 2026 boards (strip pitch / pad pitch = 0.997 ± 0.004), and no 683 µm
+# beat in chambers A, B, E (nTof_x17 docs/detector_spec/microscope_2026-12-15/
+# FINDINGS.md §3, §10).
+#
+# History: 550 / 250 µm on 800 µm (from memory, 2026-08-06) until 2026-12-16;
+# the 2026-10-22 film photo gave ~761 µm (scratchpad/2026-10-21/FOLLOWUP.md
+# §14-16), which the microscope photos exclude.
+#
+# ⚠ Every kernel product made before 2026-12-16 (response_sim/s1_*, s1_w2_*,
+# prod3498A_*) was solved with 550/800 and carries the 31.2 mm beat; its meta
+# records the ESL it used. Those files are unchanged. A digitiser run on them
+# with the gap funnel on must pass --gap-funnel-width-um 550 (the funnel reads
+# ESL_WIDTH_M / ESL_PITCH_M from here).
+#
+# The registration falls out of the frames already in use: the solver puts a
+# strip CENTRE at x = 0 (kernels.ESL_PHASE_CENTERED_M), pad centres sit at
+# (i - 255.5) × 0.78 mm, so with equal pitches every gap is centred on a pad.
+# Geant4 (shared/MX17ModuleGeometry.hh) builds an odd number of strips for
+# the same reason.
+#
+# Grid note: 486 µm is not a whole number of solver cells (10 µm at nx=3120,
+# 20 µm at nx=1560), so the sampled strip is 490 µm (nx=3120) or 500 µm
+# (nx=1560) wide. Use nx=15600 (2 µm) for the exact width.
+ESL_WIDTH_UM = 486.0
+ESL_GAP_UM = 294.0
+ESL_PITCH_UM = ESL_WIDTH_UM + ESL_GAP_UM     # 780.0, the pad pitch
 # As-built print thickness is 10 µm (user, 2026-08-07; AsBuiltSpec() sets
 # s.paste_um = 10.0). It does NOT enter the response model at all — S1 treats
 # the ESL as a zero-thickness sheet and absorbs the thickness into rho_s — so
@@ -161,14 +179,18 @@ def glue_over_pad_um(t_supplied_um: float = GLUE_THICK_SUPPLIED_UM,
 
 GLUE_THICK_UM = glue_over_pad_um()                    # 18.76 µm
 
-# ── The pitch beat ───────────────────────────────────────────────────────────
-# ESL 800 µm against pads 780 µm: the registration phase advances 20 µm per
-# pitch and repeats after LCM(800, 780) = 31 200 µm = 39 ESL pitches
-# = 40 pad pitches. Every response kernel is periodic in x with THIS period,
-# not with either single pitch — plan §1, and a prediction to look for in data.
+# ── The x box of the solver (was: the pitch beat) ────────────────────────────
+# Until 2026-12-16 the ESL was taken as 800 µm against the 780 µm pads, which
+# beat with LCM(800, 780) = 31.2 mm = 39 ESL = 40 pad pitches, and every kernel
+# was periodic with that period (plan §1). With the ESL on the pad pitch there
+# is NO beat: the stack is periodic with one pad pitch (two, with the comb).
+# The box is kept at 31.2 mm = 40 ESL = 40 pad pitches, because the kernel LUT,
+# the digitiser and the tests fold x into SUPERPERIOD_M, and a box much wider
+# than the charge spread is what the periodic solve needs anyway. All 40 X
+# kernels are now the same up to translation.
 SUPERPERIOD_UM = 31200.0
 SUPERPERIOD_M = SUPERPERIOD_UM * 1e-6
-N_ESL_PER_SUPER = 39
+N_ESL_PER_SUPER = 40                          # 39 with the 800 µm ESL
 N_PAD_PER_SUPER = 40
 
 assert abs(N_ESL_PER_SUPER * ESL_PITCH_UM - SUPERPERIOD_UM) < 1e-9

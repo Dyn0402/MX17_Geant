@@ -2,6 +2,11 @@
 """
 compare_kernels3d.py -- the chain's S1/W2 kernels G against a direct COMSOL solve.
 
+NOTE 2026-12-16: written for the 550/800 um ESL that both the COMSOL model and the shipped
+kernels use. constants.py now carries the measured 486/780 um ESL, so esl_phase() below
+reads the new pitch. To reproduce the 2026-10 comparison, set C.ESL_WIDTH_M / C.ESL_PITCH_M
+back to 550e-6 / 800e-6 first.
+
 Until 2026-10-12 the S1 kernels had only ever been checked against the chain's own
 solvers (sum rules, a real-space FD lift, V6). Induce3D.java solves the same board
 directly in 3D -- a point avalanche on the centre of an ESL strip and of a Y pad, the

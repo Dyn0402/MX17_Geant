@@ -74,9 +74,9 @@ def fig_transfer(outdir):
                                 glue_m=d_g, glue_eps_r=C.GLUE_EPS_R) * 1e6,
                       color=SERIES[i], ls=":", lw=1.2)
     for a in ax:
-        for feat, lab in ((C.ESL_PITCH_UM, "800 µm ESL pitch"),
+        for feat, lab in ((C.ESL_PITCH_UM, f"{C.ESL_PITCH_UM:.0f} µm ESL pitch"),
                           (C.PAD_PITCH_UM, None),
-                          (C.ESL_GAP_UM, "250 µm gap")):
+                          (C.ESL_GAP_UM, f"{C.ESL_GAP_UM:.0f} µm gap")):
             a.axvline(2 * np.pi / (feat * 1e-6), color=MUTED, ls="--", lw=0.9)
             if lab:
                 a.text(2 * np.pi / (feat * 1e-6), a.get_ylim()[1], " " + lab,
@@ -216,6 +216,9 @@ def fig_anisotropy(outdir, s, psi, times):
 
 def fig_beat(outdir, rho_s=1e6, d_k=75e-6, tau=6.3e-6, n_phase=40):
     """
+    HISTORICAL (2026-12-16): the ESL is on the 780 µm pad pitch, so this figure
+    now shows no beat; it was made for the 800 µm ESL assumed until then.
+
     The ESL/pad pitch beat. Each of the 40 pads in one 31.2 mm superperiod sits
     at a different phase relative to the 800 µm strip pattern, so each sees a
     different kernel. Plan §1 calls this out as a prediction to look for in

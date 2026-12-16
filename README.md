@@ -36,9 +36,11 @@ remaining assumptions in [`design/NEEDED_INPUTS.md`](design/NEEDED_INPUTS.md)):
 - **Mesh**: calendered woven SS, 18 µm wire / 50 µm opening (68 µm pitch, measured)
   → 11 µm effective-density slab (fill 0.208);
   bulk pillars (Ø0.6 mm, 85×85 grid at 4.68 mm) stand in the amplification gap
-- **Resistive layer**: 515 discrete ESL strips, 550 µm wide on a 0.8 mm pitch,
-  **10 µm** thick over 412²; the 250 µm inter-strip grooves are chamber gas and
-  are scored as `AmpGas` (they add 2.0 % of the amp-gas energy deposit)
+- **Resistive layer**: 527 discrete ESL strips, 486 µm wide on the 0.78 mm pad pitch
+  with the gaps over the pad centres (microscope photos, locked 2026-12-16; 515 strips of
+  550 µm on 0.8 mm before), **10 µm** thick over 412²; the 294 µm inter-strip grooves are
+  chamber gas and are scored as `AmpGas` (about 2.4 % of the amp-gas energy deposit; 2.0 %
+  with the old grooves)
 - **Readout board**: the production stack-up of the CERN MPT workshop
   (B. Mehl, 2026-12-14): 0.53 mm, 0.50 mm inside the active area. 25 µm
   polyimide + 28 µm prepreg under the resistive strips, pads 30 µm, Y and X
@@ -71,10 +73,12 @@ remaining assumptions in [`design/NEEDED_INPUTS.md`](design/NEEDED_INPUTS.md)):
 The three signal copper layers are built as the **real 512 × 512 pattern** read
 off the production gerbers: 0.68 mm square pads on L4, and Ø0.50 mm dots +
 0.098 mm bus traces on the L5/L6 X-Y track layers, all on the gerber-exact
-0.78 mm pitch. The **ESL resistive layer** is likewise built as 515 discrete
-550 µm strips on the 0.8 mm pitch, inside a gas-filled envelope — so the 250 µm
-inter-strip grooves are real chamber gas, not reduced-density paste. Total ESL
-mass is unchanged (515 × 0.550 / 412 = 0.6875, exactly the old scale factor).
+0.78 mm pitch. The **ESL resistive layer** is likewise built as 527 discrete
+486 µm strips on the 0.78 mm pad pitch (an odd number, so that a gap lies over every pad
+centre), inside a gas-filled envelope — so the 294 µm inter-strip grooves are real
+chamber gas, not reduced-density paste. Coverage 527 × 0.486 / 412 = 0.622, the
+homogenized `pasteCoverage` 486/780 = 0.623 (both 0.6875 with the 550/800 µm strips
+used until 2026-12-16).
 
 The groove cells are named `AmpGas`, so groove ionisation is scored as
 amplification signal: they are only 10 µm deep at the bottom of a 150 µm gap,
@@ -93,7 +97,7 @@ sheets.
 
 Both grids are perfectly regular, so they are built with `G4PVReplica` (two
 nested levels for the copper, one for the strips). The whole 786432-feature
-copper pattern plus 515 ESL strips costs **17 extra volumes**, not 786943
+copper pattern plus 527 ESL strips costs **17 extra volumes**, not 786943
 placements, and cell lookup stays O(1) index arithmetic:
 
 | | volumes | total CPU, 100k sr90 events | max RSS |
@@ -146,7 +150,7 @@ and `--check` fails if it has drifted from the geometry.
 | **Drift gas** ★ | **chamber gas** | 29.991 mm | **`DriftGas`** | kapton back → mesh front = 30.000 mm |
 | Micromesh | Stainless steel | 23 µm | `Micromesh` | Asada MS-400/19, woven 19/44.5 µm, calendered, fill 0.388 |
 | **Amp gas** ★ | **chamber gas** | 150 µm | **`AmpGas`** | bulk pillars Ø0.6 mm on a 4.68 mm grid stand in it |
-| Resistive layer (ESL) | C/acrylic paste | 10 µm | `ResistLayer` + `ESLStrip` | 515 strips, 550 µm on 0.8 mm; grooves are `AmpGas` |
+| Resistive layer (ESL) | C/acrylic paste | 10 µm | `ResistLayer` + `ESLStrip` | 527 strips, 486 µm on 0.78 mm, gaps over the pad centres; grooves are `AmpGas` |
 | Polyimide (UBE Upisel) | Kapton | 25 µm | `PCB_Kapton` | under the resistive strips |
 | Prepreg EM-528 / Cu L3 top copper | Epoxy-glass / copper | 28 µm | `PCB_Cu_1` | prepreg inside the active window; outside it the L3 copper (30 µm, coverage scaled by 30/28) |
 | Cu L4 pads | Copper | 30 µm | `PCB_Cu_2` | real 512×512 pattern |

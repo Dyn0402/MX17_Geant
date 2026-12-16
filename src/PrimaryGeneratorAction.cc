@@ -168,7 +168,8 @@ void PrimaryGeneratorAction::GeneratePrimaries(G4Event* event) {
     // Spread the impact point when asked. Uniform over a square, centred on
     // the beam axis: for the response chain what matters is sampling every
     // ESL-vs-pad phase and every sub-pitch position uniformly, which a
-    // uniform square of at least one 31.2 mm superperiod does exactly.
+    // uniform square of at least one 31.2 mm kernel box does exactly (since
+    // 2026-12-16 the ESL is on the pad pitch, so 1.56 mm would do).
     if (fBeamSpread > 0.0) {
         const G4double dx = (G4UniformRand() - 0.5) * fBeamSpread;
         const G4double dy = (G4UniformRand() - 0.5) * fBeamSpread;
