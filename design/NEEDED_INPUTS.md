@@ -75,10 +75,12 @@ Exposed as `--bulge-front <mm>`; the p^⅓ scaling means 1–10 mbar only spans
 ahead of the drift region and changes the window-to-mesh distance across the
 face. A pressure reading, or an actual sag measurement with a ruler, pins it.
 
-## 3. ⬜ Rohacell-back aluminized mylar thicknesses
+## 3. ✅ Rohacell-back aluminized mylar thicknesses
 
-**Assume now:** 25 µm mylar + 0.1 µm Al (Al side unknown; modelled facing
-downstream), 470 mm face, replacing the old 50 µm bare-Al guess.
+**Answered (Stephan Aune, 2026-12-15), in the header since 2026-12-16:** the back foil is
+the window foil, 60 µm Mylar with 200 nm of Al on one side, the Al facing away from the
+chamber (downstream). Before: 25 µm mylar + 0.1 µm Al, assumed. The Rohacell grade (51)
+is still assumed.
 
 **Why it matters:** small on-axis effect (it sits behind the 1.70 mm board and
 5 mm rohacell), but it is the last layer before the support plate and shows up
@@ -92,7 +94,12 @@ the 128 µm bulk-standard question is closed.
 
 ## 5. 🟡 Which side the window Al and cathode Cu face
 
-**Assume now:** both metals face the drift gas (mylar → Al and kapton → Cu in
+**Window: answered (Stephan Aune, 2026-12-15), in the header since 2026-12-16.**
+200 nm of Al on the outer face, away from the chamber (Al → mylar in beam order,
+`winAlOutside`). Before: 0.1 µm on the drift side. The cathode Cu side below is still
+assumed.
+
+**Assumed until 2026-12-16:** both metals face the drift gas (mylar → Al and kapton → Cu in
 beam order). This is the physically sensible reading — P2 confirmed the
 analogous question for their cathode ("Al on gas side") — but it is untraced
 for MX17.
@@ -379,12 +386,16 @@ pads; irrelevant for material budget, relevant for any charge-sharing model
 downstream. The ESL sheet resistivity is still unknown (see
 `design/RESPONSE_SIM_PLAN.md`, which scans it).
 
-## 6d. ✅ Bulk pillars
+## 6d. 🟡 Bulk pillars
 
-Ø 0.6 mm pillars on an exact 85 × 85 grid at 4.68 mm pitch spanning
-±196.56 mm (`3498A_bulk.gbr`), standing in the amplification gap. Modelled as
-polyimide-coverlay cylinders placed as daughters of the AmpGas volume — the
-scored gas is displaced (~1.3 % of the gap volume, locally dead spots).
+An exact 85 × 85 grid at 4.68 mm pitch spanning ±196.56 mm (`3498A_bulk.gbr`, mask
+Ø 0.6 mm), standing in the amplification gap. The June 2026 bulk is larger than the mask:
+0.69 mm across the top of the cap, 1.05 mm across the ring around it, footprint
+0.75–1.0 mm (nTof_x17 `docs/detector_spec/microscope_2026-12-15/FINDINGS.md` §4). Since
+2026-12-16 the header builds Ø 0.88 mm cylinders, the diameter with the mean area of the
+footprint range (2.8 % of the gap volume, against 1.3 % at 0.6 mm). The profile of the
+cap through the 150 µm is not measured, so a straight cylinder is an assumption.
+Modelled as polyimide-coverlay cylinders placed as daughters of the AmpGas volume.
 Pillar material (coverlay ≈ kapton) is an approximation.
 
 ## 7. 🟡 Per-arm orientation of the module asymmetries (Full_Geant)

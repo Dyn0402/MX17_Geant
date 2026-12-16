@@ -23,7 +23,7 @@ from dataclasses import dataclass, field
 
 # ── AsBuiltSpec values (shared/MX17ModuleGeometry.hh) ───────────────────────
 WIN_MYLAR   = 0.060    # CAD
-WIN_AL      = 0.0001   # aluminization, drift side (assumed side)
+WIN_AL      = 0.0002   # 200 nm Al on the outer face, away from the chamber (Stephan, 2026-12-15)
 WIN_FACE    = 440.0
 FLANGE_GAP  = 5.0      # window flange thickness = window→cathode gas gap
 FLANGE_AP   = 400.2    # window free span
@@ -57,7 +57,7 @@ PASTE       = 0.010
 AMP_FACE    = 410.0
 PASTE_FACE  = 412.0    # resistive coat boundary (3498A_top-resist)
 PASTE_COV   = 486.0/780.0  # ESL strips 486 um / 294 um gaps on 780 um (microscope, 2026-12-16; 550/800 before)
-PILLAR_D    = 0.6      # bulk pillars in the amp gap: 85x85 grid, 4.68 mm
+PILLAR_D    = 0.88     # bulk pillars in the amp gap (measured footprint 0.75-1.0, mask 0.6): 85x85 grid, 4.68 mm
 PILLAR_PITCH= 4.68     # pitch, spanning +-196.56 (3498A_bulk.gbr, exact)
 PILLAR_N    = 85
 
@@ -86,8 +86,8 @@ PCB_FACE    = 470.0
 PCB_OFF     = 15.0     # 470 mm plates offset (+15,+15) from the active axis
 
 ROHACELL    = 5.0
-BACK_MYLAR  = 0.025    # assumed (NEEDED_INPUTS)
-BACK_AL     = 0.0001
+BACK_MYLAR  = 0.060    # the window foil (Stephan, 2026-12-15; was 25 um assumed)
+BACK_AL     = 0.0002   # 200 nm, away from the chamber
 PLATE       = 8.0
 PLATE_AP    = 402.0    # through-aperture, concentric with the active area
 
@@ -146,10 +146,11 @@ def build_stack(bulge: float = BULGE_SAG):
     bulged = bulge > 0
 
     # window sheet (annulus when bulged — the aperture part becomes the dome)
-    add("GasWindow_Mylar", WIN_MYLAR, "mylar", WIN_FACE/2, WIN_FACE/2,
-        color="#63b8d8", alpha=0.9, hole=apH if bulged else None)
+    # Al on the outer (upstream) face, as built (Stephan, 2026-12-15)
     add("GasWindow_Al", WIN_AL, "Al", WIN_FACE/2, WIN_FACE/2,
         color="#b0b0b0", hole=apH if bulged else None)
+    add("GasWindow_Mylar", WIN_MYLAR, "mylar", WIN_FACE/2, WIN_FACE/2,
+        color="#63b8d8", alpha=0.9, hole=apH if bulged else None)
     z_flange = z
 
     side.append(Layer("WindowFlange_Al", z_flange, FLANGE_GAP, "Al",

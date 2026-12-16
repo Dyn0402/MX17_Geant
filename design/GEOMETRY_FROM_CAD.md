@@ -56,8 +56,9 @@ geometer targets and fasteners.
 outlines). On the gas side, each board has 17 µm copper bands, 5 mm wide, at 5–10, 15–20 and 25–30 mm above the
 bottom of the frame (the mesh plane), with bare FR4 between them and over the 5 mm next to the mesh. The top ring
 reaches the cathode plane and touches the cathode through a pogo pin. The resistor chain (three ~1 GΩ on A, C, D, two
-on E, none on B) is not in the CAD. Record: `nTof_x17/docs/detector_spec/FIELD_CAGE.md`. Geant4 builds the boards as
-plain FR4: the copper (17 µm, outside the active area) is left out.
+on E, none on B) is not in the CAD. Record: `nTof_x17/docs/detector_spec/FIELD_CAGE.md`. Since 2026-12-16 Geant4 builds
+the three rings (`FieldCageRing`, 17 µm Cu set into the gas-side face of each 1.62 mm board); before, the boards
+were plain FR4.
 
 Key derived numbers:
 

@@ -17,12 +17,15 @@
 //     (uniform transverse face, 40 µm window, contiguous layers, solid mesh,
 //     0.554 mm laminate, 50 µm Al back foil, no lateral structure).
 //   AsBuiltSpec() — the CAD-derived module (design/GEOMETRY_FROM_CAD.md +
-//     design/GEOMETRY_IMPLEMENTATION_NOTES.md): 60 µm window, 5 mm flange gas
-//     gap, per-layer transverse faces (440/406/410/470), Al frame + flange
-//     rings, field cage, woven-mesh effective-density slab, 0.53 mm readout
-//     board (production stack-up, 2026-12-14; the CAD's 1.70 mm body until
-//     then, see UseCadBoard170), aluminized-mylar back foil, 8 mm support
-//     plate with the 402 mm aperture, optional terraced-dome window bulge.
+//     design/GEOMETRY_IMPLEMENTATION_NOTES.md): 60 µm window with 0.2 µm Al
+//     on its outer face, 5 mm flange gas gap, per-layer transverse faces
+//     (440/406/410/470), Al frame + flange rings, field cage with three 17 µm
+//     copper rings, woven-mesh effective-density slab, Ø0.88 mm bulk pillars,
+//     486/780 µm ESL strips, 0.53 mm readout board (production stack-up,
+//     2026-12-14; the CAD's 1.70 mm body until then, see UseCadBoard170),
+//     60 µm aluminized-mylar back foil, 8 mm support plate with the 402 mm
+//     aperture, optional terraced-dome window bulge. Header completed
+//     2026-12-16 (nTof_x17 docs/detector_spec/REWORK_PLAN_2026-12-16.md §3.2).
 //
 // Volume names are load-bearing: SteppingAction in both repos scores by name
 // ("DriftGas", "AmpGas", "GasWindow_Mylar", "PCB_*", ...). All window-mylar
@@ -59,7 +62,9 @@ struct ModuleSpec {
 
     // ── Window (upstream face) ──
     double winMylar_um   = 40.0;   // mylar sheet
-    double winAl_um      = 0.1;    // aluminization, drift-facing side (assumed)
+    double winAl_um      = 0.1;    // aluminization
+    bool   winAlOutside  = false;  // true: the Al is on the upstream face (away from the
+                                   // chamber); false: on the drift side (legacy order)
     double winFace_mm    = 400.0;  // sheet transverse extent (as-built 440)
     double flangeGap_mm  = 0.0;    // window-flange thickness = window→cathode gas gap (as-built 5)
     double flangeAp_mm   = 0.0;    // flange aperture = window free span (as-built 400.2)
@@ -79,6 +84,15 @@ struct ModuleSpec {
     double frameOuter_mm = 0.0;    // Al gas frame ring outer (as-built 440); 0 → none
     double frameAp_mm    = 0.0;    // frame aperture (as-built 410)
     double cageThick_mm  = 0.0;    // field-cage PCB thickness lining the aperture; 0 → none
+    // Copper rings on the gas side of the field-cage boards. ringN bands of
+    // cageRingCu_um copper, cageRingW_mm tall on a cageRingPitch_mm pitch; the
+    // lowest band starts cageRing1_mm above the mesh plane (= the frame bottom).
+    // 0 → plain FR4 boards (the model until 2026-12-16).
+    double cageRingCu_um   = 0.0;
+    double cageRingW_mm    = 5.0;
+    double cageRingPitch_mm= 10.0;
+    double cageRing1_mm    = 5.0;
+    int    cageRingN       = 3;
 
     // ── Micromesh ──
     double meshWire_um   = 0.0;    // woven model: wire diameter before calendering; 0 → legacy solid slab
@@ -110,9 +124,10 @@ struct ModuleSpec {
     // (4× a copper layer), and the 294 µm inter-strip grooves are really gas.
     bool   patternedResist  = false;
     // Bulk pillars supporting the mesh, standing in the amplification gap:
-    // Ø0.6 mm on a regular 85×85 grid at 4.68 mm pitch spanning ±196.56 mm
-    // (3498A_bulk.gbr, exact). Placed as daughters of the AmpGas volume so
-    // the scored gas is properly displaced (~1.3 % of the gap volume).
+    // a regular 85×85 grid at 4.68 mm pitch spanning ±196.56 mm
+    // (3498A_bulk.gbr, exact). The mask diameter is 0.6 mm; AsBuiltSpec uses
+    // the measured footprint. Placed as daughters of the AmpGas volume so
+    // the scored gas is properly displaced (1.3 % of the gap volume at 0.6 mm).
     double pillarD_mm    = 0.0;    // 0 → no pillars
     double pillarPitch_mm= 4.68;
     int    pillarN       = 85;
@@ -210,8 +225,9 @@ struct ModuleSpec {
 
     // ── Backing ──
     double rohacell_mm   = 5.0;
-    double backMylar_um  = 0.0;    // aluminized-mylar foil behind the rohacell (as-built, thickness TBC)
-    double backAl_um     = 50.0;   // its aluminization — legacy uses 50 µm bare Al here
+    double backMylar_um  = 0.0;    // aluminized-mylar foil behind the rohacell
+    double backAl_um     = 50.0;   // its aluminization, on the downstream face (away
+                                   // from the chamber) — legacy uses 50 µm bare Al here
     double plate_mm      = 0.0;    // Al support plate; 0 → none (as-built 8)
     double plateAp_mm    = 0.0;    // its square aperture, centred on the active-area axis (as-built 402)
 
@@ -232,7 +248,12 @@ inline ModuleSpec LegacySpec(double faceX_mm, double faceY_mm) {
 // 400.2 mm free span and 60 µm foil (design/GEOMETRY_IMPLEMENTATION_NOTES.md §4).
 inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
     ModuleSpec s;
-    s.winMylar_um    = 60.0;    // CAD (was 40)
+    s.winMylar_um    = 60.0;    // CAD (was 40); 60 µm confirmed by Stephan Aune, 2026-12-15
+    // Window aluminium: 200 nm on one side, facing away from the chamber
+    // (Stephan Aune, 2026-12-15; nTof_x17 docs/detector_spec/spec.py "window",
+    // CONSTRUCTION_DOSSIER.md). Until 2026-12-16: 0.1 µm on the drift side (assumed).
+    s.winAl_um       = 0.2;
+    s.winAlOutside   = true;
     s.winFace_mm     = 440.0;
     s.flangeGap_mm   = 5.0;
     s.flangeAp_mm    = 400.2;
@@ -243,6 +264,18 @@ inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
     s.frameOuter_mm  = 440.0;
     s.frameAp_mm     = 410.0;
     s.cageThick_mm   = 1.62;    // 4× drift field PCB lining the aperture
+    // Field-cage rings (nTof_x17 docs/detector_spec/FIELD_CAGE.md §2, from the
+    // module STEP of 2026-06-05): 1.6 mm FR4 with 17 µm copper on the gas side,
+    // three 5 mm bands on a 10 mm pitch at 5–10, 15–20 and 25–30 mm above the
+    // mesh plane, joined at the corners into rings. The copper is the same on
+    // all five chambers: they differ only in the resistor chain (three ~1 GΩ
+    // resistors on A, C, D, two on E, none on B, where the rings float), which
+    // is electrical and not material. Until 2026-12-16: plain FR4 boards.
+    s.cageRingCu_um  = 17.0;
+    s.cageRingW_mm   = 5.0;
+    s.cageRingPitch_mm = 10.0;
+    s.cageRing1_mm   = 5.0;
+    s.cageRingN      = 3;
     s.driftFace_mm   = 410.0 - 2*1.62;
     s.meshWire_um    = 19.0;    // Asada MS-400/19 (Dylan, 2026-12-14): 400 mesh,
     s.meshOpen_um    = 44.5;    // 19 µm wire, 63.5 µm pitch (opening 45 µm in the
@@ -262,7 +295,15 @@ inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
     s.pasteCoverage  = 486.0 / 780.0;   // ESL strips 486/294 µm (microscope, 2026-12-16; was 550/800)
     s.patternedResist  = true;  // real ESL strips, not a density-scaled slab
     s.patternedReadout = true;  // real 512×512 pad/X/Y copper
-    s.pillarD_mm     = 0.6;     // bulk pillars (3498A_bulk.gbr grid)
+    // Bulk pillars on the 3498A_bulk.gbr grid. The mask is Ø0.6 mm, but the
+    // June 2026 bulk is larger: 0.69 mm across the top of the cap, 1.05 mm
+    // across the ring around it, footprint 0.75–1.0 mm (Saclay microscope,
+    // nTof_x17 docs/detector_spec/microscope_2026-12-15/FINDINGS.md §4). The
+    // pillar is built as a cylinder through the gap, so we take the diameter
+    // with the mean AREA of the footprint range, √((0.75² + 1.0²)/2) = 0.88 mm
+    // (2.8 % of the gap, against 1.3 % at 0.6 mm). ASSUMED: the profile of the
+    // cap through the 150 µm is not measured. Until 2026-12-16: 0.6 mm.
+    s.pillarD_mm     = 0.88;
     s.feThick_mm     = 1.6;     // multi M1 cards: bare-laminate guess
     s.feCuCoverage   = {0.1405, 0.1034, 0.1078, 0.1109, 0.1051, 0.0362};
     // Readout board: the production stack-up of the CERN MPT workshop, sent by
@@ -301,8 +342,11 @@ inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
     s.pcbCuCoverageOuter  = {0.3385 * 30.0/28.0, 0.0568, 0.1189, 0.1194, 0.0584};
     s.pcbFace_mm     = 470.0;
     s.pcbOffset_mm   = 15.0;    // plates offset (+15,+15) from the active-area axis (STEP + gerbers)
-    s.backMylar_um   = 25.0;    // assumed (design/NEEDED_INPUTS.md)
-    s.backAl_um      = 0.1;
+    // Back foil: the window foil, 60 µm Mylar with 200 nm Al on one side,
+    // the Al facing away from the chamber (Stephan Aune, 2026-12-15; nTof_x17
+    // docs/detector_spec/spec.py "backfoil"). Until 2026-12-16: 25 µm + 0.1 µm (assumed).
+    s.backMylar_um   = 60.0;
+    s.backAl_um      = 0.2;
     s.plate_mm       = 8.0;
     s.plateAp_mm     = 402.0;   // through-aperture, concentric with the active area
     return s;
@@ -716,22 +760,32 @@ inline Module BuildModule(const ModuleSpec& s, const Materials& m) {
 
     // 1) Window: flat sheet (no bulge) or flange annulus + terraced dome.
     const bool bulged = (s.bulgeSag_mm > 0.0 && s.flangeOuter_mm > 0.0);
+    // The Al goes on the upstream face with winAlOutside (as built), else on
+    // the drift side (the order before 2026-12-16).
     if (!bulged) {
+        if (s.winAlOutside)
+            addBox("GasWindow_Al",    winH, winH, tWinAl, m.al,    visAl);
         addBox("GasWindow_Mylar", winH, winH, tWinMy, m.mylar, visMylar);
-        addBox("GasWindow_Al",    winH, winH, tWinAl, m.al,    visAl);
+        if (!s.winAlOutside)
+            addBox("GasWindow_Al",    winH, winH, tWinAl, m.al,    visAl);
     } else {
         // Flat annulus over the flange face; the aperture part becomes the dome.
+        if (s.winAlOutside)
+            addRing("GasWindow_Al",    winH, winH, apH, tWinAl, m.al,    visAl,
+                    zF, 0, 0, true);
         addRing("GasWindow_Mylar", winH, winH, apH, tWinMy, m.mylar, visMylar,
                 zF, 0, 0, true);
-        addRing("GasWindow_Al",    winH, winH, apH, tWinAl, m.al,    visAl,
-                zF, 0, 0, true);
+        if (!s.winAlOutside)
+            addRing("GasWindow_Al",    winH, winH, apH, tWinAl, m.al,    visAl,
+                    zF, 0, 0, true);
 
         // Terraced dome rising upstream from the flange front plane (= zF).
         // Spherical-cap profile: σ_k = cos(kπ/2N), h_k = H·sin(kπ/2N). Every
         // z-parallel path crosses exactly one mylar (+Al) thickness; oblique
         // tracks through terrace risers are the residual approximation error.
-        // The 0.1 µm Al is stacked on the UPSTREAM face of each terrace to
-        // avoid slicing the gas steps — immaterial for the energy budget.
+        // The Al is stacked on the UPSTREAM face of each terrace, which is
+        // also the as-built side (away from the chamber, Stephan 2026-12-15).
+        // Before winAlOutside it was there only to avoid slicing the gas steps.
         const double zBase = zF;
         const int    N     = s.bulgeSteps;
         const double H     = s.bulgeSag_mm * mm;
@@ -804,19 +858,54 @@ inline Module BuildModule(const ModuleSpec& s, const Materials& m) {
         // 4 boards pinwheeled inside the aperture: length = aperture − thickness.
         const double tC   = s.cageThick_mm * mm;
         const double lenH = frameApH - tC/2;
-        auto* box = new G4Box("FieldCagePCB_x", tC/2, lenH, tFrame/2);
-        auto* lvx = new G4LogicalVolume(box, m.fr4, "FieldCagePCB");
-        lvx->SetVisAttributes(visFR4);
-        auto* boy = new G4Box("FieldCagePCB_y", lenH, tC/2, tFrame/2);
-        auto* lvy = new G4LogicalVolume(boy, m.fr4, "FieldCagePCB");
-        lvy->SetVisAttributes(visFR4);
         const double p = frameApH - tC/2;   // board centreline
         const double sft = tC/2;            // pinwheel slide
         const double zC = zFrameTop + tFrame/2;
-        out.pieces.push_back({lvx, G4ThreeVector(+p, -sft, zC), 0.0, false});
-        out.pieces.push_back({lvx, G4ThreeVector(-p, +sft, zC), 0.0, false});
-        out.pieces.push_back({lvy, G4ThreeVector(+sft, +p, zC), 0.0, false});
-        out.pieces.push_back({lvy, G4ThreeVector(-sft, -p, zC), 0.0, false});
+        // With cageRingCu_um > 0 the copper rings are daughters of the board,
+        // set into its gas-side face (the face towards the module axis), so the
+        // board keeps its outer dimensions. Each of the four placements then
+        // needs its own LV, since the gas side is a different local face. The
+        // CAD has the copper standing 17 µm proud of a 1.600 mm board; here the
+        // 1.62 mm board holds 1.603 mm of FR4 behind each ring and 1.62 mm of
+        // FR4 between the rings (3 µm of FR4 in place of 17 µm of gas there).
+        // Ring heights are above the mesh plane, the bottom of the board.
+        const double tRing = s.cageRingCu_um * um;
+        const double wRing = s.cageRingW_mm * mm;
+        // gx, gy: the inward normal of the gas-side face (±1 or 0).
+        auto cageBoard = [&](const std::string& tag, bool alongY,
+                             int gx, int gy) {
+            G4Box* box = alongY
+                ? new G4Box("FieldCagePCB_" + tag, tC/2, lenH, tFrame/2)
+                : new G4Box("FieldCagePCB_" + tag, lenH, tC/2, tFrame/2);
+            auto* lv = new G4LogicalVolume(box, m.fr4, "FieldCagePCB");
+            lv->SetVisAttributes(visFR4);
+            if (tRing > 0.0 && s.cageRingN > 0) {
+                auto* rsol = alongY
+                    ? new G4Box("FieldCageRing_" + tag, tRing/2, lenH, wRing/2)
+                    : new G4Box("FieldCageRing_" + tag, lenH, tRing/2, wRing/2);
+                auto* rlv = new G4LogicalVolume(rsol, m.cu, "FieldCageRing");
+                rlv->SetVisAttributes(visCu);
+                const double xr = gx * (tC/2 - tRing/2);
+                const double yr = gy * (tC/2 - tRing/2);
+                for (int k = 0; k < s.cageRingN; ++k) {
+                    // band k spans [h0, h0 + w] above the mesh plane
+                    const double h0 = (s.cageRing1_mm + k * s.cageRingPitch_mm) * mm;
+                    const double zl = tFrame/2 - (h0 + wRing/2);   // local z, +z → mesh
+                    new G4PVPlacement(nullptr, G4ThreeVector(xr, yr, zl), rlv,
+                                      "FieldCageRing", lv, false, k, true);
+                }
+            }
+            return lv;
+        };
+        // Gas side faces the axis: the +x board's gas side is its local −x face.
+        out.pieces.push_back({cageBoard("xp", true,  -1, 0),
+                              G4ThreeVector(+p, -sft, zC), 0.0, false});
+        out.pieces.push_back({cageBoard("xm", true,  +1, 0),
+                              G4ThreeVector(-p, +sft, zC), 0.0, false});
+        out.pieces.push_back({cageBoard("yp", false, 0, -1),
+                              G4ThreeVector(+sft, +p, zC), 0.0, false});
+        out.pieces.push_back({cageBoard("ym", false, 0, +1),
+                              G4ThreeVector(-sft, -p, zC), 0.0, false});
     }
     out.driftGasLV = addBox("DriftGas", driftH, driftH, tDriftGas, m.gas, visDrift);
 

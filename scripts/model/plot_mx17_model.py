@@ -85,6 +85,7 @@ STYLE = {
     "DriftCathode_Cu":     ("#cc6619", 0.85),
     "GasFrame_Al":         ("#c9c9cf", 0.90),
     "FieldCagePCB":        ("#339933", 0.90),
+    "FieldCageRing":       ("#cc6619", 0.90),
     "DriftGas":            ("#3380ff", 0.30),
     "FrontEndPCB":         ("#2e7d32", 0.90),
     "Micromesh":           ("#808080", 0.85),
@@ -577,7 +578,7 @@ def fig_peel(outdir, zoom=False, bare=False):
         # Kept short AND staggered in height below: a caption box is wider than
         # its 6.25 mm band, so at one common height neighbours overwrite
         # each other.
-        titles = ["① ESL resist\n550/250 µm",
+        titles = ["① ESL resist\n486/294 µm",
                   "② L4 pads\n0.68 mm sq.",
                   "③ L5 Y strips\nalong x — schematic",
                   "④ L6 X strips\nalong y — schematic"]
@@ -814,7 +815,7 @@ def fig_peel(outdir, zoom=False, bare=False):
                    f"294 µm gaps on the 0.78 mm pad pitch (pads\n"
                    f"show through). Geant4: {paste_um:.0f} µm slab "
                    f"×{M.PASTE_COV:.2f}.\n"
-                   f"White dots: bulk pillars Ø0.6 @ 4.68 mm",
+                   f"White dots: bulk pillars Ø{M.PILLAR_D:g} @ 4.68 mm",
                    "#1c1c1c"),
                   ("L4 pads — 0.68 mm on 0.78 mm pitch\n(88 % Cu over active)",
                    "#e09a55"),
@@ -1003,7 +1004,7 @@ def fig_xsec(outdir):
     # "ResistLayer" in the patterned build, "ResistivePaste" in the
     # homogenized one — annotate whichever the dump actually contains.
     resist = "ResistLayer" if "ResistLayer" in zs else "ResistivePaste"
-    resist_lab = (f"ESL strips 550/250 µm ({um(resist):.0f} µm)"
+    resist_lab = (f"ESL strips 486/294 µm ({um(resist):.0f} µm)"
                   if resist == "ResistLayer" else f"paste ({um(resist):.0f} µm)")
     for name, lab in [
             ("Micromesh", f"mesh ({um('Micromesh'):.0f} µm eff.)"),
@@ -1018,7 +1019,7 @@ def fig_xsec(outdir):
 
     ax3.set_title("Stack (not to scale)")
     # z-advancing chain = unique on-axis volumes ordered by z (skip side items)
-    side_names = {"WindowFlange_Al", "GasFrame_Al", "FieldCagePCB",
+    side_names = {"WindowFlange_Al", "GasFrame_Al", "FieldCagePCB", "FieldCageRing",
                   "FrontEndPCB", "WindowBulgeGas"}
     biggest = {}
     for L in items:
@@ -1063,33 +1064,34 @@ def fig_status(outdir):
     rows = [
         ("window",  "gas window — 60 µm mylar, 440², bulged",
          "60 µm CAD; bulge 8 mm from ~3 mbar Hencky (p unknown)", 0.95, "#63b8d8", C_ASSUME),
-        ("winal",   "window aluminization — 0.1 µm Al, drift side",
-         "hardware knowledge; side assumed", 0.4, "#b0b0b0", C_ASSUME),
+        ("winal",   "window aluminization — 0.2 µm Al, outer face",
+         "Stephan Aune, 2026-12-15", 0.4, "#b0b0b0", C_HW),
         ("flange",  "window flange ring + 5 mm gas gap (ap 400.2)",
          "CAD", 0.9, "#dff2fa", C_CAD),
         ("cath",    "drift cathode — kapton + 9 µm Cu",
          "CAD; Cu cladding from hardware (absent in CAD)", 0.6, "#e6b300", C_HW),
         ("drift",   "DRIFT GAS — 30.00 mm (frame = spacer)",
          "CAD, exact", 1.3, "#b3ccff", C_CAD),
-        ("cage",    "field cage — 4× 1.62 mm FR4",
-         "CAD", 0.5, "#9fd49f", C_CAD),
+        ("cage",    "field cage — 4× 1.62 mm FR4, three 17 µm Cu rings",
+         "CAD (STEP 2026-06-05); rings 5 mm at 5–10/15–20/25–30 mm", 0.5, "#9fd49f", C_CAD),
         ("mesh",    "micromesh — Asada MS-400/19, calendered to 23 µm",
-         "measured 2026-11-18 (11 µm effective slab)", 0.55, "#9e9e9e", C_HW),
+         "catalogue + calender (Dylan 2026-12-14), fill 0.388", 0.55, "#9e9e9e", C_HW),
         ("amp",     "amplification gap — 150 µm",
          "confirmed (Dylan 2026-08-06)", 0.7, "#ffc4c4", C_HW),
-        ("paste",   "ESL resist strips — 550/250 µm, 10 µm tall",
+        ("paste",   "ESL resist strips — 486/294 µm on 780 µm, 10 µm tall",
          "strips built as real geometry, gaps are gas (scored);\n"
          "10 µm thickness STILL UNCONFIRMED", 0.45, "#555555", C_ASSUME),
-        ("pillars", "bulk pillars — Ø0.6 mm, 85×85 @ 4.68 mm",
-         "exact grid from 3498A_bulk.gbr; in the amp gas", 0.4, "#e8e2d2", C_CAD),
+        ("pillars", "bulk pillars — Ø0.88 mm, 85×85 @ 4.68 mm",
+         "grid from 3498A_bulk.gbr; footprint 0.75–1.0 mm measured,\n"
+         "cylinder through the gap assumed", 0.4, "#e8e2d2", C_HW),
         ("pcb",     "readout board — 0.53 mm, 470²",
          "production stack-up (CERN MPT workshop, 2026-12-14);\n"
          "Cu = L4/L5/L6 real pattern, L3/L7 zone-scaled", 0.9, "#cc6619", C_HW),
         ("m1",      "M1 cards — flat on the board edges",
          "gerber-anchored position; 1.6 mm laminate assumed,\nMec8/pogo connectors omitted", 0.5, "#9fd49f", C_ASSUME),
         ("roh",     "rohacell — 5 mm, 470²", "CAD", 0.7, "#e8e89a", C_CAD),
-        ("foil",    "back foil — 25 µm aluminized mylar",
-         "existence: hardware; thickness assumed", 0.45, "#63b8d8", C_ASSUME),
+        ("foil",    "back foil — 60 µm mylar + 0.2 µm Al",
+         "Stephan Aune, 2026-12-15 (the window foil)", 0.45, "#63b8d8", C_HW),
         ("plate",   "Al support plate — 8 mm, 402² aperture",
          "CAD (aperture verified in STEP face loops)", 1.0, "#9a9aa2", C_CAD),
     ]

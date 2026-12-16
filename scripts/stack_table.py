@@ -92,9 +92,9 @@ def build_rows(s):
         2 * (s["meshWire_um"] + s["meshOpen_um"]) * mesh)
     R = []
     a = R.append
-    a(("Gas window", "Mylar (PET)", s["winMylar_um"], "`GasWindow_Mylar`", ""))
     a(("Gas window coat", "Aluminium", s["winAl_um"], "`GasWindow_Al`",
-       "drift side"))
+       "outer face, away from the chamber (Stephan, 2026-12-15)"))
+    a(("Gas window", "Mylar (PET)", s["winMylar_um"], "`GasWindow_Mylar`", ""))
     a(("Window→cathode gas", "chamber gas", s["flangeGap_mm"] * 1000,
        "`WindowGapGas`", "set by the 5 mm flange"))
     a(("Drift cathode", "Kapton", s["cathKapton_um"], "`DriftCathode_Kapton`",
@@ -107,7 +107,8 @@ def build_rows(s):
     a(("Micromesh", "Stainless steel", mesh, "`Micromesh`",
        f"Asada MS-400/19, woven {s['meshWire_um']:g}/{s['meshOpen_um']:g} µm, calendered, fill {fill:.3f}"))
     a(("**Amp gas** ★", "**chamber gas**", s["amp_um"], "**`AmpGas`**",
-       "bulk pillars Ø0.6 mm on a 4.68 mm grid stand in it"))
+       f"bulk pillars Ø{s['pillarD_mm']:g} mm (measured footprint; mask 0.6) "
+       "on a 4.68 mm grid stand in it"))
     a(("Resistive layer (ESL)", "C/acrylic paste", s["paste_um"],
        "`ResistLayer` + `ESLStrip`",
        "527 strips, 486 µm on 0.78 mm, gaps over the pad centres; grooves are `AmpGas`"))
@@ -128,8 +129,9 @@ def build_rows(s):
        "`PCB_Kapton`", "same volume name as the top polyimide"))
     a(("Rohacell 51", "PMI foam", 5000.0, "`PCB_Rohacell`", ""))
     a(("Backing mylar", "Mylar (PET)", s["backMylar_um"], "`PCB_BackMylar`",
-       "aluminized"))
-    a(("Backing Al", "Aluminium", s["backAl_um"], "`PCB_AlFoil`", ""))
+       "the window foil (Stephan, 2026-12-15)"))
+    a(("Backing Al", "Aluminium", s["backAl_um"], "`PCB_AlFoil`",
+       "away from the chamber"))
     a(("Support plate", "Aluminium", s["plate_mm"] * 1000, "`SupportPlate_Al`",
        f"{s['plateAp_mm']:.0f} mm aperture"))
     return R, sum(cu[1:]) + sum(diel) + s["pcbKapton_um"] + cu[0] + s["pcbBackKapton_um"]

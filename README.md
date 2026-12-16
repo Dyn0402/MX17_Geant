@@ -28,14 +28,19 @@ derived from the mechanical CAD + hardware knowledge
 [`design/GEOMETRY_IMPLEMENTATION_NOTES.md`](design/GEOMETRY_IMPLEMENTATION_NOTES.md);
 remaining assumptions in [`design/NEEDED_INPUTS.md`](design/NEEDED_INPUTS.md)):
 
-- **Window**: 60 µm aluminized mylar, 440×440, bulged by the gas overpressure
+- **Window**: 60 µm mylar with 0.2 µm Al on the outer face (away from the chamber;
+  Stephan, 2026-12-15), 440×440, bulged by the gas overpressure
   (terraced dome, default 8 mm sag ≈ Hencky at ~3 mbar, `--bulge-front`)
 - **Window flange**: 5 mm Al ring (440/400.2) = 5 mm gas gap before the cathode
 - **Drift**: Cu-clad kapton cathode (406²), 30.000 mm gap set by the Al gas
-  frame (440/410), 4× 1.62 mm field-cage PCBs lining the aperture
-- **Mesh**: calendered woven SS, 18 µm wire / 50 µm opening (68 µm pitch, measured)
-  → 11 µm effective-density slab (fill 0.208);
-  bulk pillars (Ø0.6 mm, 85×85 grid at 4.68 mm) stand in the amplification gap
+  frame (440/410), 4× 1.62 mm field-cage PCBs lining the aperture, each with three
+  17 µm copper rings on the gas side (5 mm bands at 5–10, 15–20, 25–30 mm above the
+  mesh, `FieldCageRing`; the same copper on all five chambers, which differ only in
+  the resistor chain)
+- **Mesh**: Asada MS-400/19, 19 µm wire on 63.5 µm, calendered to 23 µm
+  → 23 µm effective-density slab (fill 0.388, 0.0071 g/cm²);
+  bulk pillars (Ø0.88 mm, the measured 0.75–1.0 mm footprint; mask 0.6 mm;
+  85×85 grid at 4.68 mm) stand in the amplification gap
 - **Resistive layer**: 527 discrete ESL strips, 486 µm wide on the 0.78 mm pad pitch
   with the gaps over the pad centres (microscope photos, locked 2026-12-16; 515 strips of
   550 µm on 0.8 mm before), **10 µm** thick over 412²; the 294 µm inter-strip grooves are
@@ -55,7 +60,8 @@ remaining assumptions in [`design/NEEDED_INPUTS.md`](design/NEEDED_INPUTS.md)):
   layer is 0.76 covered inside the active area and 0.057 outside, so a single
   board-wide average (0.564) would put ~26 % too little copper where the beam
   passes and ~10× too much at the edges. Zoning costs no CPU.
-- **Backing**: 5 mm rohacell + 25 µm aluminized mylar + **8 mm Al support
+- **Backing**: 5 mm rohacell + 60 µm mylar with 0.2 µm Al facing away from the
+  chamber (the window foil) + **8 mm Al support
   plate with a 402 mm aperture** concentric with the 399.36 mm active area
 - **M1 front-end cards**: 2× per connector edge, flat on the drift side of
   the board edge and straddling it (6.6 mm envelope: 6 gerber Cu layers + FR4)
@@ -142,14 +148,14 @@ and `--check` fails if it has drifted from the geometry.
 
 | Layer | Material | Thickness | G4 volume | Note |
 |---|---|---|---|---|
+| Gas window coat | Aluminium | 0.2 µm | `GasWindow_Al` | outer face, away from the chamber (Stephan, 2026-12-15) |
 | Gas window | Mylar (PET) | 60 µm | `GasWindow_Mylar` |  |
-| Gas window coat | Aluminium | 0.1 µm | `GasWindow_Al` | drift side |
 | Window→cathode gas | chamber gas | 5 mm | `WindowGapGas` | set by the 5 mm flange |
 | Drift cathode | Kapton | 50 µm | `DriftCathode_Kapton` |  |
 | Drift cathode Cu | Copper | 9 µm | `DriftCathode_Cu` | cladding, drift side |
 | **Drift gas** ★ | **chamber gas** | 29.991 mm | **`DriftGas`** | kapton back → mesh front = 30.000 mm |
 | Micromesh | Stainless steel | 23 µm | `Micromesh` | Asada MS-400/19, woven 19/44.5 µm, calendered, fill 0.388 |
-| **Amp gas** ★ | **chamber gas** | 150 µm | **`AmpGas`** | bulk pillars Ø0.6 mm on a 4.68 mm grid stand in it |
+| **Amp gas** ★ | **chamber gas** | 150 µm | **`AmpGas`** | bulk pillars Ø0.88 mm (measured footprint; mask 0.6) on a 4.68 mm grid stand in it |
 | Resistive layer (ESL) | C/acrylic paste | 10 µm | `ResistLayer` + `ESLStrip` | 527 strips, 486 µm on 0.78 mm, gaps over the pad centres; grooves are `AmpGas` |
 | Polyimide (UBE Upisel) | Kapton | 25 µm | `PCB_Kapton` | under the resistive strips |
 | Prepreg EM-528 / Cu L3 top copper | Epoxy-glass / copper | 28 µm | `PCB_Cu_1` | prepreg inside the active window; outside it the L3 copper (30 µm, coverage scaled by 30/28) |
@@ -163,11 +169,11 @@ and `--check` fails if it has drifted from the geometry.
 | Prepreg EM-528 under L7 | Epoxy-glass | 28 µm | `PCB_FR4_5` | production stack-up |
 | Polyimide (UBE Upisel), bottom | Kapton | 25 µm | `PCB_Kapton` | same volume name as the top polyimide |
 | Rohacell 51 | PMI foam | 5 mm | `PCB_Rohacell` |  |
-| Backing mylar | Mylar (PET) | 25 µm | `PCB_BackMylar` | aluminized |
-| Backing Al | Aluminium | 0.1 µm | `PCB_AlFoil` |  |
+| Backing mylar | Mylar (PET) | 60 µm | `PCB_BackMylar` | the window foil (Stephan, 2026-12-15) |
+| Backing Al | Aluminium | 0.2 µm | `PCB_AlFoil` | away from the chamber |
 | Support plate | Aluminium | 8 mm | `SupportPlate_Al` | 402 mm aperture |
 
-Depths are in beam order from the window front face; the stack totals **48.818 mm** to the back of the support plate (the readout board is **500 µm** inside the active area). Board **470²**, **399.36 mm** readout window. ★ = scored volume.
+Depths are in beam order from the window front face; the stack totals **48.853 mm** to the back of the support plate (the readout board is **500 µm** inside the active area). Board **470²**, **399.36 mm** readout window. ★ = scored volume.
 
 **Three notes on the readout board.**
 
