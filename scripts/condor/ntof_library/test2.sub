@@ -1,0 +1,26 @@
+# Test cluster for the n_TOF EAR2 thermal-neutron Geant4 library on header 3d82172 (2026-12-17, replica fix; the first test 4883147 found the bug).
+# Same physics arguments as ~/condor/mx17_neutrons_thermal_ear2_L19p5/neutrons.sub (1e7 neutrons per job,
+# ArIso, 1 meV to 2 eV, Phase-4 flux, L19.3 profile), new seeds. Output ROOT to EOS through eosio.
+executable             = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/run_neutron_job.sh
+arguments              = $(tag) $(nevents) $(seed) $(gas) $(emin) $(emax) /eos/experiment/ntof/data/x17/full_sim/neutrons_thermal_ear2_h1216_test2
+output                 = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/test2/logs/$(tag).out
+error                  = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/test2/logs/$(tag).err
+log                    = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/test2/logs/test2.log
++JobFlavour            = "workday"
+request_cpus           = 1
+request_memory         = 2000
+requirements           = (OpSysAndVer =?= "AlmaLinux9")
+should_transfer_files  = YES
+when_to_transfer_output = ON_EXIT
+queue tag,nevents,seed,gas,emin,emax from (
+  neutron_bg_job000, 10000000, 1494296031, ArIso, 0.001, 2.0
+  neutron_bg_job001, 10000000, 600373822, ArIso, 0.001, 2.0
+  neutron_bg_job002, 10000000, 1887744210, ArIso, 0.001, 2.0
+  neutron_bg_job003, 10000000, 1975394868, ArIso, 0.001, 2.0
+  neutron_bg_job004, 10000000, 256005594, ArIso, 0.001, 2.0
+  neutron_bg_job005, 10000000, 2065032174, ArIso, 0.001, 2.0
+  neutron_bg_job006, 10000000, 1597172126, ArIso, 0.001, 2.0
+  neutron_bg_job007, 10000000, 203658983, ArIso, 0.001, 2.0
+  neutron_bg_job008, 10000000, 1669662299, ArIso, 0.001, 2.0
+  neutron_bg_job009, 10000000, 1184512265, ArIso, 0.001, 2.0
+)

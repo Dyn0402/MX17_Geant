@@ -1,0 +1,20 @@
+# PROPOSED production stage 2 (NOT SUBMITTED): steps + gap/wall reduction of the 100 library files, 20 files per job
+# (about 30 min, 1.7 GB peak; measured on test 4883156: 83 s and 1.66 GB per file). Submit after neutrons_prod.sub.
+executable             = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/run_stage2.sh
+arguments              = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/stage2_list$(k).txt
+output                 = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/logs_stage2/s$(k).out
+error                  = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/logs_stage2/s$(k).err
+log                    = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/logs_stage2/stage2.log
++JobFlavour            = "longlunch"
+request_cpus           = 1
+request_memory         = 2500
+requirements           = (OpSysAndVer =?= "AlmaLinux9")
+should_transfer_files  = YES
+when_to_transfer_output = ON_EXIT
+queue k from (
+0
+1
+2
+3
+4
+)

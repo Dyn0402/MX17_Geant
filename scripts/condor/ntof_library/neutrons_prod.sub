@@ -1,0 +1,118 @@
+# PROPOSED production (NOT SUBMITTED): the n_TOF EAR2 thermal-neutron Geant4 library on header 3d82172.
+# 100 jobs x 1e7 neutrons = 1e9, the size of the October library (neutrons_thermal_ear2_L19p5), new seeds.
+# Waits for Dylan (decision 3) and for Stephan (the 1.70 mm slot under the board). Sized from test 4883152.
+# Submit from this directory with logs/ empty; stage 2 (steps + reduction) follows with run_stage2.sh.
+executable             = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/run_neutron_job.sh
+arguments              = $(tag) $(nevents) $(seed) $(gas) $(emin) $(emax) /eos/experiment/ntof/data/x17/full_sim/neutrons_thermal_ear2_h3d82172
+output                 = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/logs/$(tag).out
+error                  = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/logs/$(tag).err
+log                    = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/logs/prod.log
++JobFlavour            = "workday"
+request_cpus           = 1
+request_memory         = 2000
+requirements           = (OpSysAndVer =?= "AlmaLinux9")
+should_transfer_files  = YES
+when_to_transfer_output = ON_EXIT
+max_materialize        = 100
+queue tag,nevents,seed,gas,emin,emax from (
+  neutron_bg_job000, 10000000, 1988609752, ArIso, 0.001, 2.0
+  neutron_bg_job001, 10000000, 1457426476, ArIso, 0.001, 2.0
+  neutron_bg_job002, 10000000, 1076632056, ArIso, 0.001, 2.0
+  neutron_bg_job003, 10000000, 1413844526, ArIso, 0.001, 2.0
+  neutron_bg_job004, 10000000, 1263971455, ArIso, 0.001, 2.0
+  neutron_bg_job005, 10000000, 168167116, ArIso, 0.001, 2.0
+  neutron_bg_job006, 10000000, 1389276411, ArIso, 0.001, 2.0
+  neutron_bg_job007, 10000000, 802298722, ArIso, 0.001, 2.0
+  neutron_bg_job008, 10000000, 378642852, ArIso, 0.001, 2.0
+  neutron_bg_job009, 10000000, 169532120, ArIso, 0.001, 2.0
+  neutron_bg_job010, 10000000, 92517104, ArIso, 0.001, 2.0
+  neutron_bg_job011, 10000000, 1958017017, ArIso, 0.001, 2.0
+  neutron_bg_job012, 10000000, 334807604, ArIso, 0.001, 2.0
+  neutron_bg_job013, 10000000, 1142303158, ArIso, 0.001, 2.0
+  neutron_bg_job014, 10000000, 2024314026, ArIso, 0.001, 2.0
+  neutron_bg_job015, 10000000, 431411406, ArIso, 0.001, 2.0
+  neutron_bg_job016, 10000000, 1986166449, ArIso, 0.001, 2.0
+  neutron_bg_job017, 10000000, 1412919010, ArIso, 0.001, 2.0
+  neutron_bg_job018, 10000000, 845262920, ArIso, 0.001, 2.0
+  neutron_bg_job019, 10000000, 920302818, ArIso, 0.001, 2.0
+  neutron_bg_job020, 10000000, 418076510, ArIso, 0.001, 2.0
+  neutron_bg_job021, 10000000, 430093800, ArIso, 0.001, 2.0
+  neutron_bg_job022, 10000000, 1416256988, ArIso, 0.001, 2.0
+  neutron_bg_job023, 10000000, 983148383, ArIso, 0.001, 2.0
+  neutron_bg_job024, 10000000, 1544883609, ArIso, 0.001, 2.0
+  neutron_bg_job025, 10000000, 415228617, ArIso, 0.001, 2.0
+  neutron_bg_job026, 10000000, 1182660987, ArIso, 0.001, 2.0
+  neutron_bg_job027, 10000000, 240214280, ArIso, 0.001, 2.0
+  neutron_bg_job028, 10000000, 1106136371, ArIso, 0.001, 2.0
+  neutron_bg_job029, 10000000, 259566478, ArIso, 0.001, 2.0
+  neutron_bg_job030, 10000000, 1005663965, ArIso, 0.001, 2.0
+  neutron_bg_job031, 10000000, 683542146, ArIso, 0.001, 2.0
+  neutron_bg_job032, 10000000, 1814791150, ArIso, 0.001, 2.0
+  neutron_bg_job033, 10000000, 1774904642, ArIso, 0.001, 2.0
+  neutron_bg_job034, 10000000, 142757417, ArIso, 0.001, 2.0
+  neutron_bg_job035, 10000000, 1265880207, ArIso, 0.001, 2.0
+  neutron_bg_job036, 10000000, 658429295, ArIso, 0.001, 2.0
+  neutron_bg_job037, 10000000, 736633348, ArIso, 0.001, 2.0
+  neutron_bg_job038, 10000000, 999712225, ArIso, 0.001, 2.0
+  neutron_bg_job039, 10000000, 1337708826, ArIso, 0.001, 2.0
+  neutron_bg_job040, 10000000, 685071885, ArIso, 0.001, 2.0
+  neutron_bg_job041, 10000000, 573583893, ArIso, 0.001, 2.0
+  neutron_bg_job042, 10000000, 171618627, ArIso, 0.001, 2.0
+  neutron_bg_job043, 10000000, 725078012, ArIso, 0.001, 2.0
+  neutron_bg_job044, 10000000, 249290747, ArIso, 0.001, 2.0
+  neutron_bg_job045, 10000000, 1091253452, ArIso, 0.001, 2.0
+  neutron_bg_job046, 10000000, 659248627, ArIso, 0.001, 2.0
+  neutron_bg_job047, 10000000, 865040042, ArIso, 0.001, 2.0
+  neutron_bg_job048, 10000000, 992681284, ArIso, 0.001, 2.0
+  neutron_bg_job049, 10000000, 2000655706, ArIso, 0.001, 2.0
+  neutron_bg_job050, 10000000, 39364684, ArIso, 0.001, 2.0
+  neutron_bg_job051, 10000000, 2146949433, ArIso, 0.001, 2.0
+  neutron_bg_job052, 10000000, 2123685588, ArIso, 0.001, 2.0
+  neutron_bg_job053, 10000000, 930079400, ArIso, 0.001, 2.0
+  neutron_bg_job054, 10000000, 1450754124, ArIso, 0.001, 2.0
+  neutron_bg_job055, 10000000, 583855424, ArIso, 0.001, 2.0
+  neutron_bg_job056, 10000000, 900938022, ArIso, 0.001, 2.0
+  neutron_bg_job057, 10000000, 1465027144, ArIso, 0.001, 2.0
+  neutron_bg_job058, 10000000, 1949022924, ArIso, 0.001, 2.0
+  neutron_bg_job059, 10000000, 435455361, ArIso, 0.001, 2.0
+  neutron_bg_job060, 10000000, 1871838445, ArIso, 0.001, 2.0
+  neutron_bg_job061, 10000000, 2121999484, ArIso, 0.001, 2.0
+  neutron_bg_job062, 10000000, 2008688270, ArIso, 0.001, 2.0
+  neutron_bg_job063, 10000000, 2113726016, ArIso, 0.001, 2.0
+  neutron_bg_job064, 10000000, 160451943, ArIso, 0.001, 2.0
+  neutron_bg_job065, 10000000, 1743628754, ArIso, 0.001, 2.0
+  neutron_bg_job066, 10000000, 1540939457, ArIso, 0.001, 2.0
+  neutron_bg_job067, 10000000, 1235390930, ArIso, 0.001, 2.0
+  neutron_bg_job068, 10000000, 247613671, ArIso, 0.001, 2.0
+  neutron_bg_job069, 10000000, 290948406, ArIso, 0.001, 2.0
+  neutron_bg_job070, 10000000, 1306473458, ArIso, 0.001, 2.0
+  neutron_bg_job071, 10000000, 1967889196, ArIso, 0.001, 2.0
+  neutron_bg_job072, 10000000, 1901845283, ArIso, 0.001, 2.0
+  neutron_bg_job073, 10000000, 708110195, ArIso, 0.001, 2.0
+  neutron_bg_job074, 10000000, 446560900, ArIso, 0.001, 2.0
+  neutron_bg_job075, 10000000, 1862292244, ArIso, 0.001, 2.0
+  neutron_bg_job076, 10000000, 1027197629, ArIso, 0.001, 2.0
+  neutron_bg_job077, 10000000, 436296360, ArIso, 0.001, 2.0
+  neutron_bg_job078, 10000000, 1041798453, ArIso, 0.001, 2.0
+  neutron_bg_job079, 10000000, 1957625476, ArIso, 0.001, 2.0
+  neutron_bg_job080, 10000000, 536744422, ArIso, 0.001, 2.0
+  neutron_bg_job081, 10000000, 95269240, ArIso, 0.001, 2.0
+  neutron_bg_job082, 10000000, 1686374539, ArIso, 0.001, 2.0
+  neutron_bg_job083, 10000000, 475874876, ArIso, 0.001, 2.0
+  neutron_bg_job084, 10000000, 1026273622, ArIso, 0.001, 2.0
+  neutron_bg_job085, 10000000, 1043702707, ArIso, 0.001, 2.0
+  neutron_bg_job086, 10000000, 1529324017, ArIso, 0.001, 2.0
+  neutron_bg_job087, 10000000, 1950703752, ArIso, 0.001, 2.0
+  neutron_bg_job088, 10000000, 865905285, ArIso, 0.001, 2.0
+  neutron_bg_job089, 10000000, 1862330077, ArIso, 0.001, 2.0
+  neutron_bg_job090, 10000000, 282536361, ArIso, 0.001, 2.0
+  neutron_bg_job091, 10000000, 651013408, ArIso, 0.001, 2.0
+  neutron_bg_job092, 10000000, 1686346834, ArIso, 0.001, 2.0
+  neutron_bg_job093, 10000000, 389976354, ArIso, 0.001, 2.0
+  neutron_bg_job094, 10000000, 1213329886, ArIso, 0.001, 2.0
+  neutron_bg_job095, 10000000, 675999993, ArIso, 0.001, 2.0
+  neutron_bg_job096, 10000000, 101745059, ArIso, 0.001, 2.0
+  neutron_bg_job097, 10000000, 1681978147, ArIso, 0.001, 2.0
+  neutron_bg_job098, 10000000, 1914611633, ArIso, 0.001, 2.0
+  neutron_bg_job099, 10000000, 1813501385, ArIso, 0.001, 2.0
+)

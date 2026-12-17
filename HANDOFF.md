@@ -1,5 +1,63 @@
 # Handoff
 
+## Geant4 header completed; n_TOF library test cluster and production sizing — 2026-12-17 (dylan-MS-7C84)
+
+**Resume:** the production library is ready to submit but is NOT submitted. It waits for Dylan's decision and for
+Stephan's answer about the 1.70 mm slot under the board. If Stephan's answer changes the header, rebuild the g4lib clone
+on lxplus, freeze a new binary, change `EXE` in `run_neutron_job.sh`, and re-run a small test before production.
+
+**Header (`shared/MX17ModuleGeometry.hh`, commits 7d345c6 and 3d82172):**
+- Window: 0.2 µm Al on the outer face, away from the chamber (`winAlOutside`; Stephan Aune, 2026-12-15).
+- Back foil: 60 µm mylar + 0.2 µm Al, the Al facing away (Stephan, 2026-12-15).
+- Pillars: Ø 0.88 mm, the rms of the 0.75–1.0 mm range measured on the microscope photos (nTof_x17
+  `docs/detector_spec/microscope_2026-12-15/FINDINGS.md` §4). ASSUMED a straight cylinder.
+- Field cage: three 17 µm copper rings, 5 mm wide, on a 10 mm pitch from 5 mm, on the gas-side face of each of the four
+  FR4 cage boards (nTof_x17 `FIELD_CAGE.md` §2, STEP 2026-06-05). The copper is the same in all five chambers. The
+  chambers differ only in the resistor chain (A/C/D three rings on ~1 GΩ, E two, B none, rings float), which Geant4
+  does not need.
+- **Bug fixed in 3d82172:** from 3cb5bb8 (486/780 strips) to 7d345c6 the resistive-strip replica (527 × 0.78 =
+  411.06 mm) did not fill its 412 mm envelope. Electrons in the 0.47 mm gap at |x| ≈ 205.7 mm took millions of
+  1.5 nm steps: 2–6 GB memory and twice the CPU (test 4883147; diag 4883151 held at 5.8 GB, code 34/102). Now the
+  envelope is the replica span and two gas slivers fill the rest. **No sample may be built from 3cb5bb8 up to
+  7d345c6.** The buggy test outputs are in EOS `full_sim/neutrons_thermal_ear2_h1216_test1_BUGGY_7d345c6/` (README).
+
+**lxplus:** new clone `/afs/cern.ch/work/d/dneff/git/MX17_Full_Geant_g4lib` (Full_Geant main 60077ee, LCG_106),
+frozen binary `bin/mx17_full_sim_60077ee_h3d82172`. The MX17_Geant clones (main, x17_ill, x17_lnl, x17_nfs) are at
+3d82172 and every MX17_Full_Geant build that uses them was rebuilt. `x17_trig/MX17_Geant` was left alone (238 uncommitted
+deletions, at 232d1a1). Job scripts: `~/condor/ntof/G4LIB1216/` on lxplus, copies in `scripts/condor/ntof_library/`.
+
+**Test cluster 4883152** (10 jobs × 1e7 EAR2 thermal neutrons, ArIso, 0.001–2 eV, same as the October library):
+10 starts, 10 terminations, all exit 0, no holds. CPU efficiency 99 %, peak memory 746 MB, run time median 77 min,
+max 89 min. Each file is 1.53 GB with EventTree = 1e7 and ~6.5 M hits, and no stuck tracks (~6000 AmpGas hits per
+file). The October library (header before 12-14) took 84 min median and 719 MB, so the new header costs nothing.
+
+**Stage 2 (steps + gap/wall reduction), test 4883155 and 4883156:** the single-file version ran 3 min per job and the
+reduction peaked at 15.8 GB, which condor did not see. nTof_x17 7a5f719c makes the EventTree join read only the kept
+columns in chunks: identical output, 1.6 GB peak. The bundled job (`run_stage2.sh`, a list of files per job) then ran
+ten files in 14 min (83 s and 1.66 GB per file), exit 0, all parquet staged out with eosio.
+
+In the ten test files, 43 % of the gap tracks reach the wall, against 33 % in the October library. This is likely the
+thinner board (0.53 mm instead of 1.70 mm) but it was not checked.
+
+**Proposed production (not submitted):**
+| | jobs | request | wall per job | core-hours |
+|---|---|---|---|---|
+| Geant4, `neutrons_prod.sub` | 100 × 1e7 = 1e9 neutrons | 1 CPU, 2000 MB, workday | ~77 min (max 89) | ~124 |
+| Stage 2, `stage2_prod.sub` | 5 × 20 files | 1 CPU, 2500 MB, longlunch | ~30 min | ~3 |
+
+This is ~127 core-hours, or 0.04 % of the 300,000 core-hour / 30-day budget (~89,000 used by large submissions when
+checked). 100 cores at once, ~1.5 h wall. Output ~153 GB of ROOT in EOS `full_sim/neutrons_thermal_ear2_h3d82172/`
+and ~50 MB of parquet in `full_sim/angle_scale/{steps,neutrons}_ear2_h3d82172/`. A 5e9 library (500 jobs) would be
+~620 core-hours. `condor_budget size` gave VERDICT OK for the Geant4 sub; the seeds are unique and disjoint from the
+October and test seeds. On lxplus: `cd ~/condor/ntof/G4LIB1216/prod && condor_submit neutrons_prod.sub`, then
+`condor_submit stage2_prod.sub` when all 100 ROOT files are on EOS. Ops page run: `ntof/G4LIB1216`.
+
+**X17 signal samples:** Full_Geant main has `--x17-tau <ps>` (9cde1bf; 0 = prompt). Use 4.9 ps as the baseline with the
+prompt case next to it. The g4lib binary includes it.
+
+**Unreviewed risks:** the pillar cylinder shape; the rings sit 17 µm into the FR4 face (they replace FR4, not gas);
+`design/figures/` were not regenerated after 3d82172 (a sub-mm change at the edge of the strips).
+
 ## Resistive strips locked at 486 µm on 780 µm — updated 2026-12-16 (dylan-MS-7C84)
 
 **Resume:** rebuild the response kernels for 486/780 (ask Dylan first: a larger job); then the X-asymmetry test in the full simulation.
