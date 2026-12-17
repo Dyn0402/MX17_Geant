@@ -229,7 +229,7 @@ def scenario_list():
     add('P_nominal', 'P', keep_map=True)
     add('P_vertical', 'P', gravity=False)
     for bk in ('none', 'loose_noskin', 'bonded_roh', 'bonded_sandwich'):
-        add(f'P_backing_{bk}', 'P', backing=bk, keep_map=(bk == 'bonded_sandwich'))
+        add(f'P_backing_{bk}', 'P', backing=bk, keep_map=(bk in ('bonded_sandwich', 'bonded_roh', 'loose_noskin')))
     for nm, kw in (('K100', dict(K_rot=100.0)), ('K450', dict(K_rot=450.0)), ('clamped', dict(edge='clamped')),
                    ('ss', dict(edge='ss'))):
         add(f'P_edge_{nm}', 'P', keep_map=(nm in ('clamped', 'ss')), **kw)

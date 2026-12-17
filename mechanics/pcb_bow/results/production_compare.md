@@ -261,7 +261,9 @@ Each view: weighted fit w0 = c + α·s(u) (9 bins, 7 dof). det7 X (faulty half) 
 | pressure, in-plane immovable | 20 | 1.70 | 42 | 197 | 60 | 99 | 37 | 83 | 23 | 161 | 7 | 135 | 838 | 9/9 |
 | pressure, in-plane free | 5 | 1.69 | 43 | 234 | 53 | 125 | 42 | 58 | 23 | 148 | 7 | 137 | 863 | 9/9 |
 | pressure, simply supported | 7 | 1.65 | 41 | 123 | 63 | 56 | 26 | 111 | 40 | 190 | 11 | 156 | 806 | 9/9 |
-| pressure, Rohacell bonded | 15 | 1.69 | 64 | 382 | 105 | 250 | 66 | 103 | 36 | 183 | 7 | 139 | 1328 | 9/9 |
+| pressure, Rohacell + skin bonded | 15 | 1.69 | 64 | 382 | 105 | 250 | 66 | 103 | 36 | 183 | 7 | 139 | 1328 | 9/9 |
+| pressure, Rohacell glued, no skin | 10 | 1.75 | 47 | 268 | 65 | 152 | 48 | 68 | 21 | 152 | 6 | 131 | 952 | 9/9 |
+| pressure, Rohacell not glued, no skin | 7 | 1.63 | 40 | 145 | 53 | 66 | 28 | 87 | 37 | 174 | 11 | 151 | 781 | 9/9 |
 | pressure + window pull | 7 | 1.68 | 42 | 209 | 52 | 107 | 38 | 65 | 24 | 152 | 8 | 137 | 827 | 9/9 |
 | mesh tension alone, nominal edge | 0 | 0.21 | 56 | 303 | 88 | 183 | 54 | 99 | 25 | 169 | 6 | 128 | 1104 | 9/9 |
 | mesh tension alone, simply supported | 0 | 0.61 | 43 | 105 | 71 | 48 | 23 | 132 | 48 | 206 | 12 | 165 | 841 | 9/9 |
@@ -279,7 +281,9 @@ Each view: weighted fit h = c + g·u + α·h_model(u) (9 bins, 6 dof; the tilt g
 | pressure, in-plane immovable | 20 | 1.70 | 6 | 2 | 5 | 7 | 39 | 7 | 11 | 10 | 89 | 18 | 105 | 9/9 |
 | pressure, in-plane free | 5 | 1.69 | 6 | 2 | 6 | 6 | 40 | 7 | 11 | 9 | 87 | 19 | 106 | 9/9 |
 | pressure, simply supported | 7 | 1.65 | 6 | 2 | 5 | 8 | 40 | 6 | 10 | 8 | 86 | 20 | 106 | 9/9 |
-| pressure, Rohacell bonded | 15 | 1.69 | 7 | 3 | 6 | 4 | 37 | 10 | 13 | 12 | 94 | 15 | 107 | 9/9 |
+| pressure, Rohacell + skin bonded | 15 | 1.69 | 7 | 3 | 6 | 4 | 37 | 10 | 13 | 12 | 94 | 15 | 107 | 9/9 |
+| pressure, Rohacell glued, no skin | 10 | 1.75 | 6 | 2 | 6 | 6 | 39 | 8 | 11 | 10 | 90 | 17 | 106 | 9/9 |
+| pressure, Rohacell not glued, no skin | 7 | 1.63 | 6 | 2 | 5 | 8 | 41 | 6 | 10 | 8 | 85 | 21 | 107 | 9/9 |
 | pressure + window pull | 7 | 1.68 | 6 | 2 | 5 | 7 | 40 | 7 | 11 | 9 | 87 | 19 | 106 | 9/9 |
 | mesh tension alone, nominal edge | 0 | 0.21 | 7 | 3 | 6 | 5 | 37 | 9 | 12 | 12 | 93 | 16 | 106 | 9/9 |
 | mesh tension alone, simply supported | 0 | 0.61 | 6 | 2 | 5 | 8 | 39 | 6 | 10 | 8 | 86 | 20 | 105 | 9/9 |

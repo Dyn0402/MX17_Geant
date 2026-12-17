@@ -30,8 +30,9 @@ scenarios `N_*` in `production_scan.py` add the edge bracket to both (run 2026-1
 - Weight alone (bench, 0 mbar): 0.06 mm glued, 0.18 mm not glued. Mesh tension: 0.11 mm not glued (`M_noskin`); not
   computed for the glued Rohacell without skin.
 - The thinner board bows more, as it should: the 1.6 mm board (section H) gave 0.25–0.44 mm at 3 mbar.
-- Not done: the shape test (§9) for `bonded_roh`. It was run for the loose Rohacell (fits, Σχ² 811) and the glued
-  sandwich (worse, 1328).
+- Shape test (w0 route, 9 views, `results/production_compare.md` §6a): Rohacell not glued, no skin Σχ² 781; glued, no
+  skin 952; glued sandwich with skin 1328; uniform curvature 1065. The h route cannot separate them (105–107). This leans
+  toward a partial glue, but every shape is a poor fit for 63 dof.
 - Paper I v5 `A2_bow.tex` uses these numbers (2026-12-17 evening). The sections below still quote the skin rows.
 
 ## Back foil 60 µm, rerun 2026-12-17 (superseded the same evening: the skin rows no longer apply)

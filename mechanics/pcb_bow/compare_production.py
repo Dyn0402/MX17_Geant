@@ -265,7 +265,8 @@ POS = (np.linspace(30, 370, 10)[:-1] + np.linspace(30, 370, 10)[1:]) / 2 - 200.0
 SHAPES = [('parabola', 'parabola (uniform curvature)'),
           ('P_nominal', 'pressure, nominal'), ('P_inplane_immovable', 'pressure, in-plane immovable'),
           ('P_inplane_free', 'pressure, in-plane free'), ('P_edge_ss', 'pressure, simply supported'),
-          ('P_backing_bonded_sandwich', 'pressure, Rohacell bonded'), ('P_windowpull_1', 'pressure + window pull'),
+          ('P_backing_bonded_sandwich', 'pressure, Rohacell + skin bonded'),
+          ('P_backing_bonded_roh', 'pressure, Rohacell glued, no skin'), ('P_backing_loose_noskin', 'pressure, Rohacell not glued, no skin'), ('P_windowpull_1', 'pressure + window pull'),
           ('M_nominal@0', 'mesh tension alone, nominal edge'), ('M_ss@0', 'mesh tension alone, simply supported'),
           ('M_nominal@5', 'mesh tension + 5 mbar'), ('S_glued_1.17mm@5', '1.17 mm glued stiffener, pressure')]
 
