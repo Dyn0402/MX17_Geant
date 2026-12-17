@@ -434,24 +434,43 @@ struct Module {
 // at ±0.39 mm, ±1.17 mm, ..., so with the strips on the pad pitch every gap
 // lies over a pad centre, as on the June boards. n is the largest odd number
 // of whole pitches inside the print: 527 × 0.78 = 411.06 mm of the 412 mm
-// (the legacy 0.80 mm pitch gives 515, as before). The 0.47 mm left at each
-// side is envelope gas, outside the 399.36 mm active area.
-inline void BuildResistStrips(const ModuleSpec& s, const Materials& m,
-                              G4LogicalVolume* mother, double t,
-                              G4VisAttributes* vis) {
+// (the legacy 0.80 mm pitch gives 515 × 0.80 = 412.00 mm, as before).
+//
+// A G4PVReplica must fill its mother completely. The envelope is therefore
+// exactly n pitches wide in x (ResistStripSpan), and the strips run the full
+// 412 mm print in y. The 0.47 mm left at each x side of the print is built
+// by BuildModule as two plain gas boxes named "AmpGas", outside the 399.36 mm
+// active area. Until 2026-12-17 the envelope was the full 412 mm square while
+// the replica covered 411.06 mm: an electron crossing the uncovered sliver
+// was stuck there for ~6 million nanometre steps (memory up to ~6 GB per job,
+// found in the n_TOF library test cluster 4883147). With the 0.80 mm pitch
+// the replica filled the envelope exactly, so builds before 3cb5bb8 were fine.
+inline int ResistStripCount(const ModuleSpec& s) {
     const double pitch = s.pasteStripPitch_mm * mm;
     const double face  = (s.pasteFace_mm > 0 ? s.pasteFace_mm : s.ampFace_mm) * mm;
     int          n     = int(std::floor(face / pitch + 1e-9));   // 412 / 0.78 → 528
     if (n % 2 == 0) --n;                                          // → 527, strip centre on x = 0
-    const double span  = n * pitch;
+    return n;
+}
+inline double ResistStripSpan(const ModuleSpec& s) {
+    return ResistStripCount(s) * s.pasteStripPitch_mm * mm;
+}
+
+// `mother` must be ResistStripSpan(s) wide in x and the print (pasteFace) long in y.
+inline void BuildResistStrips(const ModuleSpec& s, const Materials& m,
+                              G4LogicalVolume* mother, double t,
+                              G4VisAttributes* vis) {
+    const double pitch = s.pasteStripPitch_mm * mm;
+    const int    n     = ResistStripCount(s);
+    const double lenH  = (s.pasteFace_mm > 0 ? s.pasteFace_mm : s.ampFace_mm) * mm / 2;
 
     auto* cellLV = new G4LogicalVolume(
-        new G4Box("AmpGas", pitch/2, span/2, t/2), m.gas, "AmpGas");
+        new G4Box("AmpGas", pitch/2, lenH, t/2), m.gas, "AmpGas");
     cellLV->SetVisAttributes(new G4VisAttributes(false));
     new G4PVReplica("AmpGas", cellLV, mother, kXAxis, n, pitch);
 
     auto* stripLV = new G4LogicalVolume(
-        new G4Box("ResistivePaste", s.pasteStripW_mm*mm/2, span/2, t/2),
+        new G4Box("ResistivePaste", s.pasteStripW_mm*mm/2, lenH, t/2),
         m.resPaste, "ResistivePaste");
     stripLV->SetVisAttributes(vis);
     new G4PVPlacement(nullptr, G4ThreeVector(), stripLV, "ResistivePaste",
@@ -999,10 +1018,25 @@ inline Module BuildModule(const ModuleSpec& s, const Materials& m) {
     }
     if (s.patternedResist && s.pasteStripPitch_mm > 0.0
         && s.pasteStripW_mm > 0.0 && m.gas) {
-        // Gas-filled envelope with the real ESL strips replicated inside.
-        G4LogicalVolume* env = addBox("ResistLayer", pasteH, pasteH, tPaste,
+        // Gas-filled envelope with the real ESL strips replicated inside. The
+        // envelope is exactly the replica span in x (a replica must fill its
+        // mother); the rest of the print width is two gas boxes scored as
+        // AmpGas, at the same z (see BuildResistStrips).
+        const double spanH = ResistStripSpan(s) / 2;
+        const double zEnv  = zF;
+        G4LogicalVolume* env = addBox("ResistLayer", spanH, pasteH, tPaste,
                                       m.gas, visResPaste);
         BuildResistStrips(s, m, env, tPaste, visResPaste);
+        const double sliver = pasteH - spanH;
+        if (sliver > 1e-6 * mm) {
+            auto* sLV = new G4LogicalVolume(
+                new G4Box("AmpGas", sliver/2, pasteH, tPaste/2), m.gas, "AmpGas");
+            sLV->SetVisAttributes(new G4VisAttributes(false));
+            for (double sx : {+1.0, -1.0})
+                out.pieces.push_back({sLV, G4ThreeVector(sx * (spanH + sliver/2), 0,
+                                                         zEnv + tPaste/2),
+                                      0.0, false});
+        }
     } else {
         addBox("ResistivePaste", pasteH, pasteH, tPaste, matPaste, visResPaste);
     }
