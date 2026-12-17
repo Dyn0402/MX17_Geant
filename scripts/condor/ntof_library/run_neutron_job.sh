@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# n_TOF EAR2 thermal-neutron Geant4 library, header dd2d556 (2026-12-17): one job = NEV neutrons.
+# n_TOF EAR2 thermal-neutron Geant4 library, binary 1d69adf_h281eee1 (2026-12-17, ledger audit; gas ArIso9010 = 90/10): one job = NEV neutrons.
 # Everything is written in the condor scratch dir; the ROOT file goes to EOS with eosio (xrdcp, adler32-verified),
 # which deletes the local copy. Nothing is read or written through /eos FUSE.
 #   args: <tag> <nevents> <seed> <gas> <emin_eV> <emax_eV> <eos output dir>
 set -eo pipefail
 TAG=$1; NEV=$2; SEED=$3; GAS=$4; EMIN=$5; EMAX=$6; EOSDIR=$7
 L=/afs/cern.ch/work/d/dneff/git/MX17_Full_Geant_g4lib
-EXE=$L/bin/mx17_full_sim_60077ee_hdd2d556      # frozen copy: Full_Geant 60077ee + MX17_Geant header dd2d556 (pillars 0.6 mm mask; replica fix 3d82172)
+EXE=$L/bin/mx17_full_sim_1d69adf_h281eee1      # frozen copy: Full_Geant 1d69adf (gas ArIso9010, geometry print) + MX17_Geant header 281eee1 (ledger audit 2026-12-17)
 EOSIO=/afs/cern.ch/user/d/dneff/bin/eosio
 cd "${_CONDOR_SCRATCH_DIR:-$PWD}"
 echo "node $(hostname) tag $TAG seed $SEED n $NEV gas $GAS E $EMIN-$EMAX eV start $(date)"
@@ -18,6 +18,6 @@ grep -q "Run Summary" $TAG.g4.log || { echo "no Run Summary"; tail -40 $TAG.g4.l
 if grep -q "Overlap is detected" $TAG.g4.log; then echo "geometry overlap"; grep -A6 "Overlap is detected" $TAG.g4.log | head -30; exit 1; fi
 echo "g4 done $(date); $(ls -la ${TAG}_t0.root | awk "{print \$5}") bytes"
 $EOSIO out ${TAG}_t0.root $EOSDIR/${TAG}_t0.root
-grep -v "Checking overlaps" $TAG.g4.log | head -40; echo ...; tail -15 $TAG.g4.log
+grep -v "Checking overlaps" $TAG.g4.log | head -60; echo ...; tail -15 $TAG.g4.log
 rm -f $TAG.g4.log ${TAG}_t0.root
 echo "job done $(date)"

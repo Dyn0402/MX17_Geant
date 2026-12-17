@@ -430,7 +430,16 @@ RESPONSE_STACKS["shipped"] = RESPONSE_STACKS["kapton_glue_2026-08-08"]
 RESPONSE_STACKS["production"] = RESPONSE_STACKS["prod3498A_central"]
 
 # The stack every solver default, c_prime() and prompt_sum_rule() use.
-DEFAULT_RESPONSE_STACK = "kapton_glue_2026-08-08"
+# Since 2026-12-17 it is the PRODUCTION board's central case: the insulator
+# under the resistive strips is 25 µm Upisel + 28 µm EM-528 (STATED by
+# B. Mehl; nTof_x17 docs/detector_spec/DECISIONS_LEDGER_2026-12-17.md §1).
+# Whether the 28 µm is before or after the resin fills the pad channels is
+# open; the prod3498A_thin / _thick stacks bracket it. Until 2026-12-17 the
+# default was the shipped 50 µm kapton + glue stack (70.5 µm effective),
+# which the ledger lists as superseded. Every kernel product records its own
+# stack in its metadata, so the products made on "shipped" keep reading as
+# such; MX17_RESPONSE_STACK=shipped reproduces them.
+DEFAULT_RESPONSE_STACK = "prod3498A_central"
 RESPONSE_STACK = os.environ.get("MX17_RESPONSE_STACK", DEFAULT_RESPONSE_STACK)
 if RESPONSE_STACK not in RESPONSE_STACKS:
     raise ValueError(f"MX17_RESPONSE_STACK={RESPONSE_STACK!r} is not one of "

@@ -1,5 +1,58 @@
 # Handoff
 
+## Ledger audit of the simulation; n_TOF library ready at 5e9 on binary 1d69adf_h281eee1 — 2026-12-17 (dylan-MS-7C84)
+
+**Resume:** the 5e9-neutron library is ready to submit and is NOT submitted. It waits for Dylan ("decision 3" and the
+items for him below). On lxplus: `cd ~/condor/ntof/G4LIB1216/prod && condor_submit neutrons_prod.sub`, then
+`condor_submit stage2_prod.sub` when the 500 ROOT files are on EOS.
+
+**What was audited:** every number of `AsBuiltSpec()`, the materials of MX17_Full_Geant, the library job scripts and
+the response constants, against nTof_x17 `docs/detector_spec/DECISIONS_LEDGER_2026-12-17.md` (the plan tables are
+not ground truth). The full item table is in nTof_x17 `docs/detector_spec/CHANGES_2026-12-14.md`, section
+"Ledger audit of 2026-12-17".
+
+**Found and fixed:**
+- **Gas.** `-g ArIso` in Full_Geant and mm_sim is Ar/iC4H10 **95/5**, the bench gas. The n_TOF production gas is
+  **90/10** (ledger §6). The October library and the G4LIB1216 tests/proposal all ran 95/5: drift gas 2.2 % too light
+  (1.698 vs 1.736 mg/cm3). New mixtures `ArIso9010` and `ArCO2Iso` (NSW 93/5/2, SPS CO2 epoch) in both repos
+  (Full_Geant 1d69adf, this repo 281eee1). `ArIso` and the defaults are unchanged.
+- **Ni/Au finish on L3** (Bertrand; Dylan "use Bertrand's numbers"): added as copper of equal mass in the L3 slab,
+  outside the active window. Only `MX17PCBCuOuter_L3` changes (3.250 → 3.811 g/cm3); every geometry dump is
+  byte-identical, so `design/mx17_geometry.json` is unchanged.
+- **Response default stack** is now `prod3498A_central` (25 µm Upisel + 28 µm EM-528, STATED by Bertrand); the
+  shipped 70.5 µm stack stays selectable (`MX17_RESPONSE_STACK=shipped`).
+- Stale header comments; `src/RunAction.cc` did not compile without ROOT (missing `<fstream>`).
+- Full_Geant now prints, in every job log, the gas volume fractions, the module spec and the mesh-plane distance per
+  arm. That is how the frozen binary was verified (pillars 0.6 mm, strips 486/780, mesh 3.106 g/cm3, board stack,
+  90/10). The old binaries could not be checked from their log; a constant search showed `_h3d82172` carries a
+  0.88 that `_hdd2d556` does not, consistent with the pillar fix.
+
+**lxplus:** clones MX17_Geant, x17_ill, x17_lnl, x17_nfs at 281eee1 (x17_trig left alone). g4lib clone at Full_Geant
+1d69adf, frozen binary `bin/mx17_full_sim_1d69adf_h281eee1`. 1e5-neutron check: exit 0, 232 overlap checks OK, 15 MB,
+50 s, 709 MB. Same-seed comparison with `_hdd2d556` (ArIso): 0.641 vs 0.640 hits/event; seed-to-seed spread at 1e5 is
+±5 %. `run_neutron_job.sh` EXE retargeted. The other builds that compile the header were rebuilt (see the CHANGES
+note for the list).
+
+**Production (not submitted):** `prod/neutrons_prod.sub` 500 jobs × 1e7 = 5e9, gas ArIso9010, 1 CPU / 2000 MB /
+workday, `max_materialize 250` (the n_TOF user group was at 4342 of 4364 cores), seeds unique and disjoint from 18,929
+seeds in `~/condor/**/*.sub` (`scripts/condor/ntof_library/make_prod.py`). `condor_budget size` on test 4883152:
+VERDICT OK, 620 core-hours. Output `full_sim/neutrons_thermal_ear2_h281eee1/` (~765 GB; EOS group at 19 %). Stage 2:
+25 lists × 20 files, `stage2_prod.sub` (25 jobs, under the sizing threshold), parquet in
+`full_sim/angle_scale/{steps,neutrons}_ear2_h281eee1/`.
+
+**For Dylan (the ledger leaves them open; the simulation keeps the values below):**
+1. Chamber distance: the library puts the mesh at **239.61 mm (A/C) and 239.11 mm (B/D)** from the beam axis
+   (window faces at the survey's 204.5/204.0 mm + 35.11 mm of module). The analysis uses 234.6/234.1 mm.
+2. Drift gap: 30 mm on all four arms; A measures 28.2–28.4 mm, B 31.4, C/D 29.4.
+3. Gas pressure: every gas is declared at 1 atm; CERN ambient is about 0.95 atm (Garfield used 720.8 Torr), so the
+   drift gas is about 5 % too dense. Not changed (no decision).
+4. What fills the CAD 1.70 mm slot and how the board sits on the Rohacell (glued on C, per the notebook); Rohacell
+   grade (51 assumed); pad vias not placed (open/filled is open: 9 or 29 µm of Cu-equivalent); window–cathode gap
+   filled with chamber gas (flushing open); window bulge off in the library (overpressure open); passivation bands
+   at the strip ends not placed; pillars straight kapton cylinders.
+5. Sheet resistance: no default in the digitiser (it comes with the kernel product); the solver CLI scans from 1 MΩ/□.
+   The ledger has no decided value (Stephan ~3 MΩ/□ ± 40–50 %).
+
 ## Geant4 header completed; n_TOF library test cluster and production sizing — 2026-12-17 (dylan-MS-7C84)
 
 **Resume:** the production library is ready to submit but is NOT submitted. It waits for Dylan's decision and for

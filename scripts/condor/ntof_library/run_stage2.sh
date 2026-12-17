@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Stage 2 of the n_TOF library (header 3d82172): for each line of a list file, one Geant4 ROOT file -> its prompt
+# Stage 2 of the n_TOF library (binary 1d69adf_h281eee1): for each line of a list file, one Geant4 ROOT file -> its prompt
 # DriftGas steps (arms 2, 3 = A, C) and the gap/wall reduction. Same python as the October make_ear2_subs.sh jobs
 # (~/condor/mx17_digi_steps/extract_steps.py, and reduce_gap_wall.py with the memory-light EventTree join of
 # 2026-12-17: identical output, 1.6 GB peak instead of 16 GB). The ROOT file is staged in with eosio and both
