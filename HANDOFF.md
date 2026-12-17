@@ -34,9 +34,24 @@ Dylan's decision (flushed) requires. No change.
 
 ## Ledger audit of the simulation; n_TOF library ready at 5e9 on binary 1d69adf_h281eee1 — 2026-12-17 (dylan-MS-7C84)
 
-**Resume:** the 5e9-neutron library is ready to submit and is NOT submitted. It waits for Dylan ("decision 3" and the
-items for him below). On lxplus: `cd ~/condor/ntof/G4LIB1216/prod && condor_submit neutrons_prod.sub`, then
-`condor_submit stage2_prod.sub` when the 500 ROOT files are on EOS.
+**Resume:** **DO NOT SUBMIT NOW.** Dylan, 2026-12-17 afternoon: "for today I only want to run simulations analysis on
+things that will affect Paper I. DO NOT START ON N_TOF ANALYSIS. We need to finish Paper I first." The library is not
+started until Paper I is finished. Its settings are decided (below, "Library settings for later"). The prepared
+production predates two of them (it has 30 mm drift gaps and 1 atm), so it must be regenerated before it is
+submitted; the commands were `cd ~/condor/ntof/G4LIB1216/prod && condor_submit neutrons_prod.sub`, then
+`condor_submit stage2_prod.sub`.
+
+**Library settings for later (decided by Dylan, 2026-12-17 afternoon; ledger §0 and §8; not implemented):**
+- **5 × 10⁹ neutrons**, Ar/iC₄H₁₀ **90/10** (`ArIso9010`).
+- **Chamber distance 239.61 mm (A, C) / 239.11 mm (B, D)** from the beam axis (the value the analysis audit suggests;
+  "Do the chamber distance that the analysis suggests and gives us the best data-driven & consistent results. Ask me
+  if there's a conflict."). The n_TOF analysis frame (234.6 / 234.1) moves when the n_TOF work resumes.
+- **The measured drift gap of each chamber** (A 28.2–28.4, B 31.4, C 29.4, D 29.4 mm, ledger §4), not 30 mm. Dylan
+  worries that the gap mounted vertically at n_TOF may differ from the gap measured horizontally on the bench: recheck
+  this before the production.
+- **The best estimate of the gas pressure** (CERN ambient is about 0.95 atm; Garfield used 720.8 Torr), not 1 atm.
+- Geometry as decided on 12-17: nothing in the CAD's 1.70 mm slot (the 5 mm Rohacell glued directly under the board),
+  pad vias not filled (placed in the header, section above), the 5 mm window gap holds the chamber gas (already so).
 
 **What was audited:** every number of `AsBuiltSpec()`, the materials of MX17_Full_Geant, the library job scripts and
 the response constants, against nTof_x17 `docs/detector_spec/DECISIONS_LEDGER_2026-12-17.md` (the plan tables are
@@ -72,7 +87,8 @@ VERDICT OK, 620 core-hours. Output `full_sim/neutrons_thermal_ear2_h281eee1/` (~
 25 lists × 20 files, `stage2_prod.sub` (25 jobs, under the sizing threshold), parquet in
 `full_sim/angle_scale/{steps,neutrons}_ear2_h281eee1/`.
 
-**For Dylan (the ledger leaves them open; the simulation keeps the values below):**
+**For Dylan (as of the morning of 12-17; items 1–4 were decided in the afternoon, see "Library settings for later"
+above; item 5 is still open):**
 1. Chamber distance: the library puts the mesh at **239.61 mm (A/C) and 239.11 mm (B/D)** from the beam axis
    (window faces at the survey's 204.5/204.0 mm + 35.11 mm of module). The analysis uses 234.6/234.1 mm.
 2. Drift gap: 30 mm on all four arms; A measures 28.2–28.4 mm, B 31.4, C/D 29.4.
@@ -87,8 +103,8 @@ VERDICT OK, 620 core-hours. Output `full_sim/neutrons_thermal_ear2_h281eee1/` (~
 
 ## Geant4 header completed; n_TOF library test cluster and production sizing — 2026-12-17 (dylan-MS-7C84)
 
-**Resume:** the production library is ready to submit but is NOT submitted. It waits for Dylan's decision and for
-Stephan's answer about the 1.70 mm slot under the board. If Stephan's answer changes the header, rebuild the g4lib clone
+**Resume:** superseded by the section above (Paper I first; library settings decided 12-17; the slot is settled: nothing
+fills it). If Stephan's answer changes the header, rebuild the g4lib clone
 on lxplus, freeze a new binary, change `EXE` in `run_neutron_job.sh`, and re-run a small test before production.
 
 **Header (`shared/MX17ModuleGeometry.hh`, commits 7d345c6 and 3d82172):**

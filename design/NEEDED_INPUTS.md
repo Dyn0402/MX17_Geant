@@ -16,10 +16,13 @@ answered by a new measurement: only records, Stephan, Bertrand and Dylan's decis
 made by the audit: the Ni/Au finish on L3 is placed (§6), the response model's default
 insulator is the production stack (§6), and the n_TOF gas `ArIso9010` (90/10) exists
 (the n_TOF libraries before ran the 95/5 `ArIso`). Items the ledger leaves open and the
-header keeps as assumptions: the overpressure (§2), what fills the CAD's 1.70 mm slot and
-how the board sits on the Rohacell (glue?) (§6), the Rohacell grade (§3), the pad vias (§6),
-whether the window–cathode gap is flushed, the pillar material and shape (§6d), the
-photoresist passivation bands at the strip ends (not placed), and the gas at 1 atm.
+header keeps as assumptions: the overpressure (§2), the Rohacell grade (§3), the barrel plating of the pad vias
+(20 µm, §6), the pillar material and shape (§6d), the photoresist passivation bands at the strip ends (not placed),
+and the gas at 1 atm (to become the best-estimate pressure for the n_TOF library, decided 2026-12-17, not started).
+**Settled by Dylan on 2026-12-17 afternoon (do not list as open again):** nothing fills the CAD's 1.70 mm slot (only the
+5 mm Rohacell, glued directly under the board; the model puts the board directly on the Rohacell, no glue layer); the
+pad vias are NOT filled (open, plated barrels; placed in the header in dcb8e88); the 5 mm window–cathode gap is flushed
+by the chamber gas (the model has chamber gas there).
 
 ---
 
@@ -162,18 +165,17 @@ electron's energy reaches it.
 
 **What is still open, and what is not modelled.**
 
-- *The 1.70 mm of the CAD.* Bertrand does not know what the 1.70 mm is ("May the 1,7 is the MUX board ?"). The
-  model puts the 0.53 mm board directly on the Rohacell, so the module is 1.03 mm shorter than the CAD. Whether a
-  spacer, glue or air fills the rest of the CAD slot is a question for Stephan.
+- *The 1.70 mm of the CAD* (settled). Bertrand did not know what the 1.70 mm is ("May the 1,7 is the MUX board ?").
+  Dylan decided on 2026-12-17: nothing fills it; only the 5 mm Rohacell is glued directly under the board. The model
+  puts the 0.53 mm board directly on the Rohacell, so the module is 1.03 mm shorter than the CAD. In the CAD the
+  screws close the stack by 1.17 mm, and the drift gap and the window-to-mesh distance are set by the frame.
 - *The L3 top copper.* It lies on the polyimide, outside the active window. The model keeps it under the polyimide,
   in the slab that is the prepreg inside the window (see the comment in `AsBuiltSpec()`).
 - *The Ni/Au finish* (about 5 µm Ni and 0.1 µm Au on the top copper) is placed since 2026-12-17, as copper of
   equal mass in the L3 slab (coverage factor 35.19/28 instead of 30/28). It lies outside the active window.
-- *The pad vias.* Each pad has a Ø 0.25 mm hole plated from L4 to L7 (Gerber). The barrels are not placed. Bertrand's
-  "not filled but blind" is written on the L3 → L4 row only, so whether the pad vias are open or filled is not known
-  (ledger 2026-12-17, §1), and the barrel plating (20 µm) is an assumption. Open with 20 µm of plating they are about
-  9 µm of full-sheet copper over the active area (0.06 % of a radiation length, +16 % of the board copper); filled,
-  about 29 µm. This is listed for Dylan and Bertrand, not modelled.
+- *The pad vias.* Each pad has a Ø 0.25 mm hole plated from L4 to L7 (Gerber). **They are NOT filled** (Dylan,
+  2026-12-17: "We have already established that pad vias are NOT filled"): open, plated barrels. The barrels are
+  placed in the header since dcb8e88 (see `HANDOFF.md`). Only the barrel plating (20 µm) is an assumption.
 - *The response model* uses the production insulator by default since 2026-12-17: 25 µm of polyimide and 28 µm of
   prepreg (`prod3498A_central`, 53 µm; the ledger value, STATED by Bertrand). The 50 µm kapton + 18.8 µm glue stack
   (70.5 µm effective) of the shipped kernels stays selectable (`MX17_RESPONSE_STACK=shipped`), and every product
