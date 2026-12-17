@@ -9,7 +9,7 @@ and caches each scenario in results/cache_prod/ (git-ignored like results/cache/
 
 Nominal model (each group varies one thing around it):
   board      production layers (production_board.py), FR4 20 GPa, polyimide 2.5 GPa, copper smeared by coverage
-  backing    Rohacell 51, 5 mm, with the 25 um mylar skin on its far face, loose on the board (shared deflection,
+  backing    Rohacell 51, 5 mm, with the 60 um mylar skin (25 um until 2026-12-17) on its far face, loose on the board (shared deflection,
              no shear transfer)
   edge       rotational spring K = 200 N m/m at the 402 mm support-plate aperture (edge1d_thin.py: 100 with only the
              board restraining the rim, 440 if board and foam lift together)
@@ -43,7 +43,7 @@ from plate import Plate, layer_props, fit_depth
 import scenarios as S
 
 RES = os.path.join(HERE, 'results')
-CACHE = os.path.join(RES, 'cache_prod')
+CACHE = os.path.join(RES, 'cache_prod' if abs(S.T_MY - 25e-6) < 1e-9 else f'cache_prod_skin{S.T_MY * 1e6:.0f}')
 P_MBAR = [0, 0.5, 1, 2, 3, 4, 5, 7, 10, 15, 20]
 K_NOM, KIP_NOM = 200.0, 3e7
 T_MESH = 1200.0                        # N/m: 12 N/cm, all five chambers (Stephan, CONSTRUCTION_DOSSIER.md)

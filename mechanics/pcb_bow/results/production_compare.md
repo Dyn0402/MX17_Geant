@@ -73,67 +73,67 @@ Smallest scaled eigenvalue of the tangent stiffness over all convergence runs: 3
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | no backing (board alone) | 0.33 | 0.89 | 1.30 | 1.53 | 1.92 | 2.41 | 3.92 | 3008 | 2.4 | 6.8 | 17.5 |
 | Rohacell loose, no skin | 0.18 | 0.74 | 1.18 | 1.44 | 1.86 | 2.36 | 3.60 | 2520 | 3.1 | 7.9 | 18.6 |
-| Rohacell + skin loose (nominal) | 0.13 | 0.65 | 1.11 | 1.38 | 1.81 | 2.33 | 3.46 | 2340 | 3.6 | 8.6 | 19.3 |
-| Rohacell bonded, no skin | 0.06 | 0.43 | 0.93 | 1.25 | 1.75 | 2.33 | 3.20 | 2560 | 4.6 | 9.4 | 19.3 |
-| Rohacell + skin bonded | 0.03 | 0.26 | 0.68 | 1.00 | 1.55 | 2.20 | 2.60 | 2185 | 6.6 | 12.0 | >20 |
+| Rohacell + skin loose (nominal) | 0.11 | 0.59 | 1.05 | 1.33 | 1.77 | 2.30 | 3.35 | 2211 | 4.0 | 9.1 | >20 |
+| Rohacell bonded, no skin | 0.06 | 0.43 | 0.94 | 1.25 | 1.75 | 2.33 | 3.20 | 2561 | 4.6 | 9.4 | 19.3 |
+| Rohacell + skin bonded | 0.02 | 0.17 | 0.47 | 0.75 | 1.30 | 2.00 | 1.96 | 1830 | 9.0 | 15.1 | >20 |
 
 ### Edge rotation
 
 | scenario | weight only | 1 mbar | 3 mbar | 5 mbar | 10 mbar | 20 mbar | centre @ 5 mbar | N_edge @ 20 mbar (N/m) | Δp for 1.2 mm | 1.7 mm | 2.3 mm |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| clamped | 0.11 | 0.60 | 1.05 | 1.32 | 1.76 | 2.30 | 3.28 | 2131 | 4.0 | 9.2 | >20 |
-| K = 450 N·m/m | 0.12 | 0.62 | 1.08 | 1.35 | 1.79 | 2.32 | 3.37 | 2235 | 3.8 | 8.8 | 19.6 |
-| K = 200 (nominal) | 0.13 | 0.65 | 1.11 | 1.38 | 1.81 | 2.33 | 3.46 | 2340 | 3.6 | 8.6 | 19.3 |
-| K = 100 | 0.14 | 0.69 | 1.14 | 1.41 | 1.83 | 2.34 | 3.57 | 2475 | 3.4 | 8.2 | 19.1 |
-| simply supported | 0.30 | 0.86 | 1.26 | 1.49 | 1.87 | 2.33 | 3.93 | 2982 | 2.6 | 7.5 | 19.2 |
+| clamped | 0.09 | 0.52 | 0.97 | 1.25 | 1.70 | 2.24 | 3.13 | 1956 | 4.6 | 10.0 | >20 |
+| K = 450 N·m/m | 0.10 | 0.56 | 1.02 | 1.29 | 1.74 | 2.28 | 3.24 | 2085 | 4.3 | 9.5 | >20 |
+| K = 200 (nominal) | 0.11 | 0.59 | 1.05 | 1.33 | 1.77 | 2.30 | 3.35 | 2211 | 4.0 | 9.1 | >20 |
+| K = 100 | 0.12 | 0.63 | 1.10 | 1.37 | 1.80 | 2.31 | 3.48 | 2366 | 3.7 | 8.7 | 19.7 |
+| simply supported | 0.26 | 0.83 | 1.24 | 1.47 | 1.85 | 2.32 | 3.86 | 2880 | 2.8 | 7.7 | 19.5 |
 
 ### In-plane restraint of the edge
 
 | scenario | weight only | 1 mbar | 3 mbar | 5 mbar | 10 mbar | 20 mbar | centre @ 5 mbar | N_edge @ 20 mbar (N/m) | Δp for 1.2 mm | 1.7 mm | 2.3 mm |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| immovable | 0.13 | 0.54 | 0.87 | 1.06 | 1.36 | 1.71 | 2.67 | 5429 | 7.1 | 19.5 | >20 |
-| k_ip = 3×10⁸ N/m² | 0.13 | 0.57 | 0.92 | 1.12 | 1.45 | 1.83 | 2.83 | 4595 | 6.0 | 16.1 | >20 |
-| k_ip = 1×10⁸ | 0.13 | 0.60 | 0.99 | 1.21 | 1.57 | 2.00 | 3.06 | 3654 | 4.9 | 12.6 | >20 |
-| k_ip = 3×10⁷ (nominal: frame bending) | 0.13 | 0.65 | 1.11 | 1.38 | 1.81 | 2.33 | 3.46 | 2340 | 3.6 | 8.6 | 19.3 |
-| k_ip = 1×10⁷ | 0.13 | 0.69 | 1.22 | 1.54 | 2.07 | 2.71 | 3.86 | 1293 | 2.9 | 6.3 | 13.2 |
-| k_ip = 3×10⁶ | 0.13 | 0.72 | 1.30 | 1.68 | 2.30 | 3.08 | 4.19 | 562 | 2.6 | 5.2 | 10.0 |
-| free to slide | 0.13 | 0.74 | 1.38 | 1.80 | 2.56 | 3.58 | 4.50 | 4 | 2.4 | 4.5 | 8.1 |
-| bonded, immovable | 0.03 | 0.20 | 0.48 | 0.69 | 1.06 | 1.50 | 1.81 | 5456 | 12.9 | >20 | >20 |
-| bonded, free | 0.05 | 0.33 | 0.83 | 1.22 | 1.93 | 2.89 | 3.16 | 568 | 4.9 | 8.2 | 13.5 |
+| immovable | 0.11 | 0.51 | 0.84 | 1.03 | 1.34 | 1.70 | 2.62 | 5273 | 7.4 | 19.9 | >20 |
+| k_ip = 3×10⁸ N/m² | 0.11 | 0.53 | 0.89 | 1.10 | 1.43 | 1.82 | 2.78 | 4441 | 6.3 | 16.5 | >20 |
+| k_ip = 1×10⁸ | 0.11 | 0.55 | 0.95 | 1.18 | 1.55 | 1.98 | 2.98 | 3506 | 5.2 | 13.1 | >20 |
+| k_ip = 3×10⁷ (nominal: frame bending) | 0.11 | 0.59 | 1.05 | 1.33 | 1.77 | 2.30 | 3.35 | 2211 | 4.0 | 9.1 | >20 |
+| k_ip = 1×10⁷ | 0.11 | 0.62 | 1.15 | 1.47 | 2.00 | 2.65 | 3.70 | 1199 | 3.3 | 6.9 | 14.1 |
+| k_ip = 3×10⁶ | 0.11 | 0.64 | 1.22 | 1.59 | 2.21 | 2.99 | 3.99 | 514 | 2.9 | 5.8 | 11.0 |
+| free to slide | 0.11 | 0.65 | 1.28 | 1.69 | 2.43 | 3.42 | 4.24 | 8 | 2.7 | 5.0 | 9.0 |
+| bonded, immovable | 0.02 | 0.12 | 0.32 | 0.50 | 0.85 | 1.31 | 1.32 | 4874 | 17.4 | >20 | >20 |
+| bonded, free | 0.03 | 0.23 | 0.62 | 0.96 | 1.63 | 2.56 | 2.49 | 497 | 6.7 | 10.7 | 16.9 |
 
 ### Window pull on the frame
 
 | scenario | weight only | 1 mbar | 3 mbar | 5 mbar | 10 mbar | 20 mbar | centre @ 5 mbar | N_edge @ 20 mbar (N/m) | Δp for 1.2 mm | 1.7 mm | 2.3 mm |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| none | 0.13 | 0.65 | 1.11 | 1.38 | 1.81 | 2.33 | 3.46 | 2340 | 3.6 | 8.6 | 19.3 |
-| half of the window pull reaches the board edge | 0.13 | 0.68 | 1.16 | 1.44 | 1.90 | 2.44 | 3.62 | 1866 | 3.3 | 7.6 | 17.1 |
-| all of it | 0.13 | 0.71 | 1.22 | 1.51 | 1.98 | 2.54 | 3.79 | 1409 | 2.9 | 6.7 | 15.1 |
-| all of it, k_ip 1×10⁷, K = 100 | 0.15 | 0.77 | 1.33 | 1.67 | 2.21 | 2.86 | 4.20 | 975 | 2.4 | 5.3 | 11.3 |
+| none | 0.11 | 0.59 | 1.05 | 1.33 | 1.77 | 2.30 | 3.35 | 2211 | 4.0 | 9.1 | >20 |
+| half of the window pull reaches the board edge | 0.11 | 0.62 | 1.10 | 1.39 | 1.85 | 2.40 | 3.51 | 1721 | 3.6 | 8.1 | 17.9 |
+| all of it | 0.11 | 0.65 | 1.16 | 1.46 | 1.94 | 2.50 | 3.67 | 1247 | 3.3 | 7.2 | 15.9 |
+| all of it, k_ip 1×10⁷, K = 100 | 0.12 | 0.70 | 1.27 | 1.61 | 2.15 | 2.80 | 4.06 | 882 | 2.7 | 5.8 | 12.0 |
 
 ### Orientation
 
 | scenario | weight only | 1 mbar | 3 mbar | 5 mbar | 10 mbar | 20 mbar | centre @ 5 mbar | N_edge @ 20 mbar (N/m) | Δp for 1.2 mm | 1.7 mm | 2.3 mm |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| bench, cathode up (weight adds) | 0.13 | 0.65 | 1.11 | 1.38 | 1.81 | 2.33 | 3.46 | 2340 | 3.6 | 8.6 | 19.3 |
-| n_TOF, vertical (no weight term) | 0.00 | 0.59 | 1.08 | 1.36 | 1.80 | 2.33 | 3.42 | 2326 | 3.8 | 8.7 | 19.5 |
+| bench, cathode up (weight adds) | 0.11 | 0.59 | 1.05 | 1.33 | 1.77 | 2.30 | 3.35 | 2211 | 4.0 | 9.1 | >20 |
+| n_TOF, vertical (no weight term) | 0.00 | 0.53 | 1.03 | 1.31 | 1.76 | 2.29 | 3.30 | 2197 | 4.1 | 9.3 | >20 |
 
 ### Materials
 
 | scenario | weight only | 1 mbar | 3 mbar | 5 mbar | 10 mbar | 20 mbar | centre @ 5 mbar | N_edge @ 20 mbar (N/m) | Δp for 1.2 mm | 1.7 mm | 2.3 mm |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| nominal | 0.13 | 0.65 | 1.11 | 1.38 | 1.81 | 2.33 | 3.46 | 2340 | 3.6 | 8.6 | 19.3 |
-| FR4 17 GPa | 0.13 | 0.66 | 1.12 | 1.40 | 1.84 | 2.36 | 3.51 | 2343 | 3.5 | 8.3 | 18.6 |
-| FR4 24 GPa | 0.13 | 0.64 | 1.09 | 1.36 | 1.78 | 2.29 | 3.40 | 2333 | 3.8 | 8.9 | >20 |
-| polyimide 9 GPa | 0.13 | 0.64 | 1.10 | 1.37 | 1.80 | 2.32 | 3.44 | 2336 | 3.7 | 8.7 | 19.5 |
-| Rohacell 31 | 0.16 | 0.72 | 1.17 | 1.44 | 1.86 | 2.37 | 3.59 | 2510 | 3.2 | 7.9 | 18.5 |
-| mesh as a face sheet (A = 8.6×10⁵ N/m) | 0.12 | 0.63 | 1.08 | 1.36 | 1.79 | 2.31 | 3.41 | 2312 | 3.8 | 8.9 | 19.9 |
+| nominal | 0.11 | 0.59 | 1.05 | 1.33 | 1.77 | 2.30 | 3.35 | 2211 | 4.0 | 9.1 | >20 |
+| FR4 17 GPa | 0.11 | 0.60 | 1.07 | 1.35 | 1.79 | 2.33 | 3.40 | 2213 | 3.9 | 8.8 | 19.4 |
+| FR4 24 GPa | 0.11 | 0.58 | 1.04 | 1.31 | 1.74 | 2.26 | 3.30 | 2206 | 4.1 | 9.5 | >20 |
+| polyimide 9 GPa | 0.11 | 0.59 | 1.05 | 1.32 | 1.76 | 2.29 | 3.34 | 2208 | 4.0 | 9.2 | >20 |
+| Rohacell 31 | 0.14 | 0.68 | 1.13 | 1.40 | 1.83 | 2.34 | 3.50 | 2393 | 3.5 | 8.3 | 19.1 |
+| mesh as a face sheet (A = 8.6×10⁵ N/m) | 0.10 | 0.57 | 1.03 | 1.31 | 1.75 | 2.27 | 3.30 | 2189 | 4.1 | 9.4 | >20 |
 
 ### Brackets
 
 | scenario | weight only | 1 mbar | 3 mbar | 5 mbar | 10 mbar | 20 mbar | centre @ 5 mbar | N_edge @ 20 mbar (N/m) | Δp for 1.2 mm | 1.7 mm | 2.3 mm |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| stiffest: bonded, K = 450, immovable | 0.03 | 0.19 | 0.48 | 0.69 | 1.05 | 1.50 | 1.80 | 5402 | 12.9 | >20 | >20 |
-| nominal | 0.13 | 0.65 | 1.11 | 1.38 | 1.81 | 2.33 | 3.46 | 2340 | 3.6 | 8.6 | 19.3 |
+| stiffest: bonded, K = 450, immovable | 0.02 | 0.12 | 0.32 | 0.50 | 0.85 | 1.31 | 1.31 | 4827 | 17.4 | >20 | >20 |
+| nominal | 0.11 | 0.59 | 1.05 | 1.33 | 1.77 | 2.30 | 3.35 | 2211 | 4.0 | 9.1 | >20 |
 | softest: foam without skin, K = 100, free in-plane | 0.20 | 0.92 | 1.61 | 2.07 | 2.88 | 3.96 | 5.21 | -4 | 1.7 | 3.4 | 6.3 |
 
 N_edge is the board's normal membrane force at the mid-side edge at the last pressure point. For "free" it is the force in the first cell row, which is not zero because a dished square plate develops hoop forces.
@@ -142,18 +142,18 @@ N_edge is the board's normal membrane force at the mid-side edge at the last pre
 
 | bond | depth @ 1 mbar | @ 3 mbar | @ 5 mbar | @ 10 mbar | stiffening captured (3 mbar) |
 |---|---|---|---|---|---|
-| loose (k = 0) | 0.65 | 1.11 | 1.38 | 1.81 | 0 % |
-| full face, soft PSA k = 1e8 N/m³ | 0.43 | 0.92 | 1.24 | 1.72 | 43 % |
-| full face, PSA k = 1e9 | 0.29 | 0.74 | 1.07 | 1.62 | 86 % |
-| full face, PSA k = 1e10 | 0.27 | 0.69 | 1.02 | 1.57 | 98 % |
-| bonded in a 25 mm band at the aperture edge only | 0.56 | 1.03 | 1.32 | 1.78 | 18 % |
-| bonded in a 60 mm band at the aperture edge only | 0.37 | 0.80 | 1.10 | 1.60 | 71 % |
-| bonded, centre r < 100 mm unstuck | 0.27 | 0.69 | 1.01 | 1.55 | 97 % |
-| bonded, centre r < 150 mm unstuck | 0.36 | 0.79 | 1.08 | 1.59 | 75 % |
-| bonded only in a central r < 100 mm patch | 0.49 | 0.98 | 1.27 | 1.73 | 29 % |
-| tape strips 50 mm wide every 100 mm | 0.29 | 0.74 | 1.06 | 1.60 | 87 % |
-| tape strips 25 mm wide every 134 mm | 0.36 | 0.84 | 1.15 | 1.67 | 63 % |
-| rigid full-face bond | 0.26 | 0.68 | 1.00 | 1.55 | 100 % |
+| loose (k = 0) | 0.59 | 1.05 | 1.33 | 1.77 | 0 % |
+| full face, soft PSA k = 1e8 N/m³ | 0.33 | 0.79 | 1.11 | 1.62 | 45 % |
+| full face, PSA k = 1e9 | 0.20 | 0.53 | 0.84 | 1.40 | 89 % |
+| full face, PSA k = 1e10 | 0.17 | 0.48 | 0.76 | 1.32 | 98 % |
+| bonded in a 25 mm band at the aperture edge only | 0.48 | 0.94 | 1.23 | 1.70 | 19 % |
+| bonded in a 60 mm band at the aperture edge only | 0.28 | 0.66 | 0.94 | 1.43 | 68 % |
+| bonded, centre r < 100 mm unstuck | 0.18 | 0.49 | 0.77 | 1.31 | 96 % |
+| bonded, centre r < 150 mm unstuck | 0.27 | 0.64 | 0.91 | 1.41 | 72 % |
+| bonded only in a central r < 100 mm patch | 0.40 | 0.87 | 1.17 | 1.65 | 31 % |
+| tape strips 50 mm wide every 100 mm | 0.20 | 0.53 | 0.83 | 1.38 | 90 % |
+| tape strips 25 mm wide every 134 mm | 0.26 | 0.66 | 0.97 | 1.50 | 68 % |
+| rigid full-face bond | 0.17 | 0.47 | 0.75 | 1.30 | 100 % |
 
 ## 4. Mesh tension 12 N/cm as an eccentric moment m = T·e
 
@@ -161,21 +161,21 @@ e = 0.400 mm (mesh mid-plane above the board's neutral surface), m = 0.480 N·m/
 
 | scenario | depth @ 0 mbar | @ 3 mbar | @ 5 mbar | @ 10 mbar | added @ 3 mbar | added @ 10 mbar | centre @ 0 mbar | min eigenvalue |
 |---|---|---|---|---|---|---|---|---|
-| nominal (K = 200, k_ip 3×10⁷, loose) | 0.24 | 1.13 | 1.39 | 1.82 | 0.02 | 0.01 | 0.65 | 3.3e-04 |
-| nominal, vertical | 0.12 | 1.11 | 1.38 | 1.81 | 0.02 | 0.01 | 0.34 | 3.3e-04 |
-| T = 6 N/cm | 0.19 | 1.12 | 1.39 | 1.81 | 0.01 | 0.00 | 0.50 | 3.3e-04 |
-| mesh also as a face sheet | 0.23 | 1.11 | 1.37 | 1.79 | 0.02 | 0.01 | 0.62 | 3.1e-04 |
-| K = 450 | 0.20 | 1.10 | 1.36 | 1.80 | 0.02 | 0.01 | 0.53 | 3.3e-04 |
-| K = 100 | 0.30 | 1.17 | 1.42 | 1.84 | 0.03 | 0.00 | 0.82 | 3.4e-04 |
-| clamped | 0.11 | 1.05 | 1.32 | 1.76 | -0.00 | 0.00 | 0.30 | 3.4e-04 |
-| simply supported | 0.63 | 1.28 | 1.50 | 1.86 | 0.02 | -0.01 | 1.70 | 3.6e-04 |
-| in-plane immovable | 0.22 | 0.88 | 1.06 | 1.35 | 0.01 | -0.00 | 0.60 | 5.1e-04 |
-| in-plane free | 0.25 | 1.43 | 1.85 | 2.59 | 0.05 | 0.03 | 0.67 | 1.2e-04 |
-| K = 100, in-plane free | 0.33 | 1.54 | 1.97 | 2.73 | – | – | 0.87 | 1.2e-04 |
-| Rohacell + skin bonded | 0.08 | 0.73 | 1.04 | 1.58 | 0.05 | 0.03 | 0.22 | 4.9e-06 |
+| nominal (K = 200, k_ip 3×10⁷, loose) | 0.21 | 1.08 | 1.35 | 1.78 | 0.03 | 0.01 | 0.57 | 2.7e-04 |
+| nominal, vertical | 0.11 | 1.05 | 1.33 | 1.77 | 0.03 | 0.01 | 0.31 | 2.7e-04 |
+| T = 6 N/cm | 0.16 | 1.07 | 1.34 | 1.77 | 0.01 | 0.00 | 0.43 | 2.7e-04 |
+| mesh also as a face sheet | 0.21 | 1.06 | 1.33 | 1.76 | 0.03 | 0.01 | 0.56 | 2.5e-04 |
+| K = 450 | 0.17 | 1.04 | 1.31 | 1.75 | 0.02 | 0.01 | 0.45 | 2.7e-04 |
+| K = 100 | 0.28 | 1.13 | 1.39 | 1.81 | 0.03 | 0.01 | 0.75 | 2.7e-04 |
+| clamped | 0.09 | 0.97 | 1.25 | 1.70 | -0.00 | 0.00 | 0.24 | 2.7e-04 |
+| simply supported | 0.61 | 1.27 | 1.49 | 1.85 | 0.03 | -0.00 | 1.63 | 2.9e-04 |
+| in-plane immovable | 0.20 | 0.85 | 1.04 | 1.34 | 0.01 | -0.00 | 0.54 | 4.0e-04 |
+| in-plane free | 0.22 | 1.33 | 1.74 | 2.46 | 0.05 | 0.03 | 0.59 | 1.1e-04 |
+| K = 100, in-plane free | 0.29 | 1.45 | 1.87 | 2.62 | – | – | 0.79 | 1.0e-04 |
+| Rohacell + skin bonded | 0.06 | 0.51 | 0.79 | 1.33 | 0.04 | 0.03 | 0.16 | 3.6e-06 |
 | Rohacell without skin | 0.29 | 1.20 | 1.45 | 1.86 | 0.02 | 0.00 | 0.79 | 4.9e-04 |
 | no backing | 0.42 | 1.29 | 1.53 | 1.91 | -0.00 | -0.01 | 1.15 | 6.6e-04 |
-| simply supported, in-plane free | 0.99 | 2.21 | 2.65 | 3.43 | – | – | 2.63 | 9.4e-05 |
+| simply supported, in-plane free | 0.89 | 2.10 | 2.55 | 3.32 | – | – | 2.36 | 8.5e-05 |
 | no backing, simply supported, in-plane free | 1.40 | 2.60 | 3.04 | 3.77 | – | – | 4.10 | 8.7e-05 |
 
 One shape or several (`bistability.py`): each case solved from five starting shapes (none, a ±2 mm near-cylinder that vanishes on the edges, a ±2 mm dome). "States" counts the distinct converged depths (to 1 µm); diverged starts are listed separately.
@@ -232,21 +232,21 @@ One shape or several (`bistability.py`): each case solved from five starting sha
 
 | stiffener | in-plane | D of board + glued stiffener (N·m) | weight only | 1 mbar | 3 mbar | 5 mbar | 10 mbar | 20 mbar | Δp for 1.2 mm | 1.7 mm |
 |---|---|---|---|---|---|---|---|---|---|---|
-| none (0.50 mm board on the foam) | k_ip 3×10⁷ | 0.30 | 0.13 | 0.65 | 1.11 | 1.38 | 1.81 | 2.33 | 3.6 | 8.6 |
-| none | free | 0.30 | 0.13 | 0.74 | 1.38 | 1.80 | 2.56 | 3.58 | 2.4 | 4.5 |
-| 0.20 mm FR4, glued | k_ip 3×10⁷ | 0.76 | 0.13 | 0.59 | 1.03 | 1.29 | 1.72 | 2.22 | 4.3 | 9.8 |
-| 0.20 mm FR4, glued | free | 0.76 | 0.13 | 0.65 | 1.23 | 1.62 | 2.30 | 3.23 | 2.9 | 5.6 |
-| 0.20 mm FR4, loose | k_ip 3×10⁷ | 0.30 | 0.16 | 0.62 | 1.02 | 1.26 | 1.63 | 2.09 | 4.5 | 11.4 |
-| 0.20 mm FR4, loose | free | 0.30 | 0.16 | 0.72 | 1.31 | 1.70 | 2.41 | 3.35 | 2.6 | 5.0 |
-| 0.60 mm FR4, glued | k_ip 3×10⁷ | 2.91 | 0.10 | 0.43 | 0.84 | 1.10 | 1.52 | 2.03 | 6.2 | 13.5 |
-| 0.60 mm FR4, glued | free | 2.91 | 0.10 | 0.45 | 0.93 | 1.26 | 1.85 | 2.64 | 4.6 | 8.7 |
-| 0.60 mm FR4, loose | k_ip 3×10⁷ | 0.30 | 0.18 | 0.57 | 0.93 | 1.15 | 1.50 | 1.93 | 5.7 | 14.7 |
-| 0.60 mm FR4, loose | free | 0.30 | 0.18 | 0.65 | 1.16 | 1.51 | 2.12 | 2.96 | 3.2 | 6.6 |
-| 1.17 mm FR4, glued | k_ip 3×10⁷ | 10.03 | 0.07 | 0.26 | 0.57 | 0.80 | 1.22 | 1.74 | 9.7 | 19.2 |
-| 1.17 mm FR4, glued | free | 10.03 | 0.07 | 0.26 | 0.59 | 0.86 | 1.36 | 2.04 | 8.4 | 15.0 |
-| 1.17 mm FR4, loose | k_ip 3×10⁷ | 0.30 | 0.13 | 0.42 | 0.77 | 0.98 | 1.34 | 1.77 | 8.1 | 18.5 |
-| 1.17 mm FR4, loose | free | 0.30 | 0.14 | 0.45 | 0.87 | 1.16 | 1.68 | 2.39 | 5.3 | 10.2 |
-| 1.17 mm glued + mesh tension 12 N/cm | k_ip 3×10⁷ | 10.03 | 0.13 | 0.31 | 0.61 | 0.84 | 1.25 | 1.76 | 9.4 | 18.9 |
+| none (0.50 mm board on the foam) | k_ip 3×10⁷ | 0.30 | 0.11 | 0.59 | 1.05 | 1.33 | 1.77 | 2.30 | 4.0 | 9.1 |
+| none | free | 0.30 | 0.11 | 0.65 | 1.28 | 1.69 | 2.43 | 3.42 | 2.7 | 5.0 |
+| 0.20 mm FR4, glued | k_ip 3×10⁷ | 0.76 | 0.11 | 0.54 | 0.98 | 1.25 | 1.68 | 2.19 | 4.6 | 10.4 |
+| 0.20 mm FR4, glued | free | 0.76 | 0.11 | 0.59 | 1.15 | 1.54 | 2.21 | 3.12 | 3.2 | 6.2 |
+| 0.20 mm FR4, loose | k_ip 3×10⁷ | 0.30 | 0.13 | 0.57 | 0.98 | 1.22 | 1.61 | 2.07 | 4.8 | 12.0 |
+| 0.20 mm FR4, loose | free | 0.30 | 0.13 | 0.65 | 1.22 | 1.61 | 2.29 | 3.21 | 2.9 | 5.7 |
+| 0.60 mm FR4, glued | k_ip 3×10⁷ | 2.91 | 0.10 | 0.41 | 0.81 | 1.07 | 1.49 | 2.00 | 6.5 | 14.0 |
+| 0.60 mm FR4, glued | free | 2.91 | 0.10 | 0.43 | 0.89 | 1.22 | 1.81 | 2.59 | 4.9 | 9.1 |
+| 0.60 mm FR4, loose | k_ip 3×10⁷ | 0.30 | 0.16 | 0.53 | 0.90 | 1.12 | 1.48 | 1.91 | 6.1 | 15.1 |
+| 0.60 mm FR4, loose | free | 0.30 | 0.16 | 0.59 | 1.10 | 1.44 | 2.04 | 2.86 | 3.6 | 7.2 |
+| 1.17 mm FR4, glued | k_ip 3×10⁷ | 10.03 | 0.07 | 0.25 | 0.56 | 0.79 | 1.21 | 1.73 | 9.9 | 19.5 |
+| 1.17 mm FR4, glued | free | 10.03 | 0.07 | 0.25 | 0.58 | 0.84 | 1.34 | 2.02 | 8.6 | 15.3 |
+| 1.17 mm FR4, loose | k_ip 3×10⁷ | 0.30 | 0.13 | 0.41 | 0.75 | 0.96 | 1.32 | 1.75 | 8.3 | 18.7 |
+| 1.17 mm FR4, loose | free | 0.30 | 0.13 | 0.43 | 0.84 | 1.13 | 1.65 | 2.35 | 5.6 | 10.7 |
+| 1.17 mm glued + mesh tension 12 N/cm | k_ip 3×10⁷ | 10.03 | 0.13 | 0.31 | 0.60 | 0.83 | 1.23 | 1.74 | 9.6 | 19.2 |
 
 For comparison, the 1.6 mm study (real_edge.py, K = 1113 N·m/m, immovable): loose 0.06, 0.21, 0.44, 0.59, 0.86 mm and bonded 0.03, 0.11, 0.25, 0.38, 0.64 mm at 0 / 1 / 3 / 5 / 10 mbar.
 
@@ -257,16 +257,16 @@ Each view: weighted fit w0 = c + α·s(u) (9 bins, 7 dof). det7 X (faulty half) 
 | shape | Δp (mbar) | model depth | det2 X | det2 Y | det3 X | det3 Y | det4 X | det4 Y | det6 X | det6 Y | det7 X | det7 Y | Σχ² (9 views) | views with α > 0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | parabola (uniform curvature) |  |  | 54 | 285 | 86 | 168 | 51 | 101 | 24 | 169 | 6 | 127 | 1065 | 9/9 |
-| pressure, nominal | 10 | 1.81 | 40 | 163 | 52 | 77 | 31 | 80 | 31 | 166 | 9 | 145 | 786 | 9/9 |
-| pressure, in-plane immovable | 20 | 1.71 | 42 | 181 | 60 | 89 | 34 | 87 | 25 | 165 | 8 | 138 | 822 | 9/9 |
-| pressure, in-plane free | 4 | 1.61 | 42 | 220 | 50 | 115 | 40 | 58 | 25 | 149 | 8 | 139 | 838 | 9/9 |
-| pressure, simply supported | 7 | 1.66 | 42 | 106 | 66 | 48 | 23 | 122 | 48 | 201 | 12 | 164 | 819 | 9/9 |
-| pressure, Rohacell bonded | 10 | 1.55 | 61 | 367 | 97 | 237 | 64 | 94 | 33 | 176 | 7 | 138 | 1265 | 9/9 |
-| pressure + window pull | 7 | 1.73 | 40 | 173 | 50 | 83 | 33 | 73 | 31 | 161 | 9 | 145 | 788 | 9/9 |
-| mesh tension alone, nominal edge | 0 | 0.24 | 56 | 305 | 88 | 184 | 54 | 98 | 25 | 169 | 6 | 128 | 1108 | 9/9 |
-| mesh tension alone, simply supported | 0 | 0.63 | 45 | 74 | 79 | 37 | 19 | 157 | 65 | 233 | 15 | 185 | 893 | 9/9 |
-| mesh tension + 5 mbar | 5 | 1.39 | 42 | 216 | 55 | 112 | 39 | 68 | 22 | 153 | 7 | 135 | 843 | 9/9 |
-| 1.17 mm glued stiffener, pressure | 5 | 0.80 | 65 | 383 | 108 | 252 | 66 | 110 | 37 | 186 | 8 | 138 | 1346 | 9/9 |
+| pressure, nominal | 10 | 1.77 | 41 | 193 | 53 | 96 | 36 | 71 | 25 | 157 | 8 | 138 | 811 | 9/9 |
+| pressure, in-plane immovable | 20 | 1.70 | 42 | 197 | 60 | 99 | 37 | 83 | 23 | 161 | 7 | 135 | 838 | 9/9 |
+| pressure, in-plane free | 5 | 1.69 | 43 | 234 | 53 | 125 | 42 | 58 | 23 | 148 | 7 | 137 | 863 | 9/9 |
+| pressure, simply supported | 7 | 1.65 | 41 | 123 | 63 | 56 | 26 | 111 | 40 | 190 | 11 | 156 | 806 | 9/9 |
+| pressure, Rohacell bonded | 15 | 1.69 | 64 | 382 | 105 | 250 | 66 | 103 | 36 | 183 | 7 | 139 | 1328 | 9/9 |
+| pressure + window pull | 7 | 1.68 | 42 | 209 | 52 | 107 | 38 | 65 | 24 | 152 | 8 | 137 | 827 | 9/9 |
+| mesh tension alone, nominal edge | 0 | 0.21 | 56 | 303 | 88 | 183 | 54 | 99 | 25 | 169 | 6 | 128 | 1104 | 9/9 |
+| mesh tension alone, simply supported | 0 | 0.61 | 43 | 105 | 71 | 48 | 23 | 132 | 48 | 206 | 12 | 165 | 841 | 9/9 |
+| mesh tension + 5 mbar | 5 | 1.35 | 45 | 251 | 62 | 138 | 45 | 68 | 21 | 151 | 6 | 132 | 912 | 9/9 |
+| 1.17 mm glued stiffener, pressure | 5 | 0.79 | 65 | 384 | 109 | 253 | 67 | 111 | 38 | 187 | 8 | 138 | 1353 | 9/9 |
 
 ## 6b. Shape test, h route: measured profiles against the model shapes
 
@@ -275,24 +275,24 @@ Each view: weighted fit h = c + g·u + α·h_model(u) (9 bins, 6 dof; the tilt g
 | shape | Δp (mbar) | model depth | det2 X | det2 Y | det3 X | det3 Y | det4 X | det4 Y | det6 X | det6 Y | det7 X | det7 Y | Σχ² (9 views) | views with α > 0 |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | parabola (uniform curvature) |  |  | 7 | 3 | 6 | 5 | 37 | 9 | 12 | 11 | 93 | 16 | 106 | 9/9 |
-| pressure, nominal | 10 | 1.81 | 6 | 2 | 5 | 8 | 40 | 6 | 10 | 9 | 85 | 20 | 106 | 9/9 |
-| pressure, in-plane immovable | 20 | 1.71 | 6 | 2 | 5 | 7 | 39 | 7 | 11 | 9 | 88 | 18 | 105 | 9/9 |
-| pressure, in-plane free | 4 | 1.61 | 6 | 2 | 6 | 7 | 41 | 7 | 11 | 9 | 86 | 19 | 106 | 9/9 |
-| pressure, simply supported | 7 | 1.66 | 6 | 2 | 5 | 8 | 40 | 6 | 10 | 8 | 85 | 20 | 106 | 9/9 |
-| pressure, Rohacell bonded | 10 | 1.55 | 7 | 3 | 6 | 4 | 38 | 9 | 13 | 12 | 93 | 15 | 107 | 9/9 |
-| pressure + window pull | 7 | 1.73 | 6 | 2 | 5 | 8 | 41 | 6 | 10 | 8 | 85 | 20 | 107 | 9/9 |
-| mesh tension alone, nominal edge | 0 | 0.24 | 7 | 3 | 6 | 5 | 37 | 9 | 12 | 12 | 93 | 16 | 106 | 9/9 |
-| mesh tension alone, simply supported | 0 | 0.63 | 6 | 2 | 5 | 9 | 40 | 6 | 10 | 8 | 85 | 21 | 106 | 9/9 |
-| mesh tension + 5 mbar | 5 | 1.39 | 6 | 2 | 5 | 7 | 40 | 7 | 11 | 9 | 88 | 19 | 106 | 9/9 |
-| 1.17 mm glued stiffener, pressure | 5 | 0.80 | 7 | 3 | 6 | 4 | 37 | 10 | 13 | 12 | 94 | 15 | 107 | 9/9 |
+| pressure, nominal | 10 | 1.77 | 6 | 2 | 5 | 7 | 40 | 7 | 11 | 9 | 87 | 19 | 106 | 9/9 |
+| pressure, in-plane immovable | 20 | 1.70 | 6 | 2 | 5 | 7 | 39 | 7 | 11 | 10 | 89 | 18 | 105 | 9/9 |
+| pressure, in-plane free | 5 | 1.69 | 6 | 2 | 6 | 6 | 40 | 7 | 11 | 9 | 87 | 19 | 106 | 9/9 |
+| pressure, simply supported | 7 | 1.65 | 6 | 2 | 5 | 8 | 40 | 6 | 10 | 8 | 86 | 20 | 106 | 9/9 |
+| pressure, Rohacell bonded | 15 | 1.69 | 7 | 3 | 6 | 4 | 37 | 10 | 13 | 12 | 94 | 15 | 107 | 9/9 |
+| pressure + window pull | 7 | 1.68 | 6 | 2 | 5 | 7 | 40 | 7 | 11 | 9 | 87 | 19 | 106 | 9/9 |
+| mesh tension alone, nominal edge | 0 | 0.21 | 7 | 3 | 6 | 5 | 37 | 9 | 12 | 12 | 93 | 16 | 106 | 9/9 |
+| mesh tension alone, simply supported | 0 | 0.61 | 6 | 2 | 5 | 8 | 39 | 6 | 10 | 8 | 86 | 20 | 105 | 9/9 |
+| mesh tension + 5 mbar | 5 | 1.35 | 6 | 2 | 6 | 6 | 39 | 7 | 11 | 10 | 89 | 18 | 105 | 9/9 |
+| 1.17 mm glued stiffener, pressure | 5 | 0.79 | 7 | 3 | 6 | 4 | 37 | 10 | 13 | 13 | 95 | 15 | 107 | 9/9 |
 
 ## 7. Headline numbers
 
-- `P_stiffest`: 0 mbar 0.03, 1 mbar 0.19, 3 mbar 0.48, 5 mbar 0.69, 10 mbar 1.05, 20 mbar 1.50 mm
-- `P_backing_bonded_sandwich`: 0 mbar 0.03, 1 mbar 0.26, 3 mbar 0.68, 5 mbar 1.00, 10 mbar 1.55, 20 mbar 2.20 mm
-- `P_nominal`: 0 mbar 0.13, 1 mbar 0.65, 3 mbar 1.11, 5 mbar 1.38, 10 mbar 1.81, 20 mbar 2.33 mm
-- `P_inplane_immovable`: 0 mbar 0.13, 1 mbar 0.54, 3 mbar 0.87, 5 mbar 1.06, 10 mbar 1.36, 20 mbar 1.71 mm
-- `P_inplane_free`: 0 mbar 0.13, 1 mbar 0.74, 3 mbar 1.38, 5 mbar 1.80, 10 mbar 2.56, 20 mbar 3.58 mm
+- `P_stiffest`: 0 mbar 0.02, 1 mbar 0.12, 3 mbar 0.32, 5 mbar 0.50, 10 mbar 0.85, 20 mbar 1.31 mm
+- `P_backing_bonded_sandwich`: 0 mbar 0.02, 1 mbar 0.17, 3 mbar 0.47, 5 mbar 0.75, 10 mbar 1.30, 20 mbar 2.00 mm
+- `P_nominal`: 0 mbar 0.11, 1 mbar 0.59, 3 mbar 1.05, 5 mbar 1.33, 10 mbar 1.77, 20 mbar 2.30 mm
+- `P_inplane_immovable`: 0 mbar 0.11, 1 mbar 0.51, 3 mbar 0.84, 5 mbar 1.03, 10 mbar 1.34, 20 mbar 1.70 mm
+- `P_inplane_free`: 0 mbar 0.11, 1 mbar 0.65, 3 mbar 1.28, 5 mbar 1.69, 10 mbar 2.43, 20 mbar 3.42 mm
 - `P_softest`: 0 mbar 0.20, 1 mbar 0.92, 3 mbar 1.61, 5 mbar 2.07, 10 mbar 2.88, 20 mbar 3.96 mm
-- `P_vertical`: 0 mbar 0.00, 1 mbar 0.59, 3 mbar 1.08, 5 mbar 1.36, 10 mbar 1.80, 20 mbar 2.33 mm
-- `M_nominal`: 0 mbar 0.24, 1 mbar 0.70, 3 mbar 1.13, 5 mbar 1.39, 10 mbar 1.82, 20 mbar 2.33 mm
+- `P_vertical`: 0 mbar 0.00, 1 mbar 0.53, 3 mbar 1.03, 5 mbar 1.31, 10 mbar 1.76, 20 mbar 2.29 mm
+- `M_nominal`: 0 mbar 0.21, 1 mbar 0.65, 3 mbar 1.08, 5 mbar 1.35, 10 mbar 1.78, 20 mbar 2.30 mm

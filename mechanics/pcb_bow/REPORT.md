@@ -5,6 +5,27 @@ the end. Slide note: `deck/mx17-board-mechanics.html` (generator `make_mech_deck
 https://dylan-neff.web.cern.ch/notes/mx17-board-mechanics.html still shows the October version. Every table below is
 generated in `results/production_compare.md`. The figures are `figures/prod_*.png`.
 
+## Back foil 60 µm, rerun 2026-12-17
+
+The back foil (skin) of the Rohacell is 60 µm Mylar + 0.2 µm Al (Stephan, 2026-12-15; ledger §4), not 25 µm.
+`scenarios.py` now has `T_MY = 60e-6`; `production_scan.py` caches it in `results/cache_prod_skin60/`. The full scan was
+rerun; `results/production_scan.json`, `production_compare.{md,json}` and `figures/prod_*.png` are the 60 µm values. The
+25 µm scan is kept as `results/production_scan_skin25.json`. **The tables in the sections below are still the 25 µm
+numbers**; `results/production_compare.md` has the current ones. What changes (bench depth, mm):
+
+| mounting | 3 mbar, 25 → 60 µm | 5 mbar | Δp for 1.2 mm (mbar) |
+|---|---|---|---|
+| Rohacell + skin bonded (Paper I nominal since 12-17, Rohacell glued) | 0.68 → 0.47 | 1.00 → 0.75 | 6.6 → 9.0 |
+| bonded, edge free to slide | 0.83 → 0.62 | 1.22 → 0.96 | 4.9 → 6.7 |
+| stiffest (bonded, K = 450, immovable) | 0.48 → 0.32 | 0.69 → 0.50 | 12.9 → 17.4 |
+| Rohacell bonded, skin not bonded | 0.93 → 0.94 | 1.25 → 1.25 | 4.6 → 4.6 |
+| nominal of 12-14 (loose Rohacell with skin) | 1.11 → 1.05 | 1.38 → 1.33 | 3.6 → 4.0 |
+| weight alone (bonded) | 0.03 → 0.02 | | |
+| mesh tension 12 N/cm at 0 mbar (bonded, minus weight) | 0.05 → 0.04 | | |
+
+Shape test (w0, 7 dof, 9 views): Σχ² loose 786 → 811, bonded 1265 → 1328; the bonded board still fits worse. Rows
+without the skin (bonded_roh, loose_noskin, none) do not change. Paper I v5 `A2_bow.tex` was updated with these numbers.
+
 ## Detector description changed on 2026-12-14: what this folder still carries
 
 - This report is the rework for the 0.50 mm production board. Only section H (2026-10-28, a 1.6 mm board) and the published slide note (`/notes/mx17-board-mechanics.html`, still the October version) carry the old board.

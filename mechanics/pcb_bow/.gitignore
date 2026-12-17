@@ -1,3 +1,4 @@
 results/cache/
 __pycache__/
 results/cache_prod/
+results/cache_prod_skin*/

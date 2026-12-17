@@ -39,7 +39,9 @@ E_CU, E_KAP, E_RESIN = 117e9, 2.5e9, 3.5e9
 CU_FILL = (0.0, 0.76, 0.458, 0.457, 0.53)       # L3 guard ring (none inside the window), L4 pads, L5, L6, L7
 T_CU, T_COV = 26e-6, 50e-6
 ROH = {'51': dict(E=70e6, G=19e6, rho=52.0), '31': dict(E=36e6, G=13e6, rho=32.0)}
-E_MY, T_MY, RHO_MY = 4.5e9, 25e-6, 1390.0
+# back foil: 60 um Mylar + 0.2 um Al (Stephan, 2026-12-15; ledger §4). Was 25 um until 2026-12-17; the
+# 1.2-2.4 mm results (scenarios.json etc.) and results/*_skin25.json were made with 25 um.
+E_MY, T_MY, RHO_MY = 4.5e9, 60e-6, 1390.0
 K_RIGID = 1e12                                  # N/m^3: a rigid bond (validate.py: within 1 % of the composite)
 P_MBAR = [0, 1, 2, 3, 4, 5, 7, 10]
 BINS = np.linspace(30, 370, 10)                 # FB profile bins (mm, strip frame; centre at 200)
