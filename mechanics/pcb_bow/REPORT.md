@@ -1,48 +1,61 @@
 # Bow of the MX17 readout board: the 0.50 mm production board against the bench dish
 
-2026-12-14 (rework for the production stack-up). The first study (2026-10-28, a 1.6 mm board) is kept as section H at
-the end. Slide note: `deck/mx17-board-mechanics.html` (generator `make_mech_deck.py`). The published copy at
-https://dylan-neff.web.cern.ch/notes/mx17-board-mechanics.html still shows the October version. Every table below is
-generated in `results/production_compare.md`. The figures are `figures/prod_*.png`.
+2026-12-14 (rework for the production stack-up), **updated 2026-12-17 for Dylan's decision that the Rohacell is glued
+directly under the board and that nothing else fills the CAD's 1.70 mm slot** (text only; every number below was already
+computed). The first study (2026-10-28, a 1.6 mm board) is kept as section H at the end. Slide note:
+`deck/mx17-board-mechanics.html` (generator `make_mech_deck.py`), published at
+https://dylan-neff.web.cern.ch/notes/mx17-board-mechanics.html. Every table below is generated in
+`results/production_compare.md`. The figures are `figures/prod_*.png`.
 
 ## Detector description changed on 2026-12-14: what this folder still carries
 
-- This report is the rework for the 0.50 mm production board. Only section H (2026-10-28, a 1.6 mm board) and the published slide note (`/notes/mx17-board-mechanics.html`, still the October version) carry the old board.
-- Result (estimate from a model, not a measurement): the dish from 3 mbar is 1.11 mm at nominal, 0.48 to 1.61 mm over the mountings, against a measured dish of 1.2 to 2.3 mm. The bending stiffness is 0.30 N·m, against 7.4 N·m for the old board.
-- Still to do: wait for Stephan on how the Rohacell and the board edge are held, and on the overpressure on the bench. The published note is not republished.
+- This report is the rework for the 0.50 mm production board. Only section H (2026-10-28, a 1.6 mm board) carries the old board.
+- **Decided by Dylan, 2026-12-17 afternoon:** "Only the rochelle was glued directly under the board, but we should already be accounting for that 5mm." So the Rohacell is bonded to the board, the "bonded Rohacell" rows apply and the "loose" rows do not, and the slot holds no plate (the FR4-plate rows of §8 do not apply).
+- Result (estimate from a model, not a measurement): with the Rohacell glued, the dish from 3 mbar is 0.68 mm at nominal, 0.48 to 0.93 mm over the mountings, against a measured dish of 1.2 to 2.3 mm. The bending stiffness of the board is 0.30 N·m, against 7.4 N·m for the old board.
+- What remains open: how firmly the board edge is held in its plane, whether the back foil is bonded to the Rohacell, and the overpressure on the bench (never recorded). The model's back foil is 25 µm; the real one is 60 µm (Stephan, via Dylan, 2026-12-16), which makes the bonded rows slightly too soft. Not recomputed.
 - Ledger: `/home/dylan/PycharmProjects/nTof_x17/docs/detector_spec/CHANGES_2026-12-14.md`.
 
 ## Answer
 
-**With the 0.50 mm production board, the gas overpressure can explain a large part of the measured dish, or all of
-it.** The October conclusion, that pressure gives a third of the dish at most, does not hold for the real board.
-Which fraction it is depends on two things we do not know. The first is the overpressure on the bench, which was
-never recorded. The second is how firmly the board edge is held in its own plane. The table gives the bench depth for
-each cause we can compute. The bench depth is the observable of the bench analysis: the quadratic surface fitted over
+**With the 0.50 mm production board and the Rohacell glued to it, the gas overpressure explains part of the measured
+dish: 0.5 to 0.9 mm at 3 mbar, against 1.2 to 2.3 mm measured.** It would explain all of it only at an overpressure of
+about 5 to 13 mbar. The October conclusion, that pressure gives a third of the dish at most, was for a 1.6 mm board and
+does not hold for the real board. Which fraction pressure gives depends on three things we do not know. The first is
+the overpressure on the bench, which was never recorded. The second is how firmly the board edge is held in its own
+plane. The third is whether the back foil is bonded to the Rohacell. Dylan decided on 2026-12-17 that the Rohacell is
+glued directly under the board and that nothing else fills the CAD's 1.70 mm slot. The bonded rows below therefore
+apply, and the loose rows are kept only for comparison. The table gives the bench depth for each cause we can
+compute. The bench depth is the observable of the bench analysis: the quadratic surface fitted over
 the efficient area, evaluated at 150 mm. The measured dish is 1.2 to 2.3 mm.
 
 | cause | bench depth at 3 mbar | at 5 mbar | share of the measured 1.2–2.3 mm at 3 mbar | what decides it |
 |---|---|---|---|---|
-| gas overpressure, nominal mounting | 1.11 mm | 1.38 mm | 48–93 % | the bench overpressure (unknown) |
-| gas overpressure, full bracket of mountings | 0.48–1.61 mm | 0.69–2.07 mm | 21–134 % | in-plane hold of the edge, Rohacell bond, edge rotation |
-| board weight (bench only; included in the rows above) | 0.13 mm alone, +0.03 mm on top of 3 mbar | +0.02 mm | 1–3 % | nothing: it is small |
-| mesh tension 12 N/cm, on top of the pressure | +0.02 mm | +0.01 mm | about 1 % | how freely the edge rotates, where the mesh ends |
-| mesh tension alone (0 mbar) | 0.11 mm (0.0–0.5 mm over the mountings) | | 5–40 % of a dish at zero pressure | as above |
+| gas overpressure, nominal mounting (Rohacell + back foil glued) | 0.68 mm | 1.00 mm | 30–57 % | the bench overpressure (unknown) |
+| gas overpressure, bracket with the Rohacell glued | 0.48–0.93 mm | 0.69–1.25 mm | 21–78 % | in-plane hold of the edge (0.48 immovable, 0.83 free), back foil bonded or not (0.68 / 0.93) |
+| board weight (bench only; included in the rows above) | 0.03 mm alone with the Rohacell glued | | about 1–3 % | nothing: it is small |
+| mesh tension about 12 N/cm, on top of the pressure | +0.05 mm (glued) | +0.03 mm | 2–4 % | how freely the edge rotates, where the mesh ends |
+| mesh tension alone (0 mbar) | 0.05 mm (glued; 0.11 mm loose) | | small | as above |
+| *for comparison, no longer applies:* loose Rohacell, nominal / full bracket | 1.11 / 0.48–1.61 mm | 1.38 / 0.69–2.07 mm | | superseded by the decision of 2026-12-17 |
 | built-in warp, lamination, cure shrinkage | not computed | | unknown | cannot be computed with the information we have |
 
-- The bracket for pressure runs from a fully bonded Rohacell with an immovable, stiff edge (0.48 mm at 3 mbar) to a
-  loose Rohacell without its mylar skin, a soft edge rotation and an edge free to slide in its plane (1.61 mm). The
-  in-plane hold of the edge alone moves the depth at 3 mbar from 0.87 mm (immovable) to 1.38 mm (free).
-- The nominal model reaches the measured band at 3.6 mbar (1.2 mm) and 8.6 mbar (1.7 mm). The softest mounting
-  reaches it at 1.7 and 3.4 mbar. The stiffest mounting needs 13 mbar for 1.2 mm.
-- If a plate glued under the board fills the CAD's 1.70 mm slot, the board is back to the stiffness of the October
-  study, and pressure gives 0.57 mm at 3 mbar (§8).
+- With the Rohacell glued, the bracket for pressure runs from a stiff, immovable edge (0.48 mm at 3 mbar) to a back
+  foil that is not bonded to the Rohacell (0.93 mm). With the back foil bonded, the in-plane hold of the edge moves
+  the depth at 3 mbar from 0.48 mm (immovable) to 0.83 mm (free to slide). The combination of a free edge and an
+  unbonded back foil was not computed; it would lie somewhat above 0.93 mm.
+- The nominal glued model reaches the measured band at 6.6 mbar (1.2 mm) and 12.0 mbar (1.7 mm). With the edge free
+  to slide it needs 4.9 and 8.2 mbar; with the back foil not bonded, 4.6 and 9.4 mbar. The stiffest mounting needs
+  12.9 mbar for 1.2 mm.
+- The rows above assume a full-face glue. A partial bond (§6) lies between the glued and the loose rows.
+- Nothing fills the CAD's 1.70 mm slot (Dylan, 2026-12-17), so the FR4-plate rows of §8 do not apply.
+- The shape test (§9) fits the bonded Rohacell worse than the loose one (Σχ² 1265 against 786 on the w0 route). With
+  the real, glued mounting, the measured shape therefore leans more toward a built-in shape or an edge load than
+  toward pressure alone.
 - The old numbers, for comparison: the 1.6 mm board gave 0.25 (bonded) to 0.44 mm (loose) at 3 mbar and 0.38 to
   0.59 mm at 5 mbar (section H).
 - The shape of the measured profiles favours a soft board, but it does not decide between pressure and a built-in
   shape (§9). The comparison between the bench and n_TOF does not decide either (§10).
-- Two numbers would decide it: the bench overpressure and how the board is held. Both are questions for Stephan
-  (§13). We cannot answer them from the data.
+- Three things would decide it: the bench overpressure, how the board edge is held in its plane, and whether the back
+  foil is bonded to the Rohacell. These are questions for Stephan (§13). We cannot answer them from the data.
 
 ## 1. What changed
 
@@ -83,8 +96,12 @@ the Rohacell over the plate. The 30 mm Al gas frame (410 mm aperture, 15 mm wall
 205–206.55 mm and 210.25–220 mm. The O-ring seals on the board at 208.4 mm. Screws pass through the window flange, the
 frame and the board at 214 mm, on a 55 mm pitch.
 
-The CAD gives the board a slot of 1.70 mm between the frame and the Rohacell. The real board is 0.53 mm. We do not
-know what fills the remaining 1.17 mm, or whether the frame then clamps the board onto the foam (§8).
+The CAD draws the board as a 1.70 mm solid between the frame and the Rohacell. The real board is 0.53 mm. Dylan
+decided on 2026-12-17 that nothing fills the remaining 1.17 mm: only the 5 mm Rohacell is glued directly under the
+board. In the STEP file the space between the Rohacell top (z 271.247) and the frame bottom (z 272.847) is 1.600 mm, a
+generic board thickness, and the 1.70 mm board solid overlaps the frame by 0.1 mm. The 32 long screws clamp the window
+flange, the frame, the board and the Rohacell toward the plate, so with the 0.53 mm board the stack closes by 1.17 mm.
+The frame therefore presses the board onto the glued Rohacell (§8).
 
 ## 3. The model and its checks for a thin plate
 
@@ -238,14 +255,17 @@ the reduction from loose to fully glued, at 3 mbar.
 The October pattern holds. A bond near the rim does most of the work, and a centre that has come unstuck costs little.
 The reason is that the shear the sandwich must carry is largest near the supports. The effect of the bond shrinks with
 pressure. At 10 mbar the glued board bows only 15 % less than the loose one, because the stretching of the board then
-carries most of the load, whatever the backing. The bond is therefore the second unknown after the in-plane hold.
+carries most of the load, whatever the backing. Dylan decided on 2026-12-17 that the Rohacell is glued directly under
+the board, so the glued rows apply. We have no record of the glue pattern. A full-face glue gives the "glued, full face"
+row, and a partial glue lies between it and the loose row.
 
 ## 7. Mesh tension
 
 ### 7.1 What we assume
 
-The mesh is laminated on the board by the bulk process at 12 N/cm (1200 N/m), on all five chambers (Stephan, nTof_x17
-`docs/detector_spec/CONSTRUCTION_DOSSIER.md`). We assume the following.
+The mesh is laminated on the board by the bulk process at about 12 N/cm (1200 N/m; Dylan, 2026-12-16, "say around 12").
+Stephan's notebook gives 9 to 15 N/cm, depending on the board (nTof_x17 `docs/detector_spec/DECISIONS_LEDGER_2026-12-17.md`
+§3). We assume the following.
 
 1. The pillars hold the mesh on the board everywhere, and the mesh tension is uniform. The pillars (0.6 mm on a
    4.68 mm grid, 150 µm tall) couple the mesh to the board over a few mm, which is much less than the span.
@@ -332,10 +352,15 @@ is fixed, so it imposed a 2 mm displacement of the board edge. The no-mesh contr
 a starting shape that vanishes on all four edges they disappear. The probes in `production_scan.py` were corrected in
 the same way and now agree.
 
-## 8. What fills the CAD's 1.70 mm slot
+## 8. What fills the CAD's 1.70 mm slot: nothing (decided 2026-12-17)
 
-The CAD reserves 1.70 mm for the board, which is 0.53 mm. If a stiffener or a glued spacer fills part of the slot under
-the active area, the board is stiffer. The table gives the answer for an FR4 plate of three thicknesses. The plate is
+**Dylan, 2026-12-17 afternoon:** "Only the rochelle was glued directly under the board, but we should already be
+accounting for that 5mm." Nothing else fills the slot. Only the "nothing" rows of the table below apply; with the
+Rohacell glued, the depths are those of the bonded rows of §5. The FR4-plate rows were computed before the decision, to
+bracket a stiffener that does not exist, and are kept for the record.
+
+The CAD reserves 1.70 mm for the board, which is 0.53 mm. If a stiffener or a glued spacer filled part of the slot under
+the active area, the board would be stiffer. The table gives the answer for an FR4 plate of three thicknesses. The plate is
 either glued to the board (composite bending) or lies loose under it (its own bending only). It is computed with the
 nominal edge and with an edge free to slide.
 
@@ -364,11 +389,11 @@ because it only adds its own bending stiffness. With a glued plate that fills th
 stops mattering (0.57 against 0.59 mm), because the plate is again stiff enough to carry the load by bending. Figure
 `figures/prod_slot.png` shows the same numbers.
 
-There is a second way in which the slot can matter, which we did not model. If the slot is empty, the frame may clamp
-the board at a different height from the top of the Rohacell over the aperture. A board clamped above the foam top
-would sag onto the foam, and a board clamped below it would be pushed toward the cathode. Either would add a fixed
-shape of the order of the height difference, independent of the pressure and of the orientation. Modelling it needs
-the contact between the board and the foam, and the real heights. It is a question for Stephan.
+An earlier version of this section worried about a second way in which an empty slot could matter: the frame might
+clamp the board at a different height from the top of the Rohacell, which would add a fixed shape. The CAD read of
+2026-12-17 removes this concern. The screws clamp the flange, the frame, the board and the Rohacell toward the plate,
+so the stack closes by the 1.17 mm and the frame presses the board onto the glued Rohacell. There is no step between
+the clamp and the foam top.
 
 ## 9. Shape test
 
@@ -406,7 +431,9 @@ What we see:
   built-in uniform curvature.
 
 Therefore the shape test favours a soft board (thin and loosely backed) over a stiff one. However, it does not decide
-between pressure and a built-in shape. Figures `figures/prod_shape_test_w0.png` and `figures/prod_shape_test_h.png`.
+between pressure and a built-in shape. Since the Rohacell is in fact glued (Dylan, 2026-12-17), the pressure shape of
+the real mounting is one of the worse fits (1265), and the measured shape leans more toward a built-in shape or an edge
+load than toward pressure alone. Figures `figures/prod_shape_test_w0.png` and `figures/prod_shape_test_h.png`.
 
 ## 10. What the existing data say about the cause
 
@@ -461,7 +488,7 @@ allows a built-in shape to explain it. It rules out the weight, and it rules out
   straight line by at most about 1 µm. The amplification gap stays at its 150 µm to better than 1 % across the board.
   The board bow does not change it.
 - **Drift gap.** The cathode is held by the frame and moves on its own (it changes between mountings). In the pressure
-  model with the nominal mounting at 3 mbar, the mesh centre moves 2.8 mm away from the cathode relative to the
+  model with the loose-Rohacell mounting at 3 mbar (the glued Rohacell gives about 0.6 times these depths), the mesh centre moves 2.8 mm away from the cathode relative to the
   aperture edge, and 1.9 mm relative to a point 150 mm out. At 5 mbar these are 3.5 and 2.2 mm. With a 30 mm drift gap
   this means a drift 6 to 9 % longer at the centre than at 150 mm, and up to 12 % longer relative to the edge of the
   active area. The bench analysis measures this directly as the dish, so the model adds no new correction. It does say
@@ -484,19 +511,22 @@ allows a built-in shape to explain it. It rules out the weight, and it rules out
 - No initial warp of the board. The model gives the change from an unloaded flat board.
 - The window has no pre-tension, which makes the window pull an upper bound.
 - The 1-D edge model is linear in bending and nonlinear only in contact. Its K is used as a linear spring in 2-D.
-- The mesh tension after the cure, the position of the mesh border and the height of the clamped board relative to
-  the foam are not known. They are bracketed.
+- The mesh tension after the cure and the position of the mesh border are not known. They are bracketed.
+- The back foil is modelled as 25 µm of Mylar; the real foil is 60 µm with 0.2 µm of Al. With the foil bonded, the
+  real sandwich is slightly stiffer than the bonded rows. Not recomputed.
 
 ## 13. Questions for Stephan
 
-1. How is the Rohacell attached to the board: glued full face, taped (where), or loose?
-2. Is the 25 µm mylar on the back of the Rohacell bonded to it?
-3. What fills the CAD's 1.70 mm slot under the active area: a stiffener, a spacer, glue, or nothing?
-4. Does the frame bottom on the board or ride on the O-ring, and how tight are the screws?
-5. Do the screws pass through clearance holes in the board, and how large is the clearance?
-6. What was the mesh tension at lamination (12 N/cm?), and did the bulked boards curl when they were free?
-7. Where exactly does the mesh end (the cut on the Kapton tape) relative to the 402 mm plate aperture?
-8. What overpressure did the bench and the n_TOF gas systems run at (bubbler, exhaust line)?
+Settled by Dylan on 2026-12-17 and no longer asked: the Rohacell is glued directly under the board, and nothing else
+fills the CAD's 1.70 mm slot.
+
+1. Is the Rohacell glued over the full face, or only in places?
+2. Is the 60 µm mylar on the back of the Rohacell bonded to it?
+3. Does the frame bottom on the board or ride on the O-ring, and how tight are the screws?
+4. Do the screws pass through clearance holes in the board, and how large is the clearance?
+5. What was the mesh tension at lamination (12 N/cm?), and did the bulked boards curl when they were free?
+6. Where exactly does the mesh end (the cut on the Kapton tape) relative to the 402 mm plate aperture?
+7. What overpressure did the bench and the n_TOF gas systems run at (bubbler, exhaust line)?
 
 ## 14. Files and how to rerun
 

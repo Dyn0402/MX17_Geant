@@ -84,7 +84,7 @@ from this scan. No analysis was rerun. The same content with figures is in `repo
 
 ## Questions
 
-- **Stephan:** what fills the CAD's 1.70 mm slot behind the board ("maybe the MUX board")? If something does, the old numbers come closer to the truth.
+- ~~**Stephan:** what fills the CAD's 1.70 mm slot behind the board?~~ Settled by Dylan, 2026-12-17: nothing; only the 5 mm Rohacell is glued directly under the board. The 0.53 mm board numbers of this report stand.
 - **Bertrand:** the EM-528 and EM-370 prepreg radiation length (glass fraction), since the model's FR4 (16.9 cm) and the material table (19.4 cm) disagree.
 
 ## Files
