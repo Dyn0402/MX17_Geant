@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
-# n_TOF EAR2 thermal-neutron Geant4 library, header 3d82172 (2026-12-17): one job = NEV neutrons.
+# n_TOF EAR2 thermal-neutron Geant4 library, header dd2d556 (2026-12-17): one job = NEV neutrons.
 # Everything is written in the condor scratch dir; the ROOT file goes to EOS with eosio (xrdcp, adler32-verified),
 # which deletes the local copy. Nothing is read or written through /eos FUSE.
 #   args: <tag> <nevents> <seed> <gas> <emin_eV> <emax_eV> <eos output dir>
 set -eo pipefail
 TAG=$1; NEV=$2; SEED=$3; GAS=$4; EMIN=$5; EMAX=$6; EOSDIR=$7
 L=/afs/cern.ch/work/d/dneff/git/MX17_Full_Geant_g4lib
-EXE=$L/bin/mx17_full_sim_60077ee_h3d82172      # frozen copy: Full_Geant 60077ee + MX17_Geant header 3d82172 (replica fix)
+EXE=$L/bin/mx17_full_sim_60077ee_hdd2d556      # frozen copy: Full_Geant 60077ee + MX17_Geant header dd2d556 (pillars 0.6 mm mask; replica fix 3d82172)
 EOSIO=/afs/cern.ch/user/d/dneff/bin/eosio
 cd "${_CONDOR_SCRATCH_DIR:-$PWD}"
 echo "node $(hostname) tag $TAG seed $SEED n $NEV gas $GAS E $EMIN-$EMAX eV start $(date)"

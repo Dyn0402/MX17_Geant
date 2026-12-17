@@ -1,9 +1,9 @@
-# PROPOSED production (NOT SUBMITTED): the n_TOF EAR2 thermal-neutron Geant4 library on header 3d82172.
+# PROPOSED production (NOT SUBMITTED): the n_TOF EAR2 thermal-neutron Geant4 library on header dd2d556.
 # 100 jobs x 1e7 neutrons = 1e9, the size of the October library (neutrons_thermal_ear2_L19p5), new seeds.
 # Waits for Dylan (decision 3) and for Stephan (the 1.70 mm slot under the board). Sized from test 4883152.
 # Submit from this directory with logs/ empty; stage 2 (steps + reduction) follows with run_stage2.sh.
 executable             = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/run_neutron_job.sh
-arguments              = $(tag) $(nevents) $(seed) $(gas) $(emin) $(emax) /eos/experiment/ntof/data/x17/full_sim/neutrons_thermal_ear2_h3d82172
+arguments              = $(tag) $(nevents) $(seed) $(gas) $(emin) $(emax) /eos/experiment/ntof/data/x17/full_sim/neutrons_thermal_ear2_hdd2d556
 output                 = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/logs/$(tag).out
 error                  = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/logs/$(tag).err
 log                    = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/logs/prod.log

@@ -11,7 +11,8 @@ on lxplus, freeze a new binary, change `EXE` in `run_neutron_job.sh`, and re-run
 - Back foil: 60 µm mylar + 0.2 µm Al, the Al facing away (Stephan, 2026-12-15).
 - Pillars: Ø 0.6 mm, the bulk mask taken at face value (Dylan, 2026-12-16; corrected 2026-12-17). 7d345c6 to 3342f1c
   built 0.88 mm by mistake, from the footprint on the microscope photos. The binary `..._h3d82172` and test clusters
-  4883152/4883156 have the 0.88 mm pillars: the production must use the rebuilt binary (next line).
+  4883152/4883156 have the 0.88 mm pillars. The production uses `bin/mx17_full_sim_60077ee_hdd2d556` (rebuilt
+  2026-12-17; 1e5-neutron check on lxplus clean, 15 MB, no overlaps), and the prod files now write `*_hdd2d556`.
 - Field cage: three 17 µm copper rings, 5 mm wide, on a 10 mm pitch from 5 mm, on the gas-side face of each of the four
   FR4 cage boards (nTof_x17 `FIELD_CAGE.md` §2, STEP 2026-06-05). The copper is the same in all five chambers. The
   chambers differ only in the resistor chain (A/C/D three rings on ~1 GΩ, E two, B none, rings float), which Geant4
@@ -23,8 +24,8 @@ on lxplus, freeze a new binary, change `EXE` in `run_neutron_job.sh`, and re-run
   7d345c6.** The buggy test outputs are in EOS `full_sim/neutrons_thermal_ear2_h1216_test1_BUGGY_7d345c6/` (README).
 
 **lxplus:** new clone `/afs/cern.ch/work/d/dneff/git/MX17_Full_Geant_g4lib` (Full_Geant main 60077ee, LCG_106),
-frozen binary `bin/mx17_full_sim_60077ee_h3d82172`. The MX17_Geant clones (main, x17_ill, x17_lnl, x17_nfs) are at
-3d82172 and every MX17_Full_Geant build that uses them was rebuilt. `x17_trig/MX17_Geant` was left alone (238 uncommitted
+frozen binary `bin/mx17_full_sim_60077ee_hdd2d556` (was `_h3d82172`, 0.88 mm pillars). The MX17_Geant clones (main, x17_ill, x17_lnl, x17_nfs) are at
+dd2d556 and every MX17_Full_Geant build that uses them was rebuilt. `x17_trig/MX17_Geant` was left alone (238 uncommitted
 deletions, at 232d1a1). Job scripts: `~/condor/ntof/G4LIB1216/` on lxplus, copies in `scripts/condor/ntof_library/`.
 
 **Test cluster 4883152** (10 jobs × 1e7 EAR2 thermal neutrons, ArIso, 0.001–2 eV, same as the October library):
@@ -47,8 +48,8 @@ thinner board (0.53 mm instead of 1.70 mm) but it was not checked.
 | Stage 2, `stage2_prod.sub` | 5 × 20 files | 1 CPU, 2500 MB, longlunch | ~30 min | ~3 |
 
 This is ~127 core-hours, or 0.04 % of the 300,000 core-hour / 30-day budget (~89,000 used by large submissions when
-checked). 100 cores at once, ~1.5 h wall. Output ~153 GB of ROOT in EOS `full_sim/neutrons_thermal_ear2_h3d82172/`
-and ~50 MB of parquet in `full_sim/angle_scale/{steps,neutrons}_ear2_h3d82172/`. A 5e9 library (500 jobs) would be
+checked). 100 cores at once, ~1.5 h wall. Output ~153 GB of ROOT in EOS `full_sim/neutrons_thermal_ear2_hdd2d556/`
+and ~50 MB of parquet in `full_sim/angle_scale/{steps,neutrons}_ear2_hdd2d556/`. A 5e9 library (500 jobs) would be
 ~620 core-hours. `condor_budget size` gave VERDICT OK for the Geant4 sub; the seeds are unique and disjoint from the
 October and test seeds. On lxplus: `cd ~/condor/ntof/G4LIB1216/prod && condor_submit neutrons_prod.sub`, then
 `condor_submit stage2_prod.sub` when all 100 ROOT files are on EOS. Ops page run: `ntof/G4LIB1216`.
