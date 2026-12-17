@@ -91,6 +91,19 @@ def read_ledger(name):
     return out
 
 
+# Dated correction box, carried by the generator so a rerun keeps it (it was first added by hand to the published
+# page on 2026-12-17; nTof_x17 docs/detector_spec/DECISIONS_LEDGER_2026-12-17.md is the reference).
+NOTICE = '<div style="margin:16px 0;padding:14px 18px;border-left:5px solid #c8601a;background:#fbf1e8;color:#1c2230;font:16px/1.45 system-ui,sans-serif"><b>Note 2026-12-17.</b> This is a record of the October 2026 response simulation. Its ρ_s values (2 and 5 MΩ/□) and the band of 1.4–2.6 MΩ/□ from the charge spread are model inputs of that time; the charge-spread band is retired. Stephan quotes about 3 MΩ/□ ± 40–50 %, and no sheet resistance has been chosen for the papers. The resistive strips are 486 µm wide on a 780 µm pitch (adopted 2026-12-16). Reference: nTof_x17 <code>docs/detector_spec/DECISIONS_LEDGER_2026-12-17.md</code>.</div>'
+
+
+def add_notice(path):
+    """Insert NOTICE right after the opening wrap div of the written page, once."""
+    s = open(path).read()
+    if NOTICE not in s:
+        s = s.replace('<div class="wrap">', '<div class="wrap">' + NOTICE, 1)
+        open(path, 'w').write(s)
+
+
 def read_shape(path=RES / 'shape_1016.log'):
     """shape_all.py output -> {(point, view, angle): (rise_sim, rise_diff, fwhm_sim, fwhm_diff)}."""
     out = {}
@@ -881,7 +894,9 @@ def build(R, out):
     # 12 ideas ---------------------------------------------------------------
     rows = [
         ['<b>As-built resistive strips</b>: the kernel has them running along y (550/250 µm line/gap), so all lateral '
-         'spread crosses Y rows; measure the printed line/gap on a board and rebuild the kernel if it differs',
+         'spread crosses Y rows; measure the printed line/gap on a board and rebuild the kernel if it differs. '
+         '<b>Update 2026-12-16:</b> measured on the microscope photos, 486/294 µm on the 780 µm pad pitch; the constants '
+         'are changed, the kernel is not rebuilt yet',
          'inclined Y, Y wings', 'microscope + kernel build',
          'The strip geometry acts on Y far more than on X; ρ_s alone is pinned at 4–5.6 MΩ/sq by the Y wings.'],
         ['<b>Non-conserving in-phase coupling</b> (neighbours get k·i, the central keeps all): one condor scan',
@@ -931,6 +946,7 @@ def build(R, out):
                 '(26.5 mm drift column, bG 0.45); the inclined-Y peak strip and the neighbour timing still disagree, and an '
                 'inter-strip coupling closes part of the latter. What was fixed, what is open, and ideas to close it.',
         tags='MX17,simulation,micromegas,Garfield', date='2026-10-18'))
+    add_notice(out)
     return out
 
 

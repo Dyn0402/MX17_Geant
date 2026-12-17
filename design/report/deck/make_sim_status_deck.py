@@ -108,6 +108,19 @@ def cross(w, frac, side):
     return i + (lvl - w[i]) / (w[j] - w[i]) if w[j] != w[i] else float(i)
 
 
+# Dated correction box, carried by the generator so a rerun keeps it (it was first added by hand to the published
+# page on 2026-12-17; nTof_x17 docs/detector_spec/DECISIONS_LEDGER_2026-12-17.md is the reference).
+NOTICE = '<div style="margin:16px 0;padding:14px 18px;border-left:5px solid #c8601a;background:#fbf1e8;color:#1c2230;font:16px/1.45 system-ui,sans-serif"><b>Note 2026-12-17.</b> This is a record of the October 2026 response simulation. Its ρ_s values (2 and 5 MΩ/□) and the band of 1.4–2.6 MΩ/□ from the charge spread are model inputs of that time; the charge-spread band is retired. Stephan quotes about 3 MΩ/□ ± 40–50 %, and no sheet resistance has been chosen for the papers. The resistive strips are 486 µm wide on a 780 µm pitch (adopted 2026-12-16). Reference: nTof_x17 <code>docs/detector_spec/DECISIONS_LEDGER_2026-12-17.md</code>.</div>'
+
+
+def add_notice(path):
+    """Insert NOTICE right after the opening wrap div of the written page, once."""
+    s = open(path).read()
+    if NOTICE not in s:
+        s = s.replace('<div class="wrap">', '<div class="wrap">' + NOTICE, 1)
+        open(path, 'w').write(s)
+
+
 def avg_shape(W):
     """Peak-strip pulses (unsaturated), normalised to peak, aligned at the leading 50 %."""
     W = W[W.max(1) < 3500]
@@ -557,6 +570,7 @@ def build(res, out_path):
                 '≈ 5× suppressed, with no mechanism found.',
         tags='MX17,simulation,T14', date='2026-10-12'),
         footer='Built by MX17_Geant/design/report/deck/make_sim_status_deck.py from FRESH_LOOK_2026-10-12.md and the waveform dumps.')
+    add_notice(out_path)
 
 
 if __name__ == '__main__':
