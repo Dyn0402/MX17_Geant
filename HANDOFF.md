@@ -9,8 +9,9 @@ on lxplus, freeze a new binary, change `EXE` in `run_neutron_job.sh`, and re-run
 **Header (`shared/MX17ModuleGeometry.hh`, commits 7d345c6 and 3d82172):**
 - Window: 0.2 µm Al on the outer face, away from the chamber (`winAlOutside`; Stephan Aune, 2026-12-15).
 - Back foil: 60 µm mylar + 0.2 µm Al, the Al facing away (Stephan, 2026-12-15).
-- Pillars: Ø 0.88 mm, the rms of the 0.75–1.0 mm range measured on the microscope photos (nTof_x17
-  `docs/detector_spec/microscope_2026-12-15/FINDINGS.md` §4). ASSUMED a straight cylinder.
+- Pillars: Ø 0.6 mm, the bulk mask taken at face value (Dylan, 2026-12-16; corrected 2026-12-17). 7d345c6 to 3342f1c
+  built 0.88 mm by mistake, from the footprint on the microscope photos. The binary `..._h3d82172` and test clusters
+  4883152/4883156 have the 0.88 mm pillars: the production must use the rebuilt binary (next line).
 - Field cage: three 17 µm copper rings, 5 mm wide, on a 10 mm pitch from 5 mm, on the gas-side face of each of the four
   FR4 cage boards (nTof_x17 `FIELD_CAGE.md` §2, STEP 2026-06-05). The copper is the same in all five chambers. The
   chambers differ only in the resistor chain (A/C/D three rings on ~1 GΩ, E two, B none, rings float), which Geant4
@@ -55,7 +56,7 @@ October and test seeds. On lxplus: `cd ~/condor/ntof/G4LIB1216/prod && condor_su
 **X17 signal samples:** Full_Geant main has `--x17-tau <ps>` (9cde1bf; 0 = prompt). Use 4.9 ps as the baseline with the
 prompt case next to it. The g4lib binary includes it.
 
-**Unreviewed risks:** the pillar cylinder shape; the rings sit 17 µm into the FR4 face (they replace FR4, not gas);
+**Unreviewed risks:** the rings sit 17 µm into the FR4 face (they replace FR4, not gas);
 `design/figures/` were not regenerated after 3d82172 (a sub-mm change at the edge of the strips).
 
 ## Resistive strips locked at 486 µm on 780 µm — updated 2026-12-16 (dylan-MS-7C84)

@@ -39,7 +39,7 @@ remaining assumptions in [`design/NEEDED_INPUTS.md`](design/NEEDED_INPUTS.md)):
   the resistor chain)
 - **Mesh**: Asada MS-400/19, 19 µm wire on 63.5 µm, calendered to 23 µm
   → 23 µm effective-density slab (fill 0.388, 0.0071 g/cm²);
-  bulk pillars (Ø0.88 mm, the measured 0.75–1.0 mm footprint; mask 0.6 mm;
+  bulk pillars (Ø0.6 mm, the mask, taken at face value;
   85×85 grid at 4.68 mm) stand in the amplification gap
 - **Resistive layer**: 527 discrete ESL strips, 486 µm wide on the 0.78 mm pad pitch
   with the gaps over the pad centres (microscope photos, locked 2026-12-16; 515 strips of
@@ -155,7 +155,7 @@ and `--check` fails if it has drifted from the geometry.
 | Drift cathode Cu | Copper | 9 µm | `DriftCathode_Cu` | cladding, drift side |
 | **Drift gas** ★ | **chamber gas** | 29.991 mm | **`DriftGas`** | kapton back → mesh front = 30.000 mm |
 | Micromesh | Stainless steel | 23 µm | `Micromesh` | Asada MS-400/19, woven 19/44.5 µm, calendered, fill 0.388 |
-| **Amp gas** ★ | **chamber gas** | 150 µm | **`AmpGas`** | bulk pillars Ø0.88 mm (measured footprint; mask 0.6) on a 4.68 mm grid stand in it |
+| **Amp gas** ★ | **chamber gas** | 150 µm | **`AmpGas`** | bulk pillars Ø0.6 mm (the mask) on a 4.68 mm grid stand in it |
 | Resistive layer (ESL) | C/acrylic paste | 10 µm | `ResistLayer` + `ESLStrip` | 527 strips, 486 µm on 0.78 mm, gaps over the pad centres; grooves are `AmpGas` |
 | Polyimide (UBE Upisel) | Kapton | 25 µm | `PCB_Kapton` | under the resistive strips |
 | Prepreg EM-528 / Cu L3 top copper | Epoxy-glass / copper | 28 µm | `PCB_Cu_1` | prepreg inside the active window; outside it the L3 copper (30 µm, coverage scaled by 30/28) |

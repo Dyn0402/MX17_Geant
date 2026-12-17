@@ -1081,7 +1081,7 @@ def fig_status(outdir):
         ("paste",   "ESL resist strips — 486/294 µm on 780 µm, 10 µm tall",
          "strips built as real geometry, gaps are gas (scored);\n"
          "10 µm thickness STILL UNCONFIRMED", 0.45, "#555555", C_ASSUME),
-        ("pillars", "bulk pillars — Ø0.88 mm, 85×85 @ 4.68 mm",
+        ("pillars", "bulk pillars — Ø0.6 mm, 85×85 @ 4.68 mm",
          "grid from 3498A_bulk.gbr; footprint 0.75–1.0 mm measured,\n"
          "cylinder through the gap assumed", 0.4, "#e8e2d2", C_HW),
         ("pcb",     "readout board — 0.53 mm, 470²",

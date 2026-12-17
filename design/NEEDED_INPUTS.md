@@ -391,10 +391,10 @@ downstream. The ESL sheet resistivity is still unknown (see
 An exact 85 × 85 grid at 4.68 mm pitch spanning ±196.56 mm (`3498A_bulk.gbr`, mask
 Ø 0.6 mm), standing in the amplification gap. The June 2026 bulk is larger than the mask:
 0.69 mm across the top of the cap, 1.05 mm across the ring around it, footprint
-0.75–1.0 mm (nTof_x17 `docs/detector_spec/microscope_2026-12-15/FINDINGS.md` §4). Since
-2026-12-16 the header builds Ø 0.88 mm cylinders, the diameter with the mean area of the
-footprint range (2.8 % of the gap volume, against 1.3 % at 0.6 mm). The profile of the
-cap through the 150 µm is not measured, so a straight cylinder is an assumption.
+0.75–1.0 mm (nTof_x17 `docs/detector_spec/microscope_2026-12-15/FINDINGS.md` §4). The
+header nevertheless builds the mask, Ø 0.6 mm (1.3 % of the gap volume): Dylan, 2026-12-16,
+"take the gerber at face value". The larger as-built size is a stated limit. (Commits
+7d345c6 to 3342f1c built 0.88 mm cylinders by mistake.)
 Modelled as polyimide-coverlay cylinders placed as daughters of the AmpGas volume.
 Pillar material (coverlay ≈ kapton) is an approximation.
 

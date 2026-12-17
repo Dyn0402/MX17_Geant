@@ -20,7 +20,7 @@
 //     design/GEOMETRY_IMPLEMENTATION_NOTES.md): 60 µm window with 0.2 µm Al
 //     on its outer face, 5 mm flange gas gap, per-layer transverse faces
 //     (440/406/410/470), Al frame + flange rings, field cage with three 17 µm
-//     copper rings, woven-mesh effective-density slab, Ø0.88 mm bulk pillars,
+//     copper rings, woven-mesh effective-density slab, Ø0.6 mm bulk pillars (mask),
 //     486/780 µm ESL strips, 0.53 mm readout board (production stack-up,
 //     2026-12-14; the CAD's 1.70 mm body until then, see UseCadBoard170),
 //     60 µm aluminized-mylar back foil, 8 mm support plate with the 402 mm
@@ -295,15 +295,14 @@ inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
     s.pasteCoverage  = 486.0 / 780.0;   // ESL strips 486/294 µm (microscope, 2026-12-16; was 550/800)
     s.patternedResist  = true;  // real ESL strips, not a density-scaled slab
     s.patternedReadout = true;  // real 512×512 pad/X/Y copper
-    // Bulk pillars on the 3498A_bulk.gbr grid. The mask is Ø0.6 mm, but the
-    // June 2026 bulk is larger: 0.69 mm across the top of the cap, 1.05 mm
-    // across the ring around it, footprint 0.75–1.0 mm (Saclay microscope,
-    // nTof_x17 docs/detector_spec/microscope_2026-12-15/FINDINGS.md §4). The
-    // pillar is built as a cylinder through the gap, so we take the diameter
-    // with the mean AREA of the footprint range, √((0.75² + 1.0²)/2) = 0.88 mm
-    // (2.8 % of the gap, against 1.3 % at 0.6 mm). ASSUMED: the profile of the
-    // cap through the 150 µm is not measured. Until 2026-12-16: 0.6 mm.
-    s.pillarD_mm     = 0.88;
+    // Bulk pillars on the 3498A_bulk.gbr grid: Ø0.6 mm, the mask, taken at face
+    // value (Dylan, 2026-12-16: pillars can come out larger than the mask with
+    // the exposure, but we use the Gerber). The microscope photos of the June
+    // 2026 bulk show 0.69 mm across the cap and a 0.75–1.0 mm footprint
+    // (nTof_x17 docs/detector_spec/microscope_2026-12-15/FINDINGS.md §4); that
+    // is a stated limit, not the model. 1.3 % of the gap. (7d345c6 to the
+    // commit after 3342f1c built 0.88 mm by mistake.)
+    s.pillarD_mm     = 0.6;
     s.feThick_mm     = 1.6;     // multi M1 cards: bare-laminate guess
     s.feCuCoverage   = {0.1405, 0.1034, 0.1078, 0.1109, 0.1051, 0.0362};
     // Readout board: the production stack-up of the CERN MPT workshop, sent by

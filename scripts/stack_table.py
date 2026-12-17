@@ -107,7 +107,7 @@ def build_rows(s):
     a(("Micromesh", "Stainless steel", mesh, "`Micromesh`",
        f"Asada MS-400/19, woven {s['meshWire_um']:g}/{s['meshOpen_um']:g} µm, calendered, fill {fill:.3f}"))
     a(("**Amp gas** ★", "**chamber gas**", s["amp_um"], "**`AmpGas`**",
-       f"bulk pillars Ø{s['pillarD_mm']:g} mm (measured footprint; mask 0.6) "
+       f"bulk pillars Ø{s['pillarD_mm']:g} mm (the mask) "
        "on a 4.68 mm grid stand in it"))
     a(("Resistive layer (ESL)", "C/acrylic paste", s["paste_um"],
        "`ResistLayer` + `ESLStrip`",

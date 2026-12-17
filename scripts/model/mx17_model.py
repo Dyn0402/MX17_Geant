@@ -57,7 +57,7 @@ PASTE       = 0.010
 AMP_FACE    = 410.0
 PASTE_FACE  = 412.0    # resistive coat boundary (3498A_top-resist)
 PASTE_COV   = 486.0/780.0  # ESL strips 486 um / 294 um gaps on 780 um (microscope, 2026-12-16; 550/800 before)
-PILLAR_D    = 0.88     # bulk pillars in the amp gap (measured footprint 0.75-1.0, mask 0.6): 85x85 grid, 4.68 mm
+PILLAR_D    = 0.6      # bulk pillars in the amp gap: the mask, taken at face value (Dylan 2026-12-16): 85x85 grid, 4.68 mm
 PILLAR_PITCH= 4.68     # pitch, spanning +-196.56 (3498A_bulk.gbr, exact)
 PILLAR_N    = 85
 
