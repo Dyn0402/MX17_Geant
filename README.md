@@ -156,9 +156,9 @@ and `--check` fails if it has drifted from the geometry.
 | **Drift gas** ★ | **chamber gas** | 29.991 mm | **`DriftGas`** | kapton back → mesh front = 30.000 mm |
 | Micromesh | Stainless steel | 23 µm | `Micromesh` | Asada MS-400/19, woven 19/44.5 µm, calendered, fill 0.388 |
 | **Amp gas** ★ | **chamber gas** | 150 µm | **`AmpGas`** | bulk pillars Ø0.6 mm (the mask) on a 4.68 mm grid stand in it |
-| Resistive layer (ESL) | C/acrylic paste | 10 µm | `ResistLayer` + `ESLStrip` | 527 strips, 486 µm on 0.78 mm, gaps over the pad centres; grooves are `AmpGas` |
+| Resistive layer (ESL) | C/acrylic paste | 10 µm | `ResistLayer` + `ResistivePaste` | 527 strips, 486 µm on 0.78 mm, gaps over the pad centres; grooves are `AmpGas` |
 | Polyimide (UBE Upisel) | Kapton | 25 µm | `PCB_Kapton` | under the resistive strips |
-| Prepreg EM-528 / Cu L3 top copper | Epoxy-glass / copper | 28 µm | `PCB_Cu_1` | prepreg inside the active window; outside it the L3 copper (30 µm, coverage scaled by 30/28) |
+| Prepreg EM-528 / Cu L3 top copper | Epoxy-glass / copper | 28 µm | `PCB_Cu_1` | prepreg inside the active window; outside it the L3 copper (30 µm + 5 µm Ni + 0.1 µm Au as copper of equal mass, coverage scaled by 35.19/28) |
 | Cu L4 pads | Copper | 30 µm | `PCB_Cu_2` | real 512×512 pattern |
 | Prepreg EM-370 under L4 | Epoxy-glass | 100 µm | `PCB_FR4_2` | production stack-up |
 | Cu L5 Y strips | Copper | 17 µm | `PCB_Cu_3` | real 512×512 pattern |
@@ -168,7 +168,7 @@ and `--check` fails if it has drifted from the geometry.
 | Cu L7 via lands | Copper | 30 µm | `PCB_Cu_5` | density-scaled |
 | Prepreg EM-528 under L7 | Epoxy-glass | 28 µm | `PCB_FR4_5` | production stack-up |
 | Polyimide (UBE Upisel), bottom | Kapton | 25 µm | `PCB_Kapton` | same volume name as the top polyimide |
-| Rohacell 51 | PMI foam | 5 mm | `PCB_Rohacell` |  |
+| Rohacell 51 | PMI foam | 5 mm | `PCB_Rohacell` | grade not known; 52 mg/cm³ assumed; no glue layer |
 | Backing mylar | Mylar (PET) | 60 µm | `PCB_BackMylar` | the window foil (Stephan, 2026-12-15) |
 | Backing Al | Aluminium | 0.2 µm | `PCB_AlFoil` | away from the chamber |
 | Support plate | Aluminium | 8 mm | `SupportPlate_Al` | 402 mm aperture |
@@ -181,7 +181,7 @@ Depths are in beam order from the window front face; the stack totals **48.853 m
 
 *The L3 top copper.* L3 lies on the polyimide, outside the active window only. The model keeps it as the first slab under the polyimide and makes that slab 28 µm thick, so that inside the active window it is exactly the EM-528 prepreg. The stack between the resistive strips and the pads is therefore right: 25 µm of polyimide and 28 µm of prepreg.
 
-*The response model has both insulators.* The default of `response/common/constants.py` is still the stack the shipped kernels were solved with, 50 µm of kapton and 18.8 µm of glue (70.5 µm effective). The production stack gives 44 to 58 µm effective. It is selectable by name (`MX17_RESPONSE_STACK=production`), and kernels for its central case exist. The comparison is in `design/report/PRODUCTION_INSULATOR_2026-12-14.md`.
+*The response model has both insulators.* Since 2026-12-17 the default of `response/common/constants.py` is the production board's central case, 25 µm of polyimide and 28 µm of prepreg (53 µm; 44 to 58 µm effective over the bracket). The shipped kernels were solved with 50 µm of kapton and 18.8 µm of glue (70.5 µm effective); that stack stays selectable (`MX17_RESPONSE_STACK=shipped`), and every kernel product records its stack. The comparison is in `design/report/PRODUCTION_INSULATOR_2026-12-14.md`.
 
 <!-- END STACK TABLE -->
 
@@ -199,7 +199,9 @@ Everything downstream of the module is unchanged:
 -p <particle>      electron | gamma | positron | proton | muon | ...
 -e <energy>        Particle energy [MeV]  (ignored when --spectrum is set)
 -n <nevents>       Number of events
--g <gas>           ArIso | ArCF4 | ArCO2 | HeEth | NeCF4 | PureAr | ...
+-g <gas>           ArIso (Ar/iC4H10 95/5, cosmic bench) | ArIso9010 (90/10, n_TOF)
+                   | ArCO2Iso (93/5/2, SPS CO2 epoch) | ArCF4Iso (88/10/2, SPS CF4)
+                   | ArCF4 | ArCO2 | HeEth | NeCF4 | PureAr | ...   (default ArCF4: always pass -g)
 -o <output>        Output file base name
 -s <seed>          Random seed
 -t <nthreads>      MT threads (default: 1)

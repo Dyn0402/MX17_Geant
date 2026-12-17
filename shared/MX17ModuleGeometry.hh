@@ -26,6 +26,9 @@
 //     60 µm aluminized-mylar back foil, 8 mm support plate with the 402 mm
 //     aperture, optional terraced-dome window bulge. Header completed
 //     2026-12-16 (nTof_x17 docs/detector_spec/REWORK_PLAN_2026-12-16.md §3.2).
+//     Audited 2026-12-17 against the ground-truth ledger, nTof_x17
+//     docs/detector_spec/DECISIONS_LEDGER_2026-12-17.md (the plan tables are
+//     not ground truth); the Ni/Au finish on L3 was added then.
 //
 // Volume names are load-bearing: SteppingAction in both repos scores by name
 // ("DriftGas", "AmpGas", "GasWindow_Mylar", "PCB_*", ...). All window-mylar
@@ -74,7 +77,8 @@ struct ModuleSpec {
 
     // ── Drift cathode ──
     double cathKapton_um = 50.0;
-    double cathCu_um     = 9.0;    // copper cladding, drift-facing side (assumed)
+    double cathCu_um     = 9.0;    // copper on ONE side, 9 µm (Dylan 2026-12-16, Stephan
+                                   // confirmed); built on the drift-facing side
     double cathFace_mm   = 400.0;  // as-built 406
 
     // ── Drift gap ──
@@ -119,14 +123,15 @@ struct ModuleSpec {
     double pasteStripW_mm   = 0.486;
     double pasteStripPitch_mm = 0.780;
     // Build the ESL as discrete strips in a gas-filled envelope rather than a
-    // density-scaled slab. This matters more than the copper pattern does: the
-    // resist is the first solid the avalanche region sees, it is 100 µm thick
-    // (4× a copper layer), and the 294 µm inter-strip grooves are really gas.
+    // density-scaled slab: the resist is the first solid the avalanche region
+    // sees, and the 294 µm inter-strip grooves are really gas. (The "100 µm"
+    // that motivated this was the legacy paste guess; the as-built print is
+    // about 10 µm, Stephan via Dylan, 2026-12-16.)
     bool   patternedResist  = false;
     // Bulk pillars supporting the mesh, standing in the amplification gap:
     // a regular 85×85 grid at 4.68 mm pitch spanning ±196.56 mm
-    // (3498A_bulk.gbr, exact). The mask diameter is 0.6 mm; AsBuiltSpec uses
-    // the measured footprint. Placed as daughters of the AmpGas volume so
+    // (3498A_bulk.gbr, exact). The mask diameter is 0.6 mm, and AsBuiltSpec
+    // uses it (Dylan, 2026-12-16). Placed as daughters of the AmpGas volume so
     // the scored gas is properly displaced (1.3 % of the gap volume at 0.6 mm).
     double pillarD_mm    = 0.0;    // 0 → no pillars
     double pillarPitch_mm= 4.68;
@@ -286,9 +291,9 @@ inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
     s.meshFace_mm    = 410.0;
     s.ampFace_mm     = 410.0;
     s.pasteFace_mm   = 412.0;   // resistive coat boundary (3498A_top-resist)
-    s.paste_um       = 10.0;    // screen-printed ESL film (Dylan 2026-08-07);
-                                // was a 100 µm guess, and 10 µm is itself still
-                                // UNCONFIRMED (design/NEEDED_INPUTS.md §6c).
+    s.paste_um       = 10.0;    // screen-printed ESL film, "roughly 10 um"
+                                // (Stephan via Dylan, 2026-12-16; never measured
+                                // after curing). Was a 100 µm guess.
                                 // It no longer moves the board: since
                                 // 2026-12-14 the laminate is the production
                                 // stack-up, not a residual of the CAD 1.70 mm.
@@ -324,6 +329,14 @@ inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
     // the slab carries the L3 copper, with its coverage scaled by 30/28 to
     // keep the copper mass. The cost is that the L3 copper sits 25 µm too deep
     // and the prepreg is missing outside the active window.
+    //
+    // The L3 copper carries the finish, about 5 µm of Ni and 0.1 µm of Au
+    // (B. Mehl, production stack-up; Dylan 2026-12-16: "use Bertrand's
+    // numbers" for the HV-contact bus). It is added to the same slab as copper
+    // of equal mass: 5 µm Ni = 4.971 µm Cu, 0.1 µm Au = 0.216 µm Cu (X0 per
+    // g/cm² of Ni is within 1.4 % of Cu's). L3 is outside the active window,
+    // so nothing inside it changes. Until 2026-12-17 the finish was not placed.
+    const double l3CuEq_um = 30.0 + 5.0 * 8.908 / 8.96 + 0.1 * 19.32 / 8.96;  // 35.187
     s.pcbKapton_um     = 25.0;
     s.pcbCuThick_um    = {28.0, 30.0, 17.0, 17.0, 30.0};
     s.pcbDielThick_um  = { 0.0, 100.0, 100.0, 100.0, 28.0};
@@ -334,11 +347,12 @@ inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
     // large solid shape, was unaffected). Cross-check: the pad layer now
     // rasterizes to 0.7600 over the active area against the exact
     // 0.68²/0.78² = 0.76003 — see analyze_cu_coverage.py --selftest.
-    // The first entry (L3) carries the 30/28 factor explained above; the
-    // measured coverages are 0.0941 (board) and 0.3385 (outside).
-    s.pcbCuCoverage       = {0.0941 * 30.0/28.0, 0.5645, 0.3635, 0.3630, 0.3978};
+    // The first entry (L3) carries the factor l3CuEq_um/28 explained above
+    // (30 µm of copper plus the Ni/Au finish in a 28 µm slab); the measured
+    // coverages are 0.0941 (board) and 0.3385 (outside).
+    s.pcbCuCoverage       = {0.0941 * l3CuEq_um/28.0, 0.5645, 0.3635, 0.3630, 0.3978};
     s.pcbCuCoverageActive = {0.0000, 0.7600, 0.4577, 0.4568, 0.5285};
-    s.pcbCuCoverageOuter  = {0.3385 * 30.0/28.0, 0.0568, 0.1189, 0.1194, 0.0584};
+    s.pcbCuCoverageOuter  = {0.3385 * l3CuEq_um/28.0, 0.0568, 0.1189, 0.1194, 0.0584};
     s.pcbFace_mm     = 470.0;
     s.pcbOffset_mm   = 15.0;    // plates offset (+15,+15) from the active-area axis (STEP + gerbers)
     // Back foil: the window foil, 60 µm Mylar with 200 nm Al on one side,
@@ -413,7 +427,7 @@ struct Module {
 // The ESL resistive layer as discrete strips inside a gas-filled envelope.
 //
 // `mother` is the 412 mm coat-boundary envelope, which is filled with the
-// CHAMBER GAS: the 250 µm grooves between strips are really gas, not
+// CHAMBER GAS: the 294 µm grooves between strips are really gas, not
 // reduced-density paste as the homogenized slab implies.
 //
 // Naming is load-bearing twice over:

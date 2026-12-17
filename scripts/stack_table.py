@@ -25,8 +25,8 @@ thickness of every copper layer (pcbCuThick_um) and of the dielectric under it
 body; `mm_sim --cad-board` still builds that board for comparisons.
 
 The response model's insulator (response/common/constants.py) is NOT read from
-this table: the shipped kernels still use 50 µm kapton + 18.8 µm glue. See the
-README note under the table.
+this table. Its default is the production stack since 2026-12-17; the shipped
+kernels used 50 µm kapton + 18.8 µm glue. See the README note under the table.
 """
 
 from __future__ import annotations
@@ -110,13 +110,14 @@ def build_rows(s):
        f"bulk pillars Ø{s['pillarD_mm']:g} mm (the mask) "
        "on a 4.68 mm grid stand in it"))
     a(("Resistive layer (ESL)", "C/acrylic paste", s["paste_um"],
-       "`ResistLayer` + `ESLStrip`",
+       "`ResistLayer` + `ResistivePaste`",
        "527 strips, 486 µm on 0.78 mm, gaps over the pad centres; grooves are `AmpGas`"))
     a(("Polyimide (UBE Upisel)", "Kapton", s["pcbKapton_um"], "`PCB_Kapton`",
        "under the resistive strips"))
     a(("Prepreg EM-528 / Cu L3 top copper", "Epoxy-glass / copper", cu[0],
        "`PCB_Cu_1`", "prepreg inside the active window; outside it the L3 "
-       "copper (30 µm, coverage scaled by 30/28)"))
+       "copper (30 µm + 5 µm Ni + 0.1 µm Au as copper of equal mass, "
+       "coverage scaled by 35.19/28)"))
     names = ("L4 pads", "L5 Y strips", "L6 X strips", "L7 via lands")
     under = ("Prepreg EM-370", "Core EM-370", "Prepreg EM-370",
              "Prepreg EM-528")
@@ -127,7 +128,8 @@ def build_rows(s):
            f"`PCB_FR4_{i+1}`", "production stack-up"))
     a(("Polyimide (UBE Upisel), bottom", "Kapton", s["pcbBackKapton_um"],
        "`PCB_Kapton`", "same volume name as the top polyimide"))
-    a(("Rohacell 51", "PMI foam", 5000.0, "`PCB_Rohacell`", ""))
+    a(("Rohacell 51", "PMI foam", 5000.0, "`PCB_Rohacell`",
+       "grade not known; 52 mg/cm³ assumed; no glue layer"))
     a(("Backing mylar", "Mylar (PET)", s["backMylar_um"], "`PCB_BackMylar`",
        "the window foil (Stephan, 2026-12-15)"))
     a(("Backing Al", "Aluminium", s["backAl_um"], "`PCB_AlFoil`",
@@ -172,13 +174,14 @@ def markdown(s):
             "the resistive strips and the pads is therefore right: 25 µm of "
             "polyimide and 28 µm of prepreg.",
             "",
-            "*The response model has both insulators.* The default of "
-            "`response/common/constants.py` is still the stack the shipped "
-            "kernels were solved with, 50 µm of kapton and 18.8 µm of glue "
-            "(70.5 µm effective). The production stack gives 44 to 58 µm "
-            "effective. It is selectable by name (`MX17_RESPONSE_STACK="
-            "production`), and kernels for its central case exist. The "
-            "comparison is in "
+            "*The response model has both insulators.* Since 2026-12-17 the "
+            "default of `response/common/constants.py` is the production "
+            "board's central case, 25 µm of polyimide and 28 µm of prepreg "
+            "(53 µm; 44 to 58 µm effective over the bracket). The shipped "
+            "kernels were solved with 50 µm of kapton and 18.8 µm of glue "
+            "(70.5 µm effective); that stack stays selectable "
+            "(`MX17_RESPONSE_STACK=shipped`), and every kernel product records "
+            "its stack. The comparison is in "
             "`design/report/PRODUCTION_INSULATOR_2026-12-14.md`.",
             "", END]
     return "\n".join(out)

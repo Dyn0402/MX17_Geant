@@ -11,6 +11,7 @@
 #include <iostream>
 #include <iomanip>
 #include <sstream>
+#include <fstream>   // the CSV-only build (no ROOT) needs it; it compiled only through ROOT headers
 
 #ifdef USE_ROOT
 #include "TFile.h"

@@ -29,7 +29,9 @@
 void PrintUsage() {
     std::cerr << "Usage: mm_sim [options] [macro_file]\n";
     std::cerr << "Options:\n";
-    std::cerr << "  -g <gas>         Gas: ArCF4, ArIso, HeEth, ArCO2, ArCF4Iso, NeIso, NeCF4,\n";
+    std::cerr << "  -g <gas>         Gas: ArCF4, ArIso (95/5, bench), ArIso9010 (90/10, n_TOF),\n";
+    std::cerr << "                       ArCO2Iso (93/5/2, SPS CO2), ArCF4Iso (88/10/2, SPS CF4),\n";
+    std::cerr << "                       HeEth, ArCO2, NeIso, NeCF4,\n";
     std::cerr << "                       ArCF4CO2, PureCF4, PureAr, PureHe, PureNe,\n";
     std::cerr << "                       PureEthane, PureIso, PureCO2  (default: ArCF4)\n";
     std::cerr << "  -p <particle>    gamma, neutron, electron, positron, proton, muon, muon+,\n";

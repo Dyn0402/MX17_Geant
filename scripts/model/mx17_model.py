@@ -76,11 +76,14 @@ PCB_BACK_KAPTON = 0.025
 # area coverage over the 470 mm board face (scripts/gerber/analyze_cu_coverage.py).
 # The Geant4 model splits each layer into an active-window zone and an outside
 # zone rather than using these board averages — see shared/MX17ModuleGeometry.hh.
-# The L3 coverages carry the factor 30/28 (30 µm of copper in a 28 µm slab).
-PCB_CU_LAYERS = [("L3", 0.0941 * 30.0/28.0), ("L4", 0.5645), ("L5", 0.3635),
+# The L3 coverages carry the factor L3_CU_EQ_UM/28: 30 µm of copper plus the
+# Ni/Au finish (5 µm Ni, 0.1 µm Au as copper of equal mass; header 2026-12-17)
+# in a 28 µm slab.
+L3_CU_EQ_UM = 30.0 + 5.0 * 8.908 / 8.96 + 0.1 * 19.32 / 8.96
+PCB_CU_LAYERS = [("L3", 0.0941 * L3_CU_EQ_UM/28.0), ("L4", 0.5645), ("L5", 0.3635),
                  ("L6", 0.3630), ("L7", 0.3978)]
 PCB_CU_ACTIVE = [0.0000, 0.7600, 0.4577, 0.4568, 0.5285]
-PCB_CU_OUTER  = [0.3385 * 30.0/28.0, 0.0568, 0.1189, 0.1194, 0.0584]
+PCB_CU_OUTER  = [0.3385 * L3_CU_EQ_UM/28.0, 0.0568, 0.1189, 0.1194, 0.0584]
 PCB_N       = len(PCB_CU_LAYERS)
 PCB_FACE    = 470.0
 PCB_OFF     = 15.0     # 470 mm plates offset (+15,+15) from the active axis

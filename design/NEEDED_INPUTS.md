@@ -9,6 +9,18 @@ assumption, why it matters, and what to ask for. Companion figure:
 
 Legend: ⬜ needed · 🟡 partially known · ✅ resolved.
 
+**Audited 2026-12-17 against the ground-truth ledger** (nTof_x17
+`docs/detector_spec/DECISIONS_LEDGER_2026-12-17.md`; decisions by Dylan and statements by
+Stephan and Bertrand outrank this register). The chambers are gone, so no item here can be
+answered by a new measurement: only records, Stephan, Bertrand and Dylan's decisions. Changes
+made by the audit: the Ni/Au finish on L3 is placed (§6), the response model's default
+insulator is the production stack (§6), and the n_TOF gas `ArIso9010` (90/10) exists
+(the n_TOF libraries before ran the 95/5 `ArIso`). Items the ledger leaves open and the
+header keeps as assumptions: the overpressure (§2), what fills the CAD's 1.70 mm slot and
+how the board sits on the Rohacell (glue?) (§6), the Rohacell grade (§3), the pad vias (§6),
+whether the window–cathode gap is flushed, the pillar material and shape (§6d), the
+photoresist passivation bands at the strip ends (not placed), and the gas at 1 atm.
+
 ---
 
 ## 1. ✅ Micromesh weave specification
@@ -73,7 +85,8 @@ Exposed as `--bulge-front <mm>`; the p^⅓ scaling means 1–10 mbar only spans
 
 **Why it matters:** the bulge adds up to 8 mm of chamber gas on the beam path
 ahead of the drift region and changes the window-to-mesh distance across the
-face. A pressure reading, or an actual sag measurement with a ruler, pins it.
+face. Only a recorded overpressure (Stephan's records) can pin it now; the n_TOF
+library runs without the bulge (Full_Geant turns it off).
 
 ## 3. ✅ Rohacell-back aluminized mylar thicknesses
 
@@ -84,8 +97,8 @@ is still assumed.
 
 **Why it matters:** small on-axis effect (it sits behind the 1.70 mm board and
 5 mm rohacell), but it is the last layer before the support plate and shows up
-in albedo/backscatter for the Sr-90 runs. A caliper or datasheet number ends
-the guess.
+in albedo/backscatter for the Sr-90 runs. The Rohacell grade is a question for
+Stephan's records (ledger §10).
 
 ## 4. ✅ Amplification gap: 150 µm
 
@@ -96,8 +109,10 @@ the 128 µm bulk-standard question is closed.
 
 **Window: answered (Stephan Aune, 2026-12-15), in the header since 2026-12-16.**
 200 nm of Al on the outer face, away from the chamber (Al → mylar in beam order,
-`winAlOutside`). Before: 0.1 µm on the drift side. The cathode Cu side below is still
-assumed.
+`winAlOutside`). Before: 0.1 µm on the drift side. **Cathode: copper on one side only,
+9 µm, on 50 µm Kapton** (Dylan 2026-12-16, Stephan confirmed what the paper had). Which
+face carries it is not stated; the header puts it on the drift side, where the drift
+electrode has to be.
 
 **Assumed until 2026-12-16:** both metals face the drift gas (mylar → Al and kapton → Cu in
 beam order). This is the physically sensible reading — P2 confirmed the
@@ -117,7 +132,7 @@ production drawing and the comparison with what we assumed are filed in nTof_x17
 |---|---|---|
 | polyimide, UBE Upisel | 25 µm | `PCB_Kapton` |
 | prepreg EM-528 (1 × 28 µm) | 28 µm | `PCB_Cu_1`, FR4 inside the active window |
-| L3 top copper, outside the active area only | 9 → 30 µm, Ni/Au finish | `PCB_Cu_1` outside the window |
+| L3 top copper, outside the active area only | 9 → 30 µm, Ni/Au finish | `PCB_Cu_1` outside the window (finish included since 2026-12-17) |
 | L4 pads | 9 → 30 µm (± a few µm) | `PCB_Cu_2` |
 | prepreg EM-370 (2 × 50 µm) | 100 µm | `PCB_FR4_2` |
 | L5 Y strips | 17 µm (can be less) | `PCB_Cu_3` |
@@ -152,16 +167,19 @@ electron's energy reaches it.
   spacer, glue or air fills the rest of the CAD slot is a question for Stephan.
 - *The L3 top copper.* It lies on the polyimide, outside the active window. The model keeps it under the polyimide,
   in the slab that is the prepreg inside the window (see the comment in `AsBuiltSpec()`).
-- *The Ni/Au finish* (about 5 µm Ni and 0.1 µm Au on the top copper) is not placed.
-- *The pad vias.* Each pad has a plated hole to L7 that is "not filled but blind". The barrels are not placed. With
-  20 µm of plating they are about 9 µm of full-sheet copper, 0.06 % of a radiation length.
-- *The response model* uses 50 µm of kapton and 18.8 µm of glue (70.5 µm effective) by default. The production
-  insulator is 25 µm of polyimide and 28 µm of prepreg, 44 to 58 µm effective. Since 2026-12-14 it is a named stack
-  of the solver (`MX17_RESPONSE_STACK=production`), and kernels of its central case exist
-  (`design/report/PRODUCTION_INSULATOR_2026-12-14.md`). The prompt capture changes by +0.8 % only. The first copper
-  layer under the pads (L5) is now 100 µm below them, and it changes the capture by a few percent. The model treats
-  L5 as a grounded plane, while it is the Y-strip layer. The default is not switched, because we do not know which
-  corner of the production bracket is real.
+- *The Ni/Au finish* (about 5 µm Ni and 0.1 µm Au on the top copper) is placed since 2026-12-17, as copper of
+  equal mass in the L3 slab (coverage factor 35.19/28 instead of 30/28). It lies outside the active window.
+- *The pad vias.* Each pad has a Ø 0.25 mm hole plated from L4 to L7 (Gerber). The barrels are not placed. Bertrand's
+  "not filled but blind" is written on the L3 → L4 row only, so whether the pad vias are open or filled is not known
+  (ledger 2026-12-17, §1), and the barrel plating (20 µm) is an assumption. Open with 20 µm of plating they are about
+  9 µm of full-sheet copper over the active area (0.06 % of a radiation length, +16 % of the board copper); filled,
+  about 29 µm. This is listed for Dylan and Bertrand, not modelled.
+- *The response model* uses the production insulator by default since 2026-12-17: 25 µm of polyimide and 28 µm of
+  prepreg (`prod3498A_central`, 53 µm; the ledger value, STATED by Bertrand). The 50 µm kapton + 18.8 µm glue stack
+  (70.5 µm effective) of the shipped kernels stays selectable (`MX17_RESPONSE_STACK=shipped`), and every product
+  records its stack. Still open: whether the 28 µm is before or after the resin fills the pad channels (the
+  `_thin` / `_thick` stacks bracket it), and the model treats L5 as a grounded plane while it is the Y-strip layer
+  (`design/report/PRODUCTION_INSULATOR_2026-12-14.md`).
 - *The board bow study* (`mechanics/pcb_bow`) took a 1.6 mm board. Its addendum of 2026-12-14 reruns the model on
   the 0.50 mm board.
 
@@ -341,14 +359,15 @@ over 412 × 412 (the deposit boundary from `3498A_top-resist.gbr`; the strip
 artwork itself is not in the gerber set — the strips are built from the
 confirmed spec, not from a gerber).
 
-**Thickness ⬜ 10 µm — STILL NEEDS CONFIRMING.** Modelled as 10 µm since
-2026-08-07 (Dylan: "something like 10 µm"), replacing an earlier 100 µm guess.
+**Thickness 🟡 about 10 µm — STATED, never measured after curing.** Modelled as
+10 µm since 2026-08-07; Stephan, via Dylan (2026-12-16): "height of resist is roughly
+10 um" (ledger §2). It replaced an earlier 100 µm guess.
 It is the right *order* for a screen-printed thick-film resistive layer — the
 ATLAS NSW resistive strips are ~15–20 µm, and 100 µm would be unusually thick
 for a single print pass — but "right order" is not a measurement. **Wanted: the
 ESL paste grade + fired thickness from the screen-printing house**, which would
 also pin the sheet resistivity that `design/RESPONSE_SIM_PLAN.md` currently
-scans over. A caliper measurement on a spare board would do.
+scans over. (No new measurement is possible: the chambers are gone.)
 
 Sensitivity: this sets both the ESL material budget and the depth of the
 inter-strip gas grooves, and the grooves are scored as amplification gas — so
