@@ -122,10 +122,14 @@ def build_rows(s):
     under = ("Prepreg EM-370", "Core EM-370", "Prepreg EM-370",
              "Prepreg EM-528")
     for i, tag in enumerate(names, start=1):
+        via = s.get("viaDrill_mm", 0) > 0
         a((f"Cu {tag}", "Copper", cu[i], f"`PCB_Cu_{i+1}`",
-           "real 512×512 pattern" if i in (1, 2, 3) else "density-scaled"))
+           ("real 512×512 pattern" if i in (1, 2, 3) else "density-scaled")
+           + ("; the empty via bore removed" if via else "")))
         a((f"{under[i-1]} under {tag.split()[0]}", "Epoxy-glass", diel[i],
-           f"`PCB_FR4_{i+1}`", "production stack-up"))
+           f"`PCB_FR4_{i+1}`", "production stack-up"
+           + ("; plated via barrels (20 µm, open) and bores folded in, "
+              "zoned" if via and i <= 3 else "")))
     a(("Polyimide (UBE Upisel), bottom", "Kapton", s["pcbBackKapton_um"],
        "`PCB_Kapton`", "same volume name as the top polyimide"))
     a(("Rohacell 51", "PMI foam", 5000.0, "`PCB_Rohacell`",
@@ -165,7 +169,21 @@ def markdown(s):
             "(5 × 269.8 µm). `mm_sim --cad-board` builds that board for "
             "comparisons. Whether anything else fills the CAD's 1.70 mm slot "
             "is not known (`design/NEEDED_INPUTS.md` §6); the model puts the "
-            "0.53 mm board directly on the Rohacell.",
+            "0.53 mm board directly on the Rohacell. Dylan decided on "
+            "2026-12-17 that nothing fills it: only the 5 mm Rohacell is "
+            "glued under the board.",
+            "",
+            "*The pad vias (since 2026-12-17).* Every pad has a plated via "
+            "from L4 to L7 (Gerber `DFS3498A_pla2-5.gbr`: 262144 × Ø0.25 mm "
+            "in the active window, 1712 × Ø0.25 and 64 × Ø0.50 mm outside). "
+            "The vias are not filled (Dylan, 2026-12-17). The model takes a "
+            "20 µm copper wall (assumed) and an empty bore of Ø0.21 mm. In "
+            "the three EM-370 slabs the barrels (2.375 % of the area) and the "
+            "bores (5.69 %) are folded into a zoned FR4 + Cu mixture "
+            "(`PCB_FR4_i_Win`, scored as FR4). In the copper layers the bore "
+            "is an air cylinder inside each pad and dot, and a lower coverage "
+            "on L7. The barrels add 7.1 µm of copper, the bores remove 5.4 µm "
+            "of copper and 17 µm of FR4: the net change of x/X0 is about zero.",
             "",
             "*The L3 top copper.* L3 lies on the polyimide, outside the active "
             "window only. The model keeps it as the first slab under the "

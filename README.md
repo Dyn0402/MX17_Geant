@@ -159,13 +159,13 @@ and `--check` fails if it has drifted from the geometry.
 | Resistive layer (ESL) | C/acrylic paste | 10 µm | `ResistLayer` + `ResistivePaste` | 527 strips, 486 µm on 0.78 mm, gaps over the pad centres; grooves are `AmpGas` |
 | Polyimide (UBE Upisel) | Kapton | 25 µm | `PCB_Kapton` | under the resistive strips |
 | Prepreg EM-528 / Cu L3 top copper | Epoxy-glass / copper | 28 µm | `PCB_Cu_1` | prepreg inside the active window; outside it the L3 copper (30 µm + 5 µm Ni + 0.1 µm Au as copper of equal mass, coverage scaled by 35.19/28) |
-| Cu L4 pads | Copper | 30 µm | `PCB_Cu_2` | real 512×512 pattern |
-| Prepreg EM-370 under L4 | Epoxy-glass | 100 µm | `PCB_FR4_2` | production stack-up |
-| Cu L5 Y strips | Copper | 17 µm | `PCB_Cu_3` | real 512×512 pattern |
-| Core EM-370 under L5 | Epoxy-glass | 100 µm | `PCB_FR4_3` | production stack-up |
-| Cu L6 X strips | Copper | 17 µm | `PCB_Cu_4` | real 512×512 pattern |
-| Prepreg EM-370 under L6 | Epoxy-glass | 100 µm | `PCB_FR4_4` | production stack-up |
-| Cu L7 via lands | Copper | 30 µm | `PCB_Cu_5` | density-scaled |
+| Cu L4 pads | Copper | 30 µm | `PCB_Cu_2` | real 512×512 pattern; the empty via bore removed |
+| Prepreg EM-370 under L4 | Epoxy-glass | 100 µm | `PCB_FR4_2` | production stack-up; plated via barrels (20 µm, open) and bores folded in, zoned |
+| Cu L5 Y strips | Copper | 17 µm | `PCB_Cu_3` | real 512×512 pattern; the empty via bore removed |
+| Core EM-370 under L5 | Epoxy-glass | 100 µm | `PCB_FR4_3` | production stack-up; plated via barrels (20 µm, open) and bores folded in, zoned |
+| Cu L6 X strips | Copper | 17 µm | `PCB_Cu_4` | real 512×512 pattern; the empty via bore removed |
+| Prepreg EM-370 under L6 | Epoxy-glass | 100 µm | `PCB_FR4_4` | production stack-up; plated via barrels (20 µm, open) and bores folded in, zoned |
+| Cu L7 via lands | Copper | 30 µm | `PCB_Cu_5` | density-scaled; the empty via bore removed |
 | Prepreg EM-528 under L7 | Epoxy-glass | 28 µm | `PCB_FR4_5` | production stack-up |
 | Polyimide (UBE Upisel), bottom | Kapton | 25 µm | `PCB_Kapton` | same volume name as the top polyimide |
 | Rohacell 51 | PMI foam | 5 mm | `PCB_Rohacell` | grade not known; 52 mg/cm³ assumed; no glue layer |
@@ -177,7 +177,9 @@ Depths are in beam order from the window front face; the stack totals **48.853 m
 
 **Three notes on the readout board.**
 
-*The board is the production stack-up.* Since 2026-12-14 every copper and dielectric thickness is the value of the production sheet of the CERN MPT workshop (B. Mehl; nTof_x17 `docs/detector_spec/stackup_3498A`). Before, the board was the 1.70 mm body of the mechanical CAD, with the FR4 as the residual (5 × 269.8 µm). `mm_sim --cad-board` builds that board for comparisons. Whether anything else fills the CAD's 1.70 mm slot is not known (`design/NEEDED_INPUTS.md` §6); the model puts the 0.53 mm board directly on the Rohacell.
+*The board is the production stack-up.* Since 2026-12-14 every copper and dielectric thickness is the value of the production sheet of the CERN MPT workshop (B. Mehl; nTof_x17 `docs/detector_spec/stackup_3498A`). Before, the board was the 1.70 mm body of the mechanical CAD, with the FR4 as the residual (5 × 269.8 µm). `mm_sim --cad-board` builds that board for comparisons. Whether anything else fills the CAD's 1.70 mm slot is not known (`design/NEEDED_INPUTS.md` §6); the model puts the 0.53 mm board directly on the Rohacell. Dylan decided on 2026-12-17 that nothing fills it: only the 5 mm Rohacell is glued under the board.
+
+*The pad vias (since 2026-12-17).* Every pad has a plated via from L4 to L7 (Gerber `DFS3498A_pla2-5.gbr`: 262144 × Ø0.25 mm in the active window, 1712 × Ø0.25 and 64 × Ø0.50 mm outside). The vias are not filled (Dylan, 2026-12-17). The model takes a 20 µm copper wall (assumed) and an empty bore of Ø0.21 mm. In the three EM-370 slabs the barrels (2.375 % of the area) and the bores (5.69 %) are folded into a zoned FR4 + Cu mixture (`PCB_FR4_i_Win`, scored as FR4). In the copper layers the bore is an air cylinder inside each pad and dot, and a lower coverage on L7. The barrels add 7.1 µm of copper, the bores remove 5.4 µm of copper and 17 µm of FR4: the net change of x/X0 is about zero.
 
 *The L3 top copper.* L3 lies on the polyimide, outside the active window only. The model keeps it as the first slab under the polyimide and makes that slab 28 µm thick, so that inside the active window it is exactly the EM-528 prepreg. The stack between the resistive strips and the pads is therefore right: 25 µm of polyimide and 28 µm of prepreg.
 

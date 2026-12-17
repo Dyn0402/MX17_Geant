@@ -1,5 +1,37 @@
 # Handoff
 
+## Pad vias placed in the header (open, plated L4 → L7) — 2026-12-17 (dylan-MS-7C84)
+
+**Why:** Dylan decided on 2026-12-17 (afternoon) that the pad vias are NOT filled. The header did not place the via
+barrels at all.
+
+**What the header now builds** (`AsBuiltSpec()`, new `ModuleSpec::via*` fields; `UseCadBoard170` and the legacy stack
+have no vias):
+- Gerber `DFS3498A_pla2-5.gbr` ("Plated,4,7,PTH"): 262144 × Ø0.25 mm, one at the centre of every 0.78 mm cell, plus
+  1712 × Ø0.25 and 64 × Ø0.50 mm outside the 399.36 mm window. Barrel wall 20 µm (ASSUMED; it agrees with the 9 → 30 µm
+  plating of the L4 and L7 foils, done in the same step). Empty bore Ø0.21 mm (air).
+- The three 100 µm EM-370 slabs (`PCB_FR4_2..4`) are zoned like the copper: `PCB_FR4_i_Win` (active window) is
+  `MX17PCBViaFR4Act`, FR4 + Cu with the bores as missing mass (barrel 2.375 %, bore 5.693 % of the area; 1.914 g/cm³,
+  X0 14.11 cm against FR4's 16.92); the outer zone is `MX17PCBViaFR4Outer` (1.851 g/cm³). Barrel copper is scored as
+  `PCB_FR4`.
+- The bore is removed from the copper layers it crosses: an air cylinder `PCB_Cu_{2,3,4}_ViaHole` (r 0.105 mm) inside
+  every patterned pad and dot, and L7's active coverage 0.5285 → 0.4716 (`MX17PCBCuActVia_L7`). The outer-zone bores in
+  the copper layers (< 0.05 µm of copper) are neglected.
+- Net: the barrels add 7.1 µm of copper, the bores remove 5.4 µm of copper and 17 µm of FR4. The x/X0 of the board in
+  the active area changes by about −0.002 % (+0.035 % from the barrels in the slabs, −0.037 % from the bores in the
+  copper layers). The earlier audit's "9 µm Cu-equivalent if open" counted the barrel only.
+
+**Checks:** built (`/tmp` build dir, G4 11.4.3 + ROOT 6.40); `--dump-geometry` diff against the 281eee1 dump has only the
+intended entries (3 dielectric materials, 3 new `_Win` daughters, 3 `_ViaHole` daughters, L7 window material);
+`/geometry/test/run` 14879 checks OK, no overlap; 200-event smoke run clean; same-seed 2000 × 7 MeV e⁻ (full mode, ArIso)
+old vs new: drift edep 8356 vs 8341 eV, board copper −8 %, FR4 +2 %, board total −1.9 % (statistical after the first
+divergence). MX17_Full_Geant (local `nfs` branch) builds against it. `design/mx17_geometry.json` and the README stack
+table regenerated (`scripts/stack_table.py` now writes the via notes). `design/figures/` not regenerated (the vias are
+below the drawing scale).
+
+**Window gap:** checked, the 5 mm window → cathode gap is `WindowGapGas` made of the chamber gas (`m.gas`), which is what
+Dylan's decision (flushed) requires. No change.
+
 ## Ledger audit of the simulation; n_TOF library ready at 5e9 on binary 1d69adf_h281eee1 — 2026-12-17 (dylan-MS-7C84)
 
 **Resume:** the 5e9-neutron library is ready to submit and is NOT submitted. It waits for Dylan ("decision 3" and the

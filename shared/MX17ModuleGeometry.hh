@@ -28,7 +28,9 @@
 //     2026-12-16 (nTof_x17 docs/detector_spec/REWORK_PLAN_2026-12-16.md §3.2).
 //     Audited 2026-12-17 against the ground-truth ledger, nTof_x17
 //     docs/detector_spec/DECISIONS_LEDGER_2026-12-17.md (the plan tables are
-//     not ground truth); the Ni/Au finish on L3 was added then.
+//     not ground truth); the Ni/Au finish on L3 was added then. The plated
+//     pad vias (L4 → L7, open, 20 µm wall) were added the same afternoon,
+//     after Dylan decided that they are not filled.
 //
 // Volume names are load-bearing: SteppingAction in both repos scores by name
 // ("DriftGas", "AmpGas", "GasWindow_Mylar", "PCB_*", ...). All window-mylar
@@ -47,6 +49,8 @@
 #include "G4Color.hh"
 #include "G4Exception.hh"
 #include "G4SystemOfUnits.hh"
+#include "G4NistManager.hh"
+#include <utility>
 
 #include <algorithm>
 #include <cmath>
@@ -203,6 +207,29 @@ struct ModuleSpec {
     std::vector<double> pcbCuCoverageActive;
     std::vector<double> pcbCuCoverageOuter;
 
+    // ── Plated pad vias (optional; needs the zoned stack-up build) ──
+    // One plated through-hole per pad, from L4 to L7 (copper layer indices
+    // viaFromLayer..viaToLayer, 1-based as in pcbCuThick_um), at the centre of
+    // every cell of the 512 × 512 grid. The vias are NOT filled (Dylan,
+    // 2026-12-17): each is a copper barrel of wall viaPlate_um inside the
+    // Ø viaDrill_mm hole, and the bore (Ø drill − 2·plate) is empty (air).
+    //   * In the dielectric slabs between viaFromLayer and viaToLayer the
+    //     barrel copper and the empty bore are folded into the slab as a
+    //     density-scaled FR4 + Cu mixture, zoned like the copper layers
+    //     (active window: one via per 0.78² cell; outside: viaOuter).
+    //   * In the copper layers the Gerber flashes cover the hole, so the bore
+    //     is removed from them: an air cylinder inside each patterned pad and
+    //     dot, and a lower coverage in the homogenized zones.
+    // viaDrill_mm = 0 → no vias (legacy and CAD-board builds).
+    double viaDrill_mm   = 0.0;
+    double viaPlate_um   = 0.0;
+    int    viaFromLayer  = 2;      // L4 pads
+    int    viaToLayer    = 5;      // L7 via lands
+    // Vias of the same file outside the active window: {drill mm, count}.
+    // They enter only the outer zone of the dielectric slabs (their bores in
+    // the outer copper zones, < 0.05 µm of copper, are neglected).
+    std::vector<std::pair<double, int>> viaOuter;
+
     double pcbFace_mm    = 400.0;  // as-built 470
     double pcbOffset_mm  = 0.0;    // +x,+y offset of the 470 mm plates from the active-area axis (as-built 15)
 
@@ -353,6 +380,21 @@ inline ModuleSpec AsBuiltSpec(double bulgeSag_mm = 8.0) {
     s.pcbCuCoverage       = {0.0941 * l3CuEq_um/28.0, 0.5645, 0.3635, 0.3630, 0.3978};
     s.pcbCuCoverageActive = {0.0000, 0.7600, 0.4577, 0.4568, 0.5285};
     s.pcbCuCoverageOuter  = {0.3385 * l3CuEq_um/28.0, 0.0568, 0.1189, 0.1194, 0.0584};
+    // Pad vias L4 → L7, plated, NOT filled (Dylan, 2026-12-17: "We have
+    // already established that pad vias are NOT filled"). Gerber
+    // DFS3498A_pla2-5.gbr ("Plated,4,7,PTH", 2025-05-23): 262144 flashes of
+    // Ø0.25 mm, one at the centre of every 0.78 mm cell of the 512 × 512 grid,
+    // plus 1712 of Ø0.25 mm and 64 of Ø0.50 mm outside the active window.
+    // Barrel wall 20 µm, ASSUMED (ledger §1). It agrees with the 9 → 30 µm of
+    // the L4 and L7 foils, which are plated in the same step as the barrels.
+    // Per active cell: barrel 2.375 % of the area, empty bore 5.693 %. Over
+    // the 300 µm of EM-370 the barrels are 7.1 µm of copper, and the bores
+    // remove 5.4 µm of copper from L4–L7. Until 2026-12-17 not placed.
+    s.viaDrill_mm    = 0.25;
+    s.viaPlate_um    = 20.0;
+    s.viaFromLayer   = 2;
+    s.viaToLayer     = 5;
+    s.viaOuter       = {{0.25, 1712}, {0.50, 64}};
     s.pcbFace_mm     = 470.0;
     s.pcbOffset_mm   = 15.0;    // plates offset (+15,+15) from the active-area axis (STEP + gerbers)
     // Back foil: the window foil, 60 µm Mylar with 200 nm Al on one side,
@@ -378,6 +420,8 @@ inline void UseCadBoard170(ModuleSpec& s) {
     s.pcbTotal_mm      = 1.70;
     if (!s.pcbCuCoverage.empty())      s.pcbCuCoverage[0]      = 0.0941;
     if (!s.pcbCuCoverageOuter.empty()) s.pcbCuCoverageOuter[0] = 0.3385;
+    s.viaDrill_mm = 0.0;   // the old board model had no vias
+    s.viaOuter.clear();
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -528,7 +572,9 @@ inline void BuildReadoutZone(const ModuleSpec& s, const Materials& m,
                              int kind, G4Material* activeMat, double tCu,
                              double cx, double cy,
                              G4VisAttributes* visCu,
-                             G4VisAttributes* visFR4) {
+                             G4VisAttributes* visFR4,
+                             double rViaHole = 0.0,
+                             G4Material* viaHoleMat = nullptr) {
     const double pitch = s.padPitch_mm * mm;
     const double win   = s.padN * pitch;          // 512 × 0.78 = 399.36 mm
     auto* invis = new G4VisAttributes(false);
@@ -554,6 +600,18 @@ inline void BuildReadoutZone(const ModuleSpec& s, const Materials& m,
     cellLV->SetVisAttributes(invis);
     new G4PVReplica(tag + "_Cell", cellLV, colLV, kYAxis, s.padN, pitch);
 
+    // The empty bore of the pad via, at the cell centre, through the pad or
+    // the dot (the Gerber flash covers it). See ModuleSpec::viaDrill_mm.
+    auto addViaHole = [&](G4LogicalVolume* copperLV) {
+        if (rViaHole <= 0.0 || !viaHoleMat) return;
+        auto* hLV = new G4LogicalVolume(
+            new G4Tubs(tag + "_ViaHole", 0, rViaHole, tCu/2, 0, 360*deg),
+            viaHoleMat, tag + "_ViaHole");
+        hLV->SetVisAttributes(invis);
+        new G4PVPlacement(nullptr, G4ThreeVector(), hLV, tag + "_ViaHole",
+                          copperLV, false, 0, false);
+    };
+
     if (kind == 0) {                     // L4: one square pad per cell
         const double h = s.padSize_mm * mm / 2;
         auto* padLV = new G4LogicalVolume(
@@ -561,6 +619,7 @@ inline void BuildReadoutZone(const ModuleSpec& s, const Materials& m,
         padLV->SetVisAttributes(visCu);
         new G4PVPlacement(nullptr, G4ThreeVector(), padLV, tag + "_Pad",
                           cellLV, false, 0, false);
+        addViaHole(padLV);
         return;
     }
 
@@ -580,6 +639,7 @@ inline void BuildReadoutZone(const ModuleSpec& s, const Materials& m,
     dotLV->SetVisAttributes(visCu);
     new G4PVPlacement(nullptr, G4ThreeVector(), dotLV, tag + "_Dot",
                       cellLV, false, 0, false);
+    addViaHole(dotLV);
 
     const double hb = wBus / 4;          // half-thickness of one half-bus
     const double cb = half - hb;         // ... centred this far out
@@ -1073,6 +1133,58 @@ inline Module BuildModule(const ModuleSpec& s, const Materials& m) {
                         && s.pcbCuCoverageOuter.size() >= size_t(nPCBCu)
                         && s.padN > 0 && s.padPitch_mm > 0.0;
         const bool pattern = zoned && s.patternedReadout;
+
+        // Pad vias (ModuleSpec::viaDrill_mm): area fractions of the barrel
+        // copper and of the empty bore, per active cell and over the outer
+        // zone (the board face minus the 512 × 0.78 mm window).
+        const bool vias = zoned && stackup && s.viaDrill_mm > 0.0
+                        && s.viaPlate_um > 0.0
+                        && s.viaFromLayer >= 1 && s.viaToLayer <= nPCBCu
+                        && s.viaFromLayer < s.viaToLayer;
+        double viaBarAct = 0.0, viaHoleAct = 0.0;
+        double viaBarOut = 0.0, viaHoleOut = 0.0, rViaHole = 0.0;
+        G4Material* viaHoleMat = nullptr;
+        if (vias) {
+            auto ann = [](double d, double t) {          // [mm²]
+                const double ro = d / 2, ri = std::max(0.0, d / 2 - t);
+                return std::make_pair(M_PI * (ro*ro - ri*ri), M_PI * ri*ri);
+            };
+            const double tPl  = s.viaPlate_um * 1e-3;        // mm
+            const double cell = s.padPitch_mm * s.padPitch_mm;
+            const auto a = ann(s.viaDrill_mm, tPl);
+            viaBarAct  = a.first / cell;
+            viaHoleAct = a.second / cell;
+            const double win = s.padN * s.padPitch_mm;
+            const double aOut = s.pcbFace_mm * s.pcbFace_mm - win * win;
+            for (const auto& v : s.viaOuter) {
+                const auto b = ann(v.first, tPl);
+                viaBarOut  += v.second * b.first  / aOut;
+                viaHoleOut += v.second * b.second / aOut;
+            }
+            rViaHole = (s.viaDrill_mm / 2 - tPl) * mm;
+            viaHoleMat = G4NistManager::Instance()->FindOrBuildMaterial("G4_AIR");
+        }
+        // FR4 + barrel copper with the empty bores folded in as missing mass.
+        auto ViaFR4 = [&](const std::string& name, double fBar, double fHole)
+                -> G4Material* {
+            if (fBar <= 0.0 && fHole <= 0.0) return m.fr4;
+            G4Material* mat = G4Material::GetMaterial(name, false);
+            if (!mat) {
+                const double mFR4 = m.fr4->GetDensity() * (1.0 - fBar - fHole);
+                const double mCu  = m.cu->GetDensity()  * fBar;
+                mat = new G4Material(name, mFR4 + mCu, 2);
+                mat->AddMaterial(m.fr4, mFR4 / (mFR4 + mCu));
+                mat->AddMaterial(m.cu,  mCu  / (mFR4 + mCu));
+            }
+            return mat;
+        };
+        auto viaLayer = [&](int i) {          // copper layer crossed by the bore
+            return vias && i >= s.viaFromLayer && i <= s.viaToLayer;
+        };
+        auto viaDiel = [&](int i) {           // dielectric under layer i crossed
+            return vias && i >= s.viaFromLayer && i < s.viaToLayer;
+        };
+
         for (int i = 1; i <= nPCBCu; ++i) {
             const std::string nm = "PCB_Cu_" + std::to_string(i);
             const std::string ltag = std::to_string(i + 2);
@@ -1087,19 +1199,43 @@ inline Module BuildModule(const ModuleSpec& s, const Materials& m) {
                 addBox(nm, pcbH, pcbH, cuT(i), outerMat, visCu, off, off);
             if (zoned) {
                 const int kind = pattern ? PatternKind(i) : -1;
-                const double ca = s.pcbCuCoverageActive.empty()
-                                ? 0.0 : s.pcbCuCoverageActive[i - 1];
+                double ca = s.pcbCuCoverageActive.empty()
+                          ? 0.0 : s.pcbCuCoverageActive[i - 1];
+                // The via bore is not copper: in a homogenized zone it lowers
+                // the coverage, in the real pattern it is an air cylinder.
+                const bool bore = viaLayer(i);
+                if (bore && kind < 0 && ca > viaHoleAct) ca -= viaHoleAct;
                 // A layer with no copper at all inside the active window (the
                 // L3 guard ring) gets plain prepreg there, not a zero-density
                 // "copper" that Geant4 would reject.
                 G4Material* activeMat = (ca < 1e-4) ? m.fr4
-                    : EffCu("MX17PCBCuAct_L" + ltag, ca);
+                    : EffCu((bore && kind < 0 ? "MX17PCBCuActVia_L"
+                                              : "MX17PCBCuAct_L") + ltag, ca);
                 BuildReadoutZone(s, m, layLV, nm, kind, activeMat, cuT(i),
-                                 -off, -off, visCu, visFR4);
+                                 -off, -off, visCu, visFR4,
+                                 bore ? rViaHole : 0.0,
+                                 bore ? viaHoleMat : nullptr);
             }
-            if (dielT(i) > 0.0)
-                addBox("PCB_FR4_" + std::to_string(i), pcbH, pcbH, dielT(i),
-                       m.fr4, visFR4, off, off);
+            if (dielT(i) > 0.0) {
+                const std::string dn = "PCB_FR4_" + std::to_string(i);
+                if (viaDiel(i)) {
+                    // Zoned like the copper: barrels and bores at one per
+                    // cell inside the window, the sparse outer vias outside.
+                    G4LogicalVolume* dLV = addBox(dn, pcbH, pcbH, dielT(i),
+                        ViaFR4("MX17PCBViaFR4Outer", viaBarOut, viaHoleOut),
+                        visFR4, off, off);
+                    const double win = s.padN * s.padPitch_mm * mm;
+                    auto* wLV = new G4LogicalVolume(
+                        new G4Box(dn + "_Win", win/2, win/2, dielT(i)/2),
+                        ViaFR4("MX17PCBViaFR4Act", viaBarAct, viaHoleAct),
+                        dn + "_Win");
+                    wLV->SetVisAttributes(visFR4);
+                    new G4PVPlacement(nullptr, G4ThreeVector(-off, -off, 0),
+                                      wLV, dn + "_Win", dLV, false, 0, false);
+                } else {
+                    addBox(dn, pcbH, pcbH, dielT(i), m.fr4, visFR4, off, off);
+                }
+            }
         }
         if (stackup && s.pcbBackKapton_um > 0.0)
             addBox("PCB_Kapton", pcbH, pcbH, s.pcbBackKapton_um*um,
