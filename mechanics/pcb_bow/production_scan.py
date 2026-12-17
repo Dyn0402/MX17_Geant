@@ -246,6 +246,12 @@ def scenario_list():
                    ('roh31', dict(grade='31')), ('meshsheet', dict(mesh_sheet=A_MESH))):
         add(f'P_mat_{nm}', 'P', **kw)
     add('P_softest', 'P', K_rot=100.0, inplane='free', backing='loose_noskin')
+    # ---- N: no back-foil skin (Dylan 2026-12-17: the 60 um back foil has no bearing on the bow; the glue quality of the
+    #      Rohacell is unknown). Glued (bonded_roh) and unglued (loose_noskin) Rohacell, each with the edge bracket. --------
+    for bk in ('bonded_roh', 'loose_noskin'):
+        for nm, kw in (('immovable', dict(inplane='immovable')), ('free', dict(inplane='free')),
+                       ('stiffest', dict(K_rot=450.0, inplane='immovable')), ('softest', dict(K_rot=100.0, inplane='free'))):
+            add(f'N_{bk}_{nm}', 'N', backing=bk, **kw)
     add('P_stiffest', 'P', K_rot=450.0, inplane='immovable', backing='bonded_sandwich')
     # ---- B: partial bonding (sandwich backing, nominal edge) ---------------------------------------------------------
     for nm, bond in (('psa_1e8', ('uniform', 1e8)), ('psa_1e9', ('uniform', 1e9)), ('psa_1e10', ('uniform', 1e10)),

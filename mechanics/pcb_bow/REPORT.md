@@ -7,7 +7,34 @@ computed). The first study (2026-10-28, a 1.6 mm board) is kept as section H at 
 https://dylan-neff.web.cern.ch/notes/mx17-board-mechanics.html. Every table below is generated in
 `results/production_compare.md`. The figures are `figures/prod_*.png`.
 
-## Back foil 60 µm, rerun 2026-12-17
+## Nominal since 2026-12-17 evening: no back-foil skin, Rohacell glue from perfect to none
+
+Dylan, 2026-12-17: "There is no way a 60 um mylar sheet has any bearing on the bowing. We don't know how well the
+Rohacell was glued so please don't assume it's perfect." The rows with a skin (`bonded_sandwich`, the `P_nominal`
+family) model the back foil as glued to the far face of the Rohacell. The foil is then the second face of a sandwich
+panel 5 mm from the board, and it stiffens the panel strongly. That is the only reason the 25 → 60 µm change lowered the
+depth. Those rows no longer describe the chamber. The nominal is now the pair `bonded_roh` (Rohacell glued over its
+whole face) and `loose_noskin` (Rohacell not glued, shared deflection only); a partial glue lies between them. New
+scenarios `N_*` in `production_scan.py` add the edge bracket to both (run 2026-12-17, about 30 s each). Bench depth
+(the fitted dish, the measured observable), mm:
+
+| mounting | glued Rohacell @3 mbar | @5 mbar | Δp for 1.2 mm | not glued @3 mbar | @5 mbar | Δp for 1.2 mm |
+|---|---|---|---|---|---|---|
+| edge immovable in plane (also with K = 450) | 0.67 | 0.89 | 9.5 | 0.90 | 1.08 | 6.8 |
+| nominal edge (K = 200, k_ip = 3×10⁷) | 0.94 | 1.25 | 4.6 | 1.18 | 1.44 | 3.1 |
+| edge free to slide | 1.11 | 1.53 | 3.4 | 1.54 | 1.99 | 1.9 |
+| softest (free, K = 100) | 1.21 | 1.65 | 3.0 | 1.61 | 2.07 | 1.7 |
+
+- At 3 mbar the depth is 0.94–1.18 mm for the nominal edge and 0.67–1.61 mm over the whole bracket, against the
+  measured 1.3–1.9 mm. A few mbar of overpressure can therefore explain most or all of the dish.
+- Weight alone (bench, 0 mbar): 0.06 mm glued, 0.18 mm not glued. Mesh tension: 0.11 mm not glued (`M_noskin`); not
+  computed for the glued Rohacell without skin.
+- The thinner board bows more, as it should: the 1.6 mm board (section H) gave 0.25–0.44 mm at 3 mbar.
+- Not done: the shape test (§9) for `bonded_roh`. It was run for the loose Rohacell (fits, Σχ² 811) and the glued
+  sandwich (worse, 1328).
+- Paper I v5 `A2_bow.tex` uses these numbers (2026-12-17 evening). The sections below still quote the skin rows.
+
+## Back foil 60 µm, rerun 2026-12-17 (superseded the same evening: the skin rows no longer apply)
 
 The back foil (skin) of the Rohacell is 60 µm Mylar + 0.2 µm Al (Stephan, 2026-12-15; ledger §4), not 25 µm.
 `scenarios.py` now has `T_MY = 60e-6`; `production_scan.py` caches it in `results/cache_prod_skin60/`. The full scan was
