@@ -376,6 +376,8 @@ aperture  D12 = C,0.600000        -> 0.6 mm circular flashes
 grid      84 x 85 distinct positions, 4.680 mm pitch, spanning +-196.56 mm
 ```
 
+*(2026-12-20: this file is not the mask used for chambers A to E, see `design/NEEDED_INPUTS.md` §6d. The argument below holds.)*
+
 Ø0.6 mm dots on a 4.68 mm pitch are **bulk-Micromegas mesh-support pillars**.
 They exist only to hold a woven mesh above an amplification gap. A uRWELL has no
 mesh and no pillars — it amplifies inside ~50–70 µm conical holes on a ~140 µm

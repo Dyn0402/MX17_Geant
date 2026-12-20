@@ -40,7 +40,8 @@ remaining assumptions in [`design/NEEDED_INPUTS.md`](design/NEEDED_INPUTS.md)):
 - **Mesh**: Asada MS-400/19, 19 µm wire on 63.5 µm, calendered to 23 µm
   → 23 µm effective-density slab (fill 0.388, 0.0071 g/cm²);
   bulk pillars (Ø0.6 mm, the mask, taken at face value;
-  85×85 grid at 4.68 mm) stand in the amplification gap
+  85×85 grid at 4.68 mm) stand in the amplification gap.
+  **This is the wrong mask** (2026-12-20): the real grid is triangular, 4.5 mm, see `design/NEEDED_INPUTS.md` §6d
 - **Resistive layer**: 527 discrete ESL strips, 486 µm wide on the 0.78 mm pad pitch
   with the gaps over the pad centres (microscope photos, locked 2026-12-16; 515 strips of
   550 µm on 0.8 mm before), **10 µm** thick over 412²; the 294 µm inter-strip grooves are

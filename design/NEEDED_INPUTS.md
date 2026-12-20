@@ -407,7 +407,12 @@ pads; irrelevant for material budget, relevant for any charge-sharing model
 downstream. The ESL sheet resistivity is still unknown (see
 `design/RESPONSE_SIM_PLAN.md`, which scans it).
 
-## 6d. 🟡 Bulk pillars
+## 6d. 🔴 Bulk pillars
+
+**Reopened 2026-12-20 (Dylan): `3498A_bulk.gbr` is the wrong mask.** Tracks show the pillars of chambers A to E on a triangular
+grid with a spacing of 4.49 to 4.50 mm. Their effective diameter is 1.0 to 1.5 mm, so they shadow 4 to 10 % of the area, not
+1.3 %. The header still builds the grid described below, and no replacement is decided. We wait for Stephan to say which mask
+film was used. Evidence: nTof_x17 `detector_rnd/pillars/report.html`, ledger §0c.
 
 An exact 85 × 85 grid at 4.68 mm pitch spanning ±196.56 mm (`3498A_bulk.gbr`, mask
 Ø 0.6 mm), standing in the amplification gap. The June 2026 bulk is larger than the mask:

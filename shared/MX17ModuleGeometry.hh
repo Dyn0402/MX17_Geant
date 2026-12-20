@@ -132,6 +132,10 @@ struct ModuleSpec {
     // that motivated this was the legacy paste guess; the as-built print is
     // about 10 µm, Stephan via Dylan, 2026-12-16.)
     bool   patternedResist  = false;
+    // WRONG GRID, known since 2026-12-20 (Dylan): 3498A_bulk.gbr is not the mask
+    // of chambers A-E. Tracks show a triangular grid, 4.49-4.50 mm spacing,
+    // effective diameter 1.0-1.5 mm (4-10 % of the area). Values below are left
+    // as they were until a replacement is decided (nTof_x17 ledger, section 0c).
     // Bulk pillars supporting the mesh, standing in the amplification gap:
     // a regular 85×85 grid at 4.68 mm pitch spanning ±196.56 mm
     // (3498A_bulk.gbr, exact). The mask diameter is 0.6 mm, and AsBuiltSpec

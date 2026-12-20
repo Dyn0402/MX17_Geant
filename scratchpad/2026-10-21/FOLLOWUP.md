@@ -432,6 +432,9 @@ the derivative shape = a displacement, a localised feature = an attractor).
   only the cell-mean difference and carries no shape information.
 - Distinguishing an attractor from a displacement needs a point-like source (⁵⁵Fe / X-ray). Tracks cannot do it.
 
+> **Void since 2026-12-20:** this test used the 4.68 mm square grid, which is the wrong mask. The real pillars are on a triangular
+> 4.5 mm grid (nTof_x17 `detector_rnd/pillars/`). Whether they contribute to the X asymmetry was not tested.
+
 **B. Pillar lattice (`pillar.py`, `pillar_inject.py`): pillars are not the cause.** The pillars (Dynamask, Ø 0.6 mm on a
 4.68 mm = 6-pad grid, `3498A_bulk.gbr`) are the one June-bulk structure laid out on the pad grid. A pillar film printed
 ~0.2 % off scale or a few mrad rotated would make a smooth two-signed moiré, X-only because Y is smeared along the strips.

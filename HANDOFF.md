@@ -388,6 +388,7 @@ mechanism as deferred.
 - **Last checks (2026-10-23, `scratchpad/2026-10-23/lastditch/`, FOLLOWUP §16):**
   - Pillar lattice (4.68 mm = 6 pads): not in occupancy, charge or a1 on any June board. An injected pillar-locked field of
     the data's size shows at 3–8× the off-lattice null, so pillars are excluded.
+    **Void since 2026-12-20:** wrong grid, the real one is triangular, 4.5 mm (`design/NEEDED_INPUTS.md` §6d).
   - Software pad scan with M3: infeasible. The charge centroid scatters 0.53 mm about the track.
 - Strip film: Stephan never confirmed it; the 761 µm photo is taken as the production pattern (§14–15). The strips are
   excluded, and the sim's strip imprint on sharing is ≥ 5–10× too strong.
