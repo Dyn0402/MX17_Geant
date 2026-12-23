@@ -1,11 +1,11 @@
 # Stage 2 of the 5e9 library (NOT SUBMITTED): steps + gap/wall reduction of the 500 ROOT files, 20 files per job,
 # 25 jobs (about 30 min, 1.7 GB peak each; test 4883156: 83 s and 1.66 GB per file). Submit after all 500
 # files of neutrons_prod.sub are on EOS.
-executable             = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/run_stage2.sh
-arguments              = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/stage2_list$(k).txt
-output                 = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/logs_stage2/s$(k).out
-error                  = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/logs_stage2/s$(k).err
-log                    = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1216/prod/logs_stage2/stage2.log
+executable             = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/run_stage2.sh
+arguments              = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/prod/stage2_list$(k).txt
+output                 = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/prod/logs_stage2/s$(k).out
+error                  = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/prod/logs_stage2/s$(k).err
+log                    = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/prod/logs_stage2/stage2.log
 +JobFlavour            = "longlunch"
 request_cpus           = 1
 request_memory         = 2500
