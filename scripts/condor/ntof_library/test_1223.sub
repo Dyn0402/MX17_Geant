@@ -1,26 +1,36 @@
-# Test cluster (10 jobs) of the 2026-12-23 library: binary 6040c32_he055e49, 90/10, 720.8 Torr, drift gap per chamber; size the 500-job production from it.
-# Same physics arguments as ~/condor/mx17_neutrons_thermal_ear2_L19p5/neutrons.sub (1e7 neutrons per job,
-# ArIso, 1 meV to 2 eV, Phase-4 flux, L19.3 profile), new seeds. Output ROOT to EOS through eosio.
+# Test cluster of the 2026-12-23 library (20 jobs x 1e7): binary 6040c32_he055e49, 90/10, 720.8 Torr, with two sets of drift gaps:
+# bench (D 29.4, B 31.4, A 28.4, C 29.4 mm) and in situ (D 25.8, A 26.6, C 27.7 mm; B has no in-situ value, bench 31.4 kept).
+max_materialize        = 20
 executable             = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/run_neutron_job.sh
-arguments              = $(tag) $(nevents) $(seed) $(gas) $(emin) $(emax) /eos/experiment/ntof/data/x17/full_sim/neutrons_thermal_ear2_he055e49_test
-output                 = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/test/logs/$(tag).out
-error                  = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/test/logs/$(tag).err
-log                    = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/test/logs/test2.log
+arguments              = $(tag) $(nevents) $(seed) $(gas) $(emin) $(emax) /eos/experiment/ntof/data/x17/full_sim/neutrons_thermal_ear2_he055e49_test$(set) $(gaps)
+output                 = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/test/logs/$(set)_$(tag).out
+error                  = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/test/logs/$(set)_$(tag).err
+log                    = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/test/logs/test.log
 +JobFlavour            = "workday"
 request_cpus           = 1
 request_memory         = 2000
 requirements           = (OpSysAndVer =?= "AlmaLinux9")
 should_transfer_files  = YES
 when_to_transfer_output = ON_EXIT
-queue tag,nevents,seed,gas,emin,emax from (
-  neutron_bg_job000, 10000000, 245906056, ArIso9010, 0.001, 2.0
-  neutron_bg_job001, 10000000, 2062059460, ArIso9010, 0.001, 2.0
-  neutron_bg_job002, 10000000, 843273365, ArIso9010, 0.001, 2.0
-  neutron_bg_job003, 10000000, 1839067057, ArIso9010, 0.001, 2.0
-  neutron_bg_job004, 10000000, 2115662743, ArIso9010, 0.001, 2.0
-  neutron_bg_job005, 10000000, 1628795690, ArIso9010, 0.001, 2.0
-  neutron_bg_job006, 10000000, 1060220413, ArIso9010, 0.001, 2.0
-  neutron_bg_job007, 10000000, 1292590017, ArIso9010, 0.001, 2.0
-  neutron_bg_job008, 10000000, 1108697361, ArIso9010, 0.001, 2.0
-  neutron_bg_job009, 10000000, 592059122, ArIso9010, 0.001, 2.0
+queue tag,nevents,seed,gas,emin,emax,set,gaps from (
+  neutron_bg_job000 10000000 245906056 ArIso9010 0.001 2.0 bench 29.4,31.4,28.4,29.4
+  neutron_bg_job001 10000000 2062059460 ArIso9010 0.001 2.0 bench 29.4,31.4,28.4,29.4
+  neutron_bg_job002 10000000 843273365 ArIso9010 0.001 2.0 bench 29.4,31.4,28.4,29.4
+  neutron_bg_job003 10000000 1839067057 ArIso9010 0.001 2.0 bench 29.4,31.4,28.4,29.4
+  neutron_bg_job004 10000000 2115662743 ArIso9010 0.001 2.0 bench 29.4,31.4,28.4,29.4
+  neutron_bg_job005 10000000 1628795690 ArIso9010 0.001 2.0 bench 29.4,31.4,28.4,29.4
+  neutron_bg_job006 10000000 1060220413 ArIso9010 0.001 2.0 bench 29.4,31.4,28.4,29.4
+  neutron_bg_job007 10000000 1292590017 ArIso9010 0.001 2.0 bench 29.4,31.4,28.4,29.4
+  neutron_bg_job008 10000000 1108697361 ArIso9010 0.001 2.0 bench 29.4,31.4,28.4,29.4
+  neutron_bg_job009 10000000 592059122 ArIso9010 0.001 2.0 bench 29.4,31.4,28.4,29.4
+  neutron_bg_job000 10000000 66002633 ArIso9010 0.001 2.0 insitu 25.8,31.4,26.6,27.7
+  neutron_bg_job001 10000000 671947322 ArIso9010 0.001 2.0 insitu 25.8,31.4,26.6,27.7
+  neutron_bg_job002 10000000 1842878831 ArIso9010 0.001 2.0 insitu 25.8,31.4,26.6,27.7
+  neutron_bg_job003 10000000 1462190363 ArIso9010 0.001 2.0 insitu 25.8,31.4,26.6,27.7
+  neutron_bg_job004 10000000 1592545168 ArIso9010 0.001 2.0 insitu 25.8,31.4,26.6,27.7
+  neutron_bg_job005 10000000 1112538667 ArIso9010 0.001 2.0 insitu 25.8,31.4,26.6,27.7
+  neutron_bg_job006 10000000 364474846 ArIso9010 0.001 2.0 insitu 25.8,31.4,26.6,27.7
+  neutron_bg_job007 10000000 8068778 ArIso9010 0.001 2.0 insitu 25.8,31.4,26.6,27.7
+  neutron_bg_job008 10000000 1206953841 ArIso9010 0.001 2.0 insitu 25.8,31.4,26.6,27.7
+  neutron_bg_job009 10000000 1861400456 ArIso9010 0.001 2.0 insitu 25.8,31.4,26.6,27.7
 )

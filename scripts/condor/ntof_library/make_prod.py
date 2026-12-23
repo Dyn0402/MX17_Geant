@@ -35,7 +35,7 @@ hdr = f"""# n_TOF EAR2 thermal-neutron Geant4 library: 500 jobs x 1e7 = 5e9 neut
 # max_materialize 250 (about 3 h of wall). Stage 2 (steps + reduction) follows with stage2_prod.sub.
 # Submit from this directory with logs/ empty: condor_submit neutrons_prod.sub
 executable             = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/run_neutron_job.sh
-arguments              = $(tag) $(nevents) $(seed) $(gas) $(emin) $(emax) {out}
+arguments              = $(tag) $(nevents) $(seed) $(gas) $(emin) $(emax) {out} 29.4,31.4,28.4,29.4
 output                 = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/prod/logs/$(tag).out
 error                  = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/prod/logs/$(tag).err
 log                    = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/prod/logs/prod.log
