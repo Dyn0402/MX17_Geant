@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write the 5e9-neutron n_TOF library production files (500 jobs x 1e7) for binary 6040c32_he055e49, gas ArIso9010, 720.8 Torr, drift gaps D 29.4 B 31.4 A 28.4 C 29.4 mm.
+"""Write the 5e9-neutron n_TOF library production files (500 jobs x 1e7) for binary 6040c32_he055e49, gas ArIso9010, 720.8 Torr, drift gaps D 26.7 B 31.4 A 27.7 C 29.1 mm (Dylan 2026-12-23).
 Seeds: unique, and disjoint from every seed in any .sub under ~/condor (October library, G4LIB1216 tests, old prod)."""
 import glob, os, random, re
 D = os.path.expanduser("~/condor/ntof/G4LIB1223/prod")
@@ -26,16 +26,17 @@ while len(seeds) < NJ:
     s = rng.randrange(1, 2**31 - 1)
     if s not in used and s not in seeds: seeds.append(s)
 out = f"/eos/experiment/ntof/data/x17/full_sim/neutrons_thermal_ear2_{TAG}"
-hdr = f"""# n_TOF EAR2 thermal-neutron Geant4 library: 500 jobs x 1e7 = 5e9 neutrons (Dylan 2026-12-17: "5 billion"). NOT SUBMITTED.
+hdr = f"""# n_TOF EAR2 thermal-neutron Geant4 library: 500 jobs x 1e7 = 5e9 neutrons (Dylan 2026-12-17: "5 billion"). Submit approved by Dylan 2026-12-23.
+# Drift gaps D 26.7, B 31.4, A 27.7, C 29.1 mm (nTof_x17 rerun/ntof/pass2/gaps/report.html), 720.8 Torr.
 # Binary mx17_full_sim_6040c32_he055e49 (Full_Geant 6040c32 + MX17_Geant header e055e49, audited against nTof_x17
 # docs/detector_spec/DECISIONS_LEDGER_2026-12-17.md). Gas ArIso9010 = Ar/iC4H10 90/10, the n_TOF production gas
 # (the earlier proposal ran ArIso = 95/5, the bench gas). 1 meV - 2 eV, Phase-4 flux, L19.3 profile, as the October library.
-# Seeds unique and disjoint from every seed in ~/condor/**/*.sub ({len(used)} checked). Sized from test 4883152
-# (77 min median, 89 min max, 746 MB peak, 99 % CPU). ~640 core-hours.
+# Seeds unique and disjoint from every seed in ~/condor/**/*.sub ({len(used)} checked). Sized from test 4887233
+# (56 min median, 95 min max, 883 MB peak, 99 % CPU). ~500 core-hours.
 # max_materialize 250 (about 3 h of wall). Stage 2 (steps + reduction) follows with stage2_prod.sub.
 # Submit from this directory with logs/ empty: condor_submit neutrons_prod.sub
 executable             = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/run_neutron_job.sh
-arguments              = $(tag) $(nevents) $(seed) $(gas) $(emin) $(emax) {out} 29.4,31.4,28.4,29.4
+arguments              = $(tag) $(nevents) $(seed) $(gas) $(emin) $(emax) {out} 26.7,31.4,27.7,29.1
 output                 = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/prod/logs/$(tag).out
 error                  = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/prod/logs/$(tag).err
 log                    = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/prod/logs/prod.log
