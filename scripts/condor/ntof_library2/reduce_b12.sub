@@ -1,0 +1,12 @@
+executable = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1224/run_reduce_b12.sh
+arguments  = $(Process)
+output     = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1224/reduce_b12/logs/$(Process).out
+error      = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1224/reduce_b12/logs/$(Process).err
+log        = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1224/reduce_b12/logs/r.log
++JobFlavour = "workday"
+request_cpus = 1
+request_memory = 5000
+requirements = (OpSysAndVer =?= "AlmaLinux9")
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+queue 10
