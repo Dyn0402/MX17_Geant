@@ -9,7 +9,7 @@ for d in ('steps', 'neutrons', 'samearm'): os.makedirs(f'{A}/{d}_ear2_g3163d6b',
 for d in ('stage2/logs_steps', 'stage2/logs_pairs'): os.makedirs(f'{D}/{d}', exist_ok=True)
 for k in range(25):
     J = range(20 * k, 20 * k + 20)
-    open(f'{D}/stage2/steps_{k}.txt', 'w').write(''.join(f'{I}/{want[j]} {A}/steps_ear2_g3163d6b/neutron_bg_job{j:03d}.parquet {A}/neutrons_ear2_g3163d6b/neutron_bg_job{j:03d}.parquet\n' for j in J))
+    open(f'{D}/stage2/steps_{k}.txt', 'w').write(''.join(f'{I}/{want[j]} {A}/steps_ear2_g3163d6b/s{j:03d}.parquet {A}/neutrons_ear2_g3163d6b/r{j:03d}.parquet\n' for j in J))
     open(f'{D}/stage2/pairs_{k}.txt', 'w').write(''.join(f'{I}/{want[j]} {A}/samearm_ear2_g3163d6b/p{j:03d}\n' for j in J))
 for n, exe, mem in (('steps', O + '/run_stage2.sh', 2500), ('pairs', O + '/samearm/run_samearm.sh', 4000)):
     open(f'{D}/stage2/{n}.sub', 'w').write(f'''executable = {exe}
