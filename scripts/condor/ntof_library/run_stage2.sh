@@ -15,11 +15,12 @@ echo "node $(hostname) list $LIST start $(date)"
 while read -r IN OSTEP ORED; do
   [ -z "$IN" ] && continue
   echo "== $IN $(date +%T)"
-  $EOSIO in "$IN" ./in.root
+  F=$(basename "$IN")            # keep the job name: extract_steps.py writes it into the file column
+  $EOSIO in "$IN" "./$F"
   ( set +u; source /cvmfs/sft.cern.ch/lcg/views/LCG_106/x86_64-el9-gcc13-opt/setup.sh > /dev/null 2>&1
-    /usr/bin/time -f "steps  %e s, peak %M kB" python3 /afs/cern.ch/user/d/dneff/condor/mx17_digi_steps/extract_steps.py ./in.root ./s.parquet --arms 2 3
-    /usr/bin/time -f "reduce %e s, peak %M kB" python3 $D/reduce_gap_wall.py ./in.root ./r.parquet --step 1000000 )
-  rm -f in.root
+    /usr/bin/time -f "steps  %e s, peak %M kB" python3 /afs/cern.ch/user/d/dneff/condor/mx17_digi_steps/extract_steps.py "./$F" ./s.parquet --arms 2 3
+    /usr/bin/time -f "reduce %e s, peak %M kB" python3 $D/reduce_gap_wall.py "./$F" ./r.parquet --step 1000000 )
+  rm -f "./$F"
   $EOSIO out s.parquet "$OSTEP"
   $EOSIO out r.parquet "$ORED"
 done < "$LIST"
