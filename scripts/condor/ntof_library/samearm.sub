@@ -1,0 +1,12 @@
+executable = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/samearm/run_samearm.sh
+arguments = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/samearm/list_$(k).txt
+output = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/samearm/logs/$(k).out
+error = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/samearm/logs/$(k).err
+log = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1223/samearm/logs/samearm.log
++JobFlavour = "workday"
+request_cpus = 1
+request_memory = 4000
+requirements = (OpSysAndVer =?= "AlmaLinux9")
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+queue k in (0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20 21 22 23 24)
