@@ -10,7 +10,7 @@ while read -r IN OUT; do
   [ -z "$IN" ] && continue
   F=$(basename "$IN"); $EOSIO in "$IN" "./$F"
   ( set +u; source /cvmfs/sft.cern.ch/lcg/views/LCG_106/x86_64-el9-gcc13-opt/setup.sh > /dev/null 2>&1
-    /usr/bin/time -f "samearm %e s, peak %M kB" PYTHONPATH=$G:$PYTHONPATH python3 $G/same_arm_pairs.py reduce "./$F" -o ./out )
+    /usr/bin/time -f "samearm %e s, peak %M kB" python3 $G/same_arm_pairs.py reduce "./$F" -o ./out )
   rm -f "./$F"
   $EOSIO out out.parquet "$OUT.parquet"; $EOSIO out out.json "$OUT.json"
 done < "$LIST"
