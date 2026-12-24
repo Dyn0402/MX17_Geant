@@ -1,0 +1,24 @@
+# 12B sample with the plates at 2 mm (mechanics table of 2026-12-24): 10 x 1e6 decays.
+executable = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1224/run_g4.sh
+arguments  = $(mode) $(tag) $(nev) $(seed) /eos/experiment/ntof/data/x17/full_sim/$(dir)
+output     = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1224/b12/logs/$(tag).out
+error      = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1224/b12/logs/$(tag).err
+log        = /afs/cern.ch/user/d/dneff/condor/ntof/G4LIB1224/b12/logs/$(mode).log
++JobFlavour = "workday"
+request_cpus = 1
+request_memory = 2000
+requirements = (OpSysAndVer =?= "AlmaLinux9")
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+queue mode,tag,nev,seed,dir from (
+  b12 b12_job000 1000000 2019318760 b12_cfrp_ear2_g3163d6b_m2
+  b12 b12_job001 1000000 1660764654 b12_cfrp_ear2_g3163d6b_m2
+  b12 b12_job002 1000000 1682529050 b12_cfrp_ear2_g3163d6b_m2
+  b12 b12_job003 1000000 1245674380 b12_cfrp_ear2_g3163d6b_m2
+  b12 b12_job004 1000000 1830216660 b12_cfrp_ear2_g3163d6b_m2
+  b12 b12_job005 1000000 1637918552 b12_cfrp_ear2_g3163d6b_m2
+  b12 b12_job006 1000000 65625692 b12_cfrp_ear2_g3163d6b_m2
+  b12 b12_job007 1000000 1383672226 b12_cfrp_ear2_g3163d6b_m2
+  b12 b12_job008 1000000 1286159847 b12_cfrp_ear2_g3163d6b_m2
+  b12 b12_job009 1000000 2091278157 b12_cfrp_ear2_g3163d6b_m2
+)
