@@ -1,0 +1,64 @@
+# Test of the capsule position: 10 x 1e6 12B decays (moved), 20 x 5e6 neutrons (moved), 20 x 5e6 neutrons (drawn); captures in the capsule Al x20.
+executable = /afs/cern.ch/user/d/dneff/condor/ntof/G4POSE1225/run_pose.sh
+arguments  = $(mode) $(tag) $(nev) $(seed) /eos/experiment/ntof/data/x17/full_sim/pose1225_$(mode) /eos/experiment/ntof/data/x17/full_sim/angle_scale/samearm_pose1225_$(mode)
+output     = /afs/cern.ch/user/d/dneff/condor/ntof/G4POSE1225/test/logs/$(tag).out
+error      = /afs/cern.ch/user/d/dneff/condor/ntof/G4POSE1225/test/logs/$(tag).err
+log        = /afs/cern.ch/user/d/dneff/condor/ntof/G4POSE1225/test/logs/test.log
++JobFlavour = "workday"
+request_cpus = 1
+request_memory = 3000
+requirements = (OpSysAndVer =?= "AlmaLinux9")
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+queue mode,tag,nev,seed from (
+  b12_moved b12_moved_job000 1000000 1914222713
+  b12_moved b12_moved_job001 1000000 845597245
+  b12_moved b12_moved_job002 1000000 2001582076
+  b12_moved b12_moved_job003 1000000 2140524529
+  b12_moved b12_moved_job004 1000000 2138506320
+  b12_moved b12_moved_job005 1000000 1912259248
+  b12_moved b12_moved_job006 1000000 1608685008
+  b12_moved b12_moved_job007 1000000 192859425
+  b12_moved b12_moved_job008 1000000 555642696
+  b12_moved b12_moved_job009 1000000 1639470027
+  cap_moved cap_moved_job000 5000000 366275942
+  cap_moved cap_moved_job001 5000000 659194134
+  cap_moved cap_moved_job002 5000000 363119488
+  cap_moved cap_moved_job003 5000000 1371299590
+  cap_moved cap_moved_job004 5000000 170371033
+  cap_moved cap_moved_job005 5000000 749923936
+  cap_moved cap_moved_job006 5000000 1257556342
+  cap_moved cap_moved_job007 5000000 547313502
+  cap_moved cap_moved_job008 5000000 1350322185
+  cap_moved cap_moved_job009 5000000 1638894
+  cap_moved cap_moved_job010 5000000 904825908
+  cap_moved cap_moved_job011 5000000 968083375
+  cap_moved cap_moved_job012 5000000 1696587973
+  cap_moved cap_moved_job013 5000000 876157097
+  cap_moved cap_moved_job014 5000000 2000877273
+  cap_moved cap_moved_job015 5000000 194916345
+  cap_moved cap_moved_job016 5000000 520342650
+  cap_moved cap_moved_job017 5000000 1266109321
+  cap_moved cap_moved_job018 5000000 1633645534
+  cap_moved cap_moved_job019 5000000 1641156564
+  cap_drawn cap_drawn_job000 5000000 2066474396
+  cap_drawn cap_drawn_job001 5000000 1513126817
+  cap_drawn cap_drawn_job002 5000000 421754231
+  cap_drawn cap_drawn_job003 5000000 1306304216
+  cap_drawn cap_drawn_job004 5000000 434296616
+  cap_drawn cap_drawn_job005 5000000 589445730
+  cap_drawn cap_drawn_job006 5000000 848740991
+  cap_drawn cap_drawn_job007 5000000 1508190156
+  cap_drawn cap_drawn_job008 5000000 2129919010
+  cap_drawn cap_drawn_job009 5000000 740339177
+  cap_drawn cap_drawn_job010 5000000 940444424
+  cap_drawn cap_drawn_job011 5000000 415254461
+  cap_drawn cap_drawn_job012 5000000 976566618
+  cap_drawn cap_drawn_job013 5000000 1646113029
+  cap_drawn cap_drawn_job014 5000000 2051250115
+  cap_drawn cap_drawn_job015 5000000 1911701818
+  cap_drawn cap_drawn_job016 5000000 26695154
+  cap_drawn cap_drawn_job017 5000000 1270190340
+  cap_drawn cap_drawn_job018 5000000 395898365
+  cap_drawn cap_drawn_job019 5000000 1690116337
+)
