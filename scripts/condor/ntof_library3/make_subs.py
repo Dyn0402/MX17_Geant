@@ -20,7 +20,7 @@ log        = {D}/{name}/logs/{name}.log
 +JobFlavour = "{flavour}"
 request_cpus = 1
 request_memory = {mem}
-requirements = (OpSysAndVer =?= "AlmaLinux9")
+requirements = (OpSysAndVer =?= "AlmaLinux9") && (TARGET.Machine =!= "b9g34p5265.cern.ch") && (TARGET.Machine =!= "b9g34p3712.cern.ch")
 should_transfer_files = YES
 when_to_transfer_output = ON_EXIT
 max_materialize = {cap}
